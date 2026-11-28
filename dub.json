@@ -61,6 +61,14 @@
       "targetName": "MarioGolf64",
       "targetPath": "bin",
       "sourceFiles": ["plugin.d", "util.d", "state.d", "game.d", "mariogolf.d"]
+    },
+    {
+      "name": "mg64-test",
+      "targetType": "dynamicLibrary",
+      "targetName": "MarioGolf64",
+      "targetPath": "test-bin",
+      "versions": ["TestDriver"],
+      "sourceFiles": ["plugin.d", "util.d", "state.d", "game.d", "mariogolf.d", "test/driver.d", "test/mg64test.d"]
     }
   ]
 }

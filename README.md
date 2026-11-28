@@ -101,7 +101,8 @@ plugins into RMG as well, give its plugin folder:
 
 ## Tests
 
-`test/` has tests that play Mario Party 1, 2 and 3 in a copy of RMG, checking the plugins' features in the running game.
+`test/` has tests that play Mario Party 1, 2 and 3 and Mario Golf in a copy of RMG, checking the plugins' features in
+the running game.
 `test/run-tests.ps1` builds a test version of a plugin and runs them (Windows only):
 
 ```powershell

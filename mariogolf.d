@@ -162,7 +162,12 @@ extern (C) {
     }
 
     int startup() {
-        usePlugin!MarioGolf64();
+        version (TestDriver) {
+            import me.timz.n64.mg64test : TestMarioGolf64;
+            usePlugin!(TestMarioGolf64, MarioGolf64); // The test build (test/mg64test.d)
+        } else {
+            usePlugin!MarioGolf64();
+        }
         return 0;
     }
 }
