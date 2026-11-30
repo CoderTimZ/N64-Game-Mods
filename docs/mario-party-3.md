@@ -46,7 +46,6 @@ how the file works and describes the options every Mario Party plugin has: `char
 | [`widescreen`](#widescreen) | `true`/`false` | `false` |
 | [`sharperCustomBoardMaps`](#sharpercustomboardmaps) | `true`/`false` | `false` |
 | [`customCPUJunctionArrowFix`](#customcpujunctionarrowfix) | `true`/`false` | `false` |
-| [`customExtraItemShopFix`](#customextraitemshopfix) | `true`/`false` | `false` |
 
 The plugin also always shows the turn number ("current / total") at the top of the board.
 
@@ -621,15 +620,3 @@ On boards made with PartyPlanner64 that pick a computer's direction at a junctio
 Seasonal Woodland, whose computers head for the star), the arrow the computer chooses points the way it goes.
 PartyPlanner64's junction has the computer pick an arrow at random, and the board's event then picks again and the
 computer often walks the other way. With this option, the board's event chooses first and the arrow follows it.
-
-### `customExtraItemShopFix`
-
-On boards made with PartyPlanner64 that have more than two item shops (like Kaos Kore), every shop works like a shop.
-PartyPlanner64's item shop only knows the board's first two (by their order in the board). Any other shop runs like a Cellular Shopper call: the camera doesn't go to the shop, the shopkeeper
-doesn't come out, and "View Map" closes the map as soon as it opens, then leaves the board stopped for the rest of the
-turn. The camera stays on the shop while the player walks away, and the game can crash.
-
-With this option, those shops are paired with their closest shop building, the way PartyPlanner64 pairs the first two,
-and play out like them: the shopkeeper comes out, and View Map can be scrolled. Computers shopping there use the first
-two shops' buying choices in turn. Shops made with other events (a board's own custom shop), the Cellular Shopper and
-the original boards are unchanged.
