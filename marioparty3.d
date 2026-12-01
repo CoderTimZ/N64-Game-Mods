@@ -60,7 +60,6 @@ class Config : MarioPartyConfig {
     SuperstarsMiniGame[] blockedSuperstarsMiniGames;
     bool widescreen = false;
     bool sharperCustomBoardMaps = false;
-    bool customCPUJunctionArrowFix = false;
     ReverseJunctions reverseJunctions = ReverseJunctions.VANILLA;
 
     this() {
@@ -396,7 +395,6 @@ class MarioParty3 : MarioParty!(Config, Memory, PlayerState) {
         feature(new TeamControl3);
         widescreen = feature(new Widescreen!G);
         feature(new CustomBoardMaps!G);
-        feature(new JunctionArrowFix);
         feature(new ReverseJunctionChoice);
         feature(new TurnCounter);
         feature(new TeamDuels!G(data.duelRoutine.addr));
@@ -621,105 +619,6 @@ final class TeamControl3 : TeamControl!MarioParty3 {
     override bool disabled() const {
         return data.currentScene == Scene.GAME_SETUP || data.currentScene == Scene.FINAL_RESULTS;
     }
-}
-
-// customCPUJunctionArrowFix: at a junction on a board made with PartyPlanner64, its junction event (a process,
-// first in the space's events) shows the arrows, has a computer pick one at random (func_800DA190, the board
-// code's AI decision), moves the cursor to it and sets the next space. Some boards add their own event to the space
-// that picks the computer's direction smarter (toward the star, and so on) by setting the next space again
-// (SetNextChainAndSpace, func_800ED998), after the arrows: the computer often walks the other way from its arrow.
-// Here, on a computer's turn, those events run before the junction event (once: they're skipped when the loop
-// reaches them), and the AI decision picks the arrow toward the direction they set.
-final class JunctionArrowFix : Feature!MarioParty3 {
-    // The board code's ExecSpaceEvents(space, activation) loop: s1 = the event list (8-byte entries of
-    // activation, execution type (1: direct, 2: process) and function), s3 = the activation
-    enum Address EXEC_LIST = 0x800EBBA0, EXEC_DIRECT = 0x800EBC10, EXEC_NEXT = 0x800EBC58, EXEC_END = 0x800EBC84;
-    enum Address AI_DECISION = 0x800DA190, SET_NEXT = 0x800ED998;
-    enum uint SET_NEXT_JAL = 0x0C000000 | (SET_NEXT & 0x0FFFFFFF) >> 2;
-
-    Address[] alreadyRun; // The events run early, skipped when the loop reaches them
-    bool running;         // Running them early
-    bool chosen;          // They chose (choiceChain, choiceIndex)
-    short choiceChain, choiceIndex;
-    uint choice;          // The arrow toward it
-
-    override bool enabled() { return config.customCPUJunctionArrowFix; }
-
-    bool boardCode() { return isBoardScene() && 0x800E6E58.val!uint == 0x0C01A63A; } // Overlay 128 (see mp3map.d)
-
-    // Whether an event's code calls SetNextChainAndSpace (up to its return, or its helpers' after it)
-    static bool setsNextSpace(Address f) {
-        if (f < 0x80000000 || f >= 0x80800000) return false;
-        foreach (i; 0..1024) {
-            auto w = (f + i * 4).val!uint;
-            if (w == SET_NEXT_JAL) return true;
-            if (w == 0x03E00008 && (f + i * 4 + 8).val!uint == 0) return false; // jr ra, then nothing
-        }
-        return false;
-    }
-
-    // The space's events about to run: on a computer's turn, the ones after a process (the junction event) that
-    // set the next space run now (alreadyRun: the loop skips them when it gets to them)
-    @Exec(EXEC_LIST) void eventsStarting() {
-        auto player = currentPlayer;
-        if (running || alreadyRun.length || !player || !player.isCPU || !boardCode()) return;
-        chosen = false;
-        Address list = gpr.s1;
-        if (list < 0x80000000 || list >= 0x80800000) return;
-        auto activation = cast(short)gpr.s3;
-        Address[] early;
-        bool afterProcess;
-        for (Address e = list; e.val!short != 0 && early.length < 8; e += 8) {
-            if (e.val!short != activation) continue;
-            Address f = (e + 4).val!uint;
-            if ((e + 2).val!short == 2) afterProcess = true;
-            else if ((e + 2).val!short == 1 && afterProcess && setsNextSpace(f)) early ~= f;
-        }
-        if (early.empty) return;
-        alreadyRun = early;
-        running = true;
-        runEvents(early.idup);
-    }
-
-    // (each event waits for the game)
-    void runEvents(immutable(Address)[] events) {
-        if (events.empty) running = false;
-        else startCall(events[0]).then!runEvents(events[1 .. $]);
-    }
-
-    @Exec(SET_NEXT) void nextSpaceSet() { // While they run early: the direction they set
-        if (!running) return;
-        chosen = true;
-        choiceChain = cast(short)gpr.a1;
-        choiceIndex = cast(short)gpr.a2;
-    }
-
-    @Exec(EXEC_DIRECT) void eventStarting() { // Skipped when the loop reaches them
-        if (alreadyRun.canFind((cast(Address)gpr.s1 + 4).val!uint)) jump(EXEC_NEXT);
-    }
-
-    @Exec(EXEC_END) void eventsDone() {
-        alreadyRun = null;
-        chosen = false;
-    }
-
-    // The junction event's AI decision: the arrow toward their direction (its caller's s3 has the chain and index
-    // of choice 0, then of choice 1 6 bytes later)
-    @Exec(AI_DECISION) void deciding() {
-        if (!chosen || !boardCode()) return;
-        Address choices = gpr.s3;
-        if (choices < 0x80000000 || choices >= 0x80800000) return;
-        foreach (uint c; 0..2) {
-            Address at = choices + c * 6;
-            if (at.val!short != choiceChain || (at + 2).val!short != choiceIndex) continue;
-            chosen = false;
-            choice = c;
-            hookExecOnce!decided(gpr.ra);
-            return;
-        }
-    }
-
-    void decided() { gpr.v0 = choice; }
 }
 
 // reverseJunctions: whether a player using a Reverse Mushroom on a space where paths join chooses the way back.
