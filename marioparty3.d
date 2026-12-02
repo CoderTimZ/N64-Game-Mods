@@ -15,7 +15,7 @@ import std.json;
 // What a Reverse Mushroom does on a space where paths join (see ReverseJunctionChoice)
 enum ReverseJunctions {
     VANILLA,        // Back the way the player came
-    DOUBLE_REVERSE, // The player chooses unless they walked there (forward or bounced back, not with a Reverse Mushroom)
+    DOUBLE_REVERSE, // The player chooses unless they walked there forward (as PartyPlanner64's boards ask by themselves)
     ALWAYS          // The player always chooses
 }
 
@@ -631,17 +631,26 @@ final class TeamControl3 : TeamControl!MarioParty3 {
 // goes back the way they came (or, where their reverse move ended there, a way the board picked).
 // Here, a reverse move from such a space runs its event first, as if the player had just come to it from the space
 // after it, so both ways back are offered:
-// - DOUBLE_REVERSE: unless the player walked onto the space (not with a Reverse Mushroom) and hasn't moved since, so
-//   the way they came is the way back. A reverse move that ended there, a warp or a swap onto it, or an event that
-//   moved them there leaves the way back unclear, whatever previous space the game or the board's events have set.
-//   So the step that walked each player onto their space is remembered here (across turns and mini-games), and
-//   forgotten when they're found somewhere else without walking there.
-// - ALWAYS: every time.
+// - DOUBLE_REVERSE: unless the player walked onto the space forward (not with a Reverse Mushroom) and hasn't moved
+//   since, so the way they came is the way back. A reverse move that ended there, or an event that moved them there
+//   leaves the way back unclear, whatever previous space the game or the board's events have set. So the step that
+//   walked each player onto their space is remembered here (across turns and mini-games), and forgotten when they're
+//   found somewhere else without walking there. A Warp Block's swap (MBPlayerMasuSwap) trades the two players' spaces,
+//   previous spaces and direction, and their remembered steps with them: a player swapped onto a space the other
+//   player walked onto goes back the way that player came.
+//   This is what boards made with PartyPlanner64 (since it asks at joins whenever the way back isn't clear) do by
+//   themselves, so there it does nothing.
+// - ALWAYS: every time. On those PartyPlanner64 boards, the space's event asks at the start of the move by itself
+//   (activation type 8, before the player steps off) unless the previous space leads into the space, so the previous
+//   space is set to the space after it instead.
+// Either way, a player who already walks backward without a Reverse Mushroom (turned around at a closed gate or a dead
+// end) is turned forward by it, away from the ways back: they aren't asked.
 // Computers choose the way the event has them choose.
 final class ReverseJunctionChoice : Feature!MarioParty3 {
     enum Address REVERSE_START = 0x800FD1A0;   // The walk on a Reverse Mushroom: next = previous (s2 = the player)
     enum Address REVERSE_TURNED = 0x800FD1BC;  // ... and turned around
     enum Address STEP = 0x800FD20C;            // The walk, about to step to the next space (s2 = the player)
+    enum Address SWAP = 0x800ECD00;            // MBPlayerMasuSwap(player, player): -1 = the current player
     enum Address PLAYERS = 0x800D1108, CHAIN_COUNT = 0x80105212, SPACES = 0x80105214, CHAINS = 0x80105218;
 
     // Each player's step that walked them onto their space: the chain positions it was from and to (all -1: none)
@@ -681,19 +690,55 @@ final class ReverseJunctionChoice : Feature!MarioParty3 {
         return false;
     }
 
+    // Whether an event is a PartyPlanner64 join's that asks by itself: it checks the player walks backward (lbu from
+    // +0x17, andi 1), then the previous space (lb from +0x16), before its return
+    static bool asksByItself(Address f) {
+        if (!valid(f)) return false;
+        int seen;
+        foreach (i; 0..48) {
+            auto w = (f + i * 4).val!uint;
+            if (seen == 0 && w >> 26 == 0x24 && (w & 0xFFFF) == 0x17) seen = 1;
+            else if (seen == 1 && w >> 26 == 0x0C && (w & 0xFFFF) == 1) seen = 2;
+            else if (seen == 2 && w >> 26 == 0x20 && (w & 0xFFFF) == 0x16) return true;
+            if (w == 0x03E00008) return false; // jr ra
+        }
+        return false;
+    }
+
+    // A space's events of an activation type that run directly (execution type 1) and whose code is of a kind
+    static Address[] events(short space, short activation, bool function(Address) kind) {
+        Address[] found;
+        if (space < 0 || !valid(SPACES.val!uint)) return found;
+        Address list = (SPACES.val!uint + space * 0x24 + 0x20).val!uint;
+        for (Address e = list; valid(e) && e.val!short != 0 && found.length < 4; e += 8) {
+            Address f = (e + 4).val!uint;
+            if (e.val!short == activation && (e + 2).val!short == 1 && kind(f)) found ~= f;
+        }
+        return found;
+    }
+
     // A new game: nobody has walked anywhere yet
     @Write("data.currentScene") void starting(ref Scene scene) {
         if (scene == Scene.START_BOARD) foreach (ref w; walkedOnto) w = -1;
     }
 
-    // Each step: one that isn't on a Reverse Mushroom walks the player onto the next space
+    // Each step: one forward (not on a Reverse Mushroom, nor turned around) walks the player onto the next space
     @Exec(STEP) void stepping() {
         if (!isBoardScene()) return;
         Address p = gpr.s2;
         auto i = playerIndex(p);
         if (i < 0) return;
-        if ((p + 0x17).val!ubyte & 0x80) walkedOnto[i] = -1;
+        if ((p + 0x17).val!ubyte & 0x81) walkedOnto[i] = -1;
         else walkedOnto[i] = [(p + 0x0F).val!byte, (p + 0x10).val!byte, (p + 0x11).val!byte, (p + 0x12).val!byte];
+    }
+
+    // A swap (a Warp Block's) trades the players' spaces, previous spaces and directions, and so their steps here
+    @Exec(SWAP) void swapping() {
+        if (!isBoardScene()) return;
+        int player(uint r) { auto n = cast(short)r; return n < 0 ? data.currentPlayerIndex : n; }
+        auto a = player(gpr.a0), b = player(gpr.a1);
+        if (a < 0 || a >= 4 || b < 0 || b >= 4 || a == b) return;
+        swap(walkedOnto[a], walkedOnto[b]);
     }
 
     // A player found neither where the step was from (it's under way) nor where it went was moved without walking
@@ -718,17 +763,22 @@ final class ReverseJunctionChoice : Feature!MarioParty3 {
         Address p = gpr.s2;
         auto i = playerIndex(p);
         if (i < 0) return;
+        // Already walking backward: the Reverse Mushroom turns them forward
+        if ((p + 0x17).val!ubyte & 1) return;
         auto chain = (p + 0x0F).val!byte, index = (p + 0x10).val!byte;
-        if (config.reverseJunctions == ReverseJunctions.DOUBLE_REVERSE && walkedHere(i, chain, index)) return;
         // Paths join here, with a space after it (where the path forks forward, at a chain's end, there's one way back)
         auto space = spaceAt(chain, index);
-        if (space < 0 || spaceAt(chain, index + 1) < 0 || !valid(SPACES.val!uint)) return;
-        Address[] junction;
-        Address list = (SPACES.val!uint + space * 0x24 + 0x20).val!uint;
-        for (Address e = list; valid(e) && e.val!short != 0 && junction.length < 4; e += 8) {
-            Address f = (e + 4).val!uint;
-            if (e.val!short == 1 && (e + 2).val!short == 1 && checksReverseMushroom(f)) junction ~= f;
+        if (space < 0 || spaceAt(chain, index + 1) < 0) return;
+        if (!events(space, 8, &asksByItself).empty) {
+            if (config.reverseJunctions != ReverseJunctions.ALWAYS) return;
+            // From the space after it: the space's event asks before the first step
+            (p + 0x15).val!byte = chain;
+            (p + 0x16).val!byte = cast(byte)(index + 1);
+            info("Reverse Mushroom on a junction (space ", space, "): its event asks P", i + 1, " which way to go back");
+            return;
         }
+        if (config.reverseJunctions == ReverseJunctions.DOUBLE_REVERSE && walkedHere(i, chain, index)) return;
+        auto junction = events(space, 1, &checksReverseMushroom);
         if (junction.empty) return;
         ubyte[5] before = [(p + 0x11).val!ubyte, (p + 0x12).val!ubyte, (p + 0x15).val!ubyte, (p + 0x16).val!ubyte,
                            (p + 0x17).val!ubyte];

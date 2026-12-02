@@ -201,15 +201,17 @@ way the board picks.
 
 - `"VANILLA"`: the game's own way.
 - `"DOUBLE_REVERSE"`: a player chooses the way back whenever the way they came isn't clear, that is, unless they
-  walked onto the space themselves and haven't moved since. A player whose Reverse Mushroom move ended there is asked
-  when they use another one, and so is a player who was put there without walking, like by a Warp Block or a board's
-  event.
+  walked forward onto the space themselves and haven't moved since. A player whose Reverse Mushroom move ended there is
+  asked when they use another one, and so is a player who was put there by a board's event. A Warp Block swaps the two
+  players' ways too: a player swapped onto a space the other player walked onto goes back the way that player came.
+  Boards made with PartyPlanner64 since it asks at joins by itself already work this way, so there this does nothing.
 - `"ALWAYS"`: a player who uses a Reverse Mushroom on a space where paths join always chooses the way back, even if they
   got there walking forward.
 
-Only spaces where paths join ask: where the path forks forward, there's only one way back. Computer players choose
-their way as the board has them choose when walking through the space. It works on the original boards and on boards
-made with PartyPlanner64.
+Only spaces where paths join ask: where the path forks forward, there's only one way back. A player already walking
+backward without a Reverse Mushroom (turned around at a closed gate) isn't asked: the Reverse Mushroom turns them
+forward. Computer players choose their way as the board has them choose when walking through the space. It works on the
+original boards and on boards made with PartyPlanner64, older or newer.
 
 ## Chance Time
 

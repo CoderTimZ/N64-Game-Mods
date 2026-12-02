@@ -737,17 +737,28 @@ class TestMarioParty3 : MarioParty3 {
     // 2. backward from J: the junction's event runs at the start of the move with DOUBLE_REVERSE and ALWAYS (the
     //    player is asked), not with VANILLA. Their first step is to a space just behind J, B;
     // 3. forward from B (put there, heading for J): they land on J, walking forward;
-    // 4. backward from J: the junction's event runs at the start of the move with ALWAYS only. Otherwise they step
-    //    back to B, the way they came;
-    // 5. backward from J, after being put on it without walking there (like a warp): asked with DOUBLE_REVERSE and
+    // 4. backward from J, after a swap with another player and back (a Warp Block's swap, MBPlayerMasuSwap, twice):
+    //    the junction's event runs at the start of the move with ALWAYS only. Otherwise they step back to B, the way
+    //    they came;
+    // 5. backward from J, after being put on it without walking there, coming from B: asked with DOUBLE_REVERSE and
     //    ALWAYS, not with VANILLA.
     // Turns 1 and 2 have a round of turns and a mini-game between them, which the plugin has to remember J across.
+    // On a board made with PartyPlanner64 since it asks at joins by itself (its junction event runs before each step,
+    // activation type 8), the board asks in turn 2 whatever the mode, and in turn 5 only with ALWAYS (the previous
+    // space leads into J): the plugin only adds ALWAYS there. "Asked" is then the board's arrows going up on J.
     void reverseJunctions() {
         auto mode = config.reverseJunctions;
         auto state = STATE_CHILLY_TURN_1;
-        foreach (a; d.arg.split(" ")) if (a.startsWith("state=")) state = a[6..$];
+        int player = -1; // "player=<1-4>": that player plays, from their turn (else the one whose turn it is)
+        foreach (a; d.arg.split(" ")) {
+            if (a.startsWith("state=")) state = a[6..$];
+            if (a.startsWith("player=")) player = a[7..$].to!int - 1;
+        }
         setUp(state);
         waitForBoard();
+        // No duels on shared spaces (as the noduels step): a duel's menu would wait for the player on controller 1
+        0x800FA854.onExec({ if (isBoardScene()) gpr.v0 = 0; });
+        if (player >= 0) waitForTurn(player, "the tested player's");
         auto p = players[data.currentPlayerIndex];
         byte[2] stepTo = -1; // Where the player's latest move first stepped to
         ReverseJunctionChoice.STEP.onExec({
@@ -763,15 +774,8 @@ class TestMarioParty3 : MarioParty3 {
         // it in its chain. S: the first space after J they can land on.
         bool solid(short s) { return s >= 0 && s < data.spaceCount && data.spaces[s].isSolid(); }
         Address[] junctionEvents(short s) {
-            Address[] found;
-            Address list = (SPACES.val!uint + s * 0x24 + 0x20).val!uint;
-            for (Address e = list; valid(e) && e.val!short != 0 && found.length < 4; e += 8) {
-                Address f = (e + 4).val!uint;
-                if (e.val!short == 1 && (e + 2).val!short == 1 && ReverseJunctionChoice.checksReverseMushroom(f)) {
-                    found ~= f;
-                }
-            }
-            return found;
+            return ReverseJunctionChoice.events(s, 1, &ReverseJunctionChoice.checksReverseMushroom) ~
+                   ReverseJunctionChoice.events(s, 8, &ReverseJunctionChoice.asksByItself);
         }
         short junction = -1, after = -1;
         int chain, index, afterIndex;
@@ -793,8 +797,9 @@ class TestMarioParty3 : MarioParty3 {
         }
         d.note("Spaces with junction events: ", candidates);
         d.check(junction >= 0, "No space where paths join that a player can land on, with a space after it");
+        auto asksByItself = events.any!(f => ReverseJunctionChoice.asksByItself(f));
         d.note("J = space ", junction, " (chain ", chain, ", ", index, "), S = space ", after, " (", afterIndex,
-               "); events ", events.map!(f => f.to!string(16)));
+               "); events ", events.map!(f => f.to!string(16)), asksByItself ? " (the board asks by itself)" : "");
 
         // The tested player is human on controller 1 (the player who had it takes theirs), the others computers
         auto port1 = players.find!(o => o.data.controller == 0 && o !is p);
@@ -809,9 +814,18 @@ class TestMarioParty3 : MarioParty3 {
             d.note(format("Junction event: at %d,%d from %d,%d next %d,%d flags %02X steps %d", chainOf(p),
                           positionOf(p), playerByte(p, 0x15), playerByte(p, 0x16), nextChainOf(p), nextPositionOf(p),
                           playerByte(p, 0x17), stepsLeft));
+            if (asksByItself) return; // (it runs before every step: whether it asks is the arrows, below)
             if (chainOf(p) == chain && positionOf(p) == index && stepsLeft > 0 && (playerByte(p, 0x17) & 0x80)) {
                 if (!asked) d.note("The junction's event runs at the start of the move (flags ",
                                    format("%02X", playerByte(p, 0x17)), ")");
+                asked = true;
+            }
+        });
+        if (asksByItself) 0x800D76A0.onExec({ // func_800D76A0: the junction's arrows go up
+            if (!isBoardScene() || data.currentPlayerIndex != p.index) return;
+            if (chainOf(p) == chain && positionOf(p) == index && stepsLeft > 0) {
+                if (!asked) d.note(format("The junction's arrows go up on J (from %d,%d, flags %02X)",
+                                          playerByte(p, 0x15), playerByte(p, 0x16), playerByte(p, 0x17)));
                 asked = true;
             }
         });
@@ -819,7 +833,14 @@ class TestMarioParty3 : MarioParty3 {
         // Plays the player's turn as a human with a roll of 1, pressing A now and then (the dice block, the junction's
         // arrows, messages), and returns the space they end on
         short playOne(int turn, bool reverse, void delegate() place = null) {
-            waitForTurn(p.index, "turn " ~ turn.to!string);
+            // (pressing A now and then on controller 1, the tested player's, for menus that wait for it: a computer's
+            // Duel Glove duel waits there for its mini-game to be picked)
+            auto waitStart = d.frame;
+            d.waitUntil(() {
+                d.hold(0, (d.frame - waitStart) % 90 < 6 ? Pad.A : 0);
+                return isBoardScene() && data.currentPlayerIndex == p.index;
+            }, "P" ~ (p.index + 1).to!string ~ "'s turn (turn " ~ turn.to!string ~ ")");
+            d.release(0);
             waitForBoard();
             if (place) place();
             p.data.flags = p.data.flags & ~1;
@@ -865,6 +886,13 @@ class TestMarioParty3 : MarioParty3 {
             nextPositionOf(p) = cast(ubyte)nextAt;
             playerByte(p, 0x17) = 0;
             data.currentSpaceIndex = cast(ubyte)chainSpace(c, at);
+            // Their model too, as the game moves it when it puts a player somewhere (MBPlayerPosMasuSet), from
+            // HuPrcVSleep: else they're drawn where they were, and the junction's arrows go up around them there
+            auto moved = new bool;
+            0x8004F074.onExecOnce({
+                0x800ECB14.jal(cast(uint)p.index, cast(uint)chainSpace(c, at), (uint) { *moved = true; });
+            });
+            d.waitUntil(() => *moved, "P" ~ (p.index + 1).to!string ~ "'s model to move", 600);
             d.note("Put P", p.index + 1, " on space ", chainSpace(c, at), " (chain ", c, ", ", at, "), heading for ",
                    nextChain, ", ", nextAt);
         }
@@ -873,7 +901,7 @@ class TestMarioParty3 : MarioParty3 {
         d.check(s1 == junction, format("Turn 1 should end on J (space %d), not space %d", junction, s1));
 
         auto s2 = playOne(2, true);
-        auto expected2 = mode != ReverseJunctions.VANILLA;
+        auto expected2 = mode != ReverseJunctions.VANILLA || asksByItself;
         if (asked != expected2) {
             problems ~= "Turn 2 (a reverse move from where a reverse move ended): " ~ (expected2 ? "not asked" : "asked");
         }
@@ -886,7 +914,25 @@ class TestMarioParty3 : MarioParty3 {
         auto s3 = playOne(3, false, () => put(behind[0], behind[1], chain, index));
         d.check(s3 == junction, format("Turn 3 should end on J (space %d) walking forward, not on %d", junction, s3));
 
-        auto s4 = playOne(4, true);
+        // A Warp Block's swap with another player and back, a few frames apart (started from HuPrcVSleep, a safe point
+        // in a game process): the player is back on J, with where they came from
+        auto other = players.find!(o => o !is p).front;
+        void swapWithOther() {
+            auto done = new bool;
+            0x8004F074.onExecOnce({
+                ReverseJunctionChoice.SWAP.jal(cast(uint)p.index, cast(uint)other.index, (uint) { *done = true; });
+            });
+            d.waitUntil(() => *done, "the swap", 600);
+            d.wait(10);
+        }
+        auto s4 = playOne(4, true, () {
+            swapWithOther();
+            d.note("Swapped P", p.index + 1, " with P", other.index + 1, ": P", p.index + 1, " on space ", spaceOf(p));
+            swapWithOther();
+            d.note("Swapped back: P", p.index + 1, " on space ", spaceOf(p), format(" from %d,%d",
+                   playerByte(p, 0x15), playerByte(p, 0x16)));
+            d.check(spaceOf(p) == junction, "The swaps didn't put P" ~ (p.index + 1).to!string ~ " back on J");
+        });
         auto expected4 = mode == ReverseJunctions.ALWAYS;
         if (asked != expected4) {
             problems ~= "Turn 4 (a reverse move after walking forward onto J): " ~ (expected4 ? "not asked" : "asked");
@@ -896,8 +942,8 @@ class TestMarioParty3 : MarioParty3 {
             problems ~= format("Turn 4 should step back to chain position %s, the way they came, not %s", behind, stepTo);
         }
 
-        auto s5 = playOne(5, true, () => put(chain, index, -1, -1, behind)); // (from B: like a swap with a player there)
-        auto expected5 = mode != ReverseJunctions.VANILLA;
+        auto s5 = playOne(5, true, () => put(chain, index, -1, -1, behind)); // (from B, without walking from there)
+        auto expected5 = asksByItself ? mode == ReverseJunctions.ALWAYS : mode != ReverseJunctions.VANILLA;
         if (asked != expected5) {
             problems ~= "Turn 5 (a reverse move after being put on J without walking there): " ~
                         (expected5 ? "not asked" : "asked");
