@@ -264,7 +264,7 @@ abstract class Game(Config) : Hooked, Plugin {
     const Config config;
     @Fixed StatePart[] stateParts;       // The game's state: itself (first), its features and whatever it adds, in order
     @Fixed FeatureBase[] activeFeatures; // The enabled features, once the game started
-    immutable Heap heap;
+    @Fixed Heap heap; // (from the constructor, or set before onStart by a game that finds its functions later)
 
     this(string romName, string romHash, Heap heap = Heap.init) {
         this.romName = romName;

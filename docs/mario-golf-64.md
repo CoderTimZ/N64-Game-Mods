@@ -54,3 +54,14 @@ Makes computer players' impact slightly imperfect.
 
 Computer players' shots are hit close to the perfect impact point rather than exactly on it: exactly on it about two
 thirds of the time, and almost always within one step of it. It takes priority over `autoSwing` for computer players.
+
+## ROMs rebuilt from the decomp
+
+The plugin also works, with no extra files, with any ROM from a non-matching build of the
+[Mario Golf 64 decomp](https://github.com/monde-lointain/mariogolf64) (with its options, mods and widescreen), though
+their code and data are at other addresses. Such a build has a table of the addresses the plugin uses (the decomp's
+`include/system/plugin_layout.h`), which the plugin finds in the game's memory as the game starts, and its log names the
+build's settings. The original US ROM it knows by its MD5. A ROM that's neither (such as one built from the decomp
+before it had the table) plays without the plugin's features, and the log says so.
+
+All these ROMs have the original's name, so they share `MarioGolf64.json`.
