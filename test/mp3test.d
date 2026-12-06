@@ -244,6 +244,8 @@ class TestMarioParty3 : MarioParty3 {
             Test("saveStateInCall", &saveStateInCall, 60 * 60 * 20),
             Test("gameTextNotUtf8", &gameTextNotUtf8, 60 * 60),
             Test("reverseJunctions", &reverseJunctions, 60 * 60 * 40),
+            Test("randomItemShopRankAndPhase", &randomItemShopRankAndPhase, 60 * 60 * 60),
+            Test("uniformRandomTargets", &uniformRandomTargets, 60 * 60 * 60),
             Test("explore", &explore, 60 * 60 * 30),
             Test("serve", &serve, ulong.max),
         ];
@@ -481,11 +483,13 @@ class TestMarioParty3 : MarioParty3 {
             } else if (step.startsWith("lucky:")) { // lucky:<P1>,<P2>,<P3>,<P4>: each player's Lucky Space count
                 foreach (i, v; step[6..$].split(",").map!(v => v.to!int).array) players[i].state.luckySpaceCount = v;
                 d.note("Lucky Space counts: ", players.map!(p => p.state.luckySpaceCount));
-            } else if (step.startsWith("untilshop")) { // untilshop[:<state>]: until a player enters an item shop (func_800EC590), which gives them 50 coins (to buy something), then saves a state there
-                bool entered;
-                0x800EC590.onExecOnce({ entered = true; });
+            } else if (step.startsWith("untilshop")) { // untilshop[:<state>]: until a player enters an item shop (its check for the last turn, as ItemShopVariety finds it), gives them 50 coins (to buy something), then saves a state there
+                auto entered = new bool;
+                data.currentTurn.onRead((ref ubyte turn, Address pc) {
+                    if (isBoardScene() && (pc + 32).val!uint == 0x0C03B164) *entered = true;
+                });
                 auto start = d.frame;
-                while (!entered) {
+                while (!*entered) {
                     d.check(d.frame - start < 60 * 60 * 30, "No item shop in 30 minutes");
                     watch(1);
                 }
@@ -1525,5 +1529,198 @@ class TestMarioParty3 : MarioParty3 {
         measure(8, "Frigid Bridges, limiter on");
         d.setSpeedLimiter(false);
         d.check(data.currentScene == Scene.FRIGID_BRIDGES, "Left Frigid Bridges while measuring: " ~ data.currentScene.to!string);
+    }
+
+    // --- randomItemShopRankAndPhase and uniformRandomTargets ---
+
+    // Whether `count` of `total` is within `slack` (a fraction of total) of `expected` (a fraction)
+    static bool near(int count, int total, double expected, double slack) {
+        import std.math : abs;
+        return abs(cast(double)count / total - expected) <= slack;
+    }
+
+    // An item shop's stock and Item Bag are for a random rank (each equally likely) and the phase of a random turn
+    // (Chilly Waters, 20 turns: turns 1-5 early, 6-15 mid, 16-20 late), the same for both in a visit. Many visits
+    // from one state at a shop's door, with the plugin's random generator seeded anew each time. The computer always
+    // buys, and what it buys is made an Item Bag.
+    void randomItemShopRankAndPhase() {
+        d.check(config.randomItemShopRankAndPhase, "Run this with randomItemShopRankAndPhase on (test/mp3-config-shops.json)");
+        enum STATE = "TestStates/mp3-shop-door.st";
+        enum VISITS = 120;
+
+        setUp(STATE_CHILLY_TURN_1);
+        waitForBoard();
+        // The shop's door: it reads the turn to see if it's the last, 8 instructions before calling MBDlgWinExec
+        // (0x800EC590) for that message (as the plugin finds it)
+        bool entered;
+        data.currentTurn.onRead((ref ubyte turn, Address pc) {
+            if (isBoardScene() && (pc + 32).val!uint == 0x0C03B164) entered = true;
+        });
+        auto start = d.frame;
+        int turnPlayer = -1;
+        while (!entered) {
+            d.check(d.frame - start < 60 * 60 * 40, "No item shop in 40 minutes");
+            if (isBoardScene() && data.currentPlayerIndex != turnPlayer) {
+                turnPlayer = data.currentPlayerIndex;
+                foreach (p; players) p.data.coins = 100;
+            }
+            if (!isBoardScene() && (d.frame - start) % 90 < 10) d.hold(0, data.currentScene == Scene.MINI_GAME_RULES ? Pad.START : Pad.A);
+            else d.hold(0, 0);
+            d.wait();
+        }
+        d.release(0);
+        players[data.currentPlayerIndex].data.coins = 100;
+        d.note("Item shop: ", describe());
+        d.saveEmulatorState(STATE);
+        auto shopper = data.currentPlayerIndex;
+
+        // What the shop's code gets from the rank function (after the plugin), by visit
+        int visit = -1;
+        int[2][][VISITS] stock, bag;
+        0x800EEA50.onExec({
+            if (!isBoardScene() || visit < 0) return;
+            if ((gpr.ra + 12).val!uint == 0x00041840 && (gpr.ra + 24).val!uint == 0x00651821) {
+                stock[visit] ~= [cast(int)gpr.s1, cast(int)gpr.v0];
+            } else if ((gpr.ra).val!uint == 0x00108080 && (gpr.ra + 12).val!uint == 0x02028021) {
+                bag[visit] ~= [cast(int)gpr.s0, cast(int)gpr.v0];
+            }
+        });
+
+        // On Chilly Waters, the computer chooses to buy (the shop's menu, 0x80107408, returns 0 for that: it sometimes
+        // leaves), and whatever it buys is an Item Bag (the shop checks the item it bought, in v1, against 19)
+        0x8010BC38.onExec({ if (data.currentScene == Scene.CHILLY_WATERS_BOARD && visit >= 0) gpr.v0 = 0; });
+        0x8010C154.onExec({ if (data.currentScene == Scene.CHILLY_WATERS_BOARD && visit >= 0) gpr.v1 = 19; });
+
+        string[] problems;
+        int[3] phases;
+        int[4] ranks;
+        int bags;
+        foreach (i; 0..VISITS) {
+            d.loadEmulatorState(STATE);
+            random.seed(1000 + i);
+            visit = i;
+            d.waitUntil(() => !stock[i].empty || data.currentPlayerIndex != shopper || !isBoardScene(),
+                        "the shop's stock", 60 * 60 * 2);
+            if (stock[i].empty) { d.note("Visit ", i, ": no stock shown"); continue; }
+            d.waitUntil(() => !bag[i].empty || data.currentPlayerIndex != shopper || !isBoardScene(),
+                        "the end of the visit", 60 * 60 * 3);
+            auto drawn = stock[i][0];
+            if (drawn[0] < 0 || drawn[0] > 2 || drawn[1] < 0 || drawn[1] > 3) problems ~= format("visit %d: %s", i, drawn);
+            else { phases[drawn[0]]++; ranks[drawn[1]]++; }
+            if (stock[i].any!(s => s != drawn)) problems ~= format("visit %d: the stock changed: %s", i, stock[i]);
+            if (!bag[i].empty) {
+                bags++;
+                if (bag[i].any!(b => b != drawn)) problems ~= format("visit %d: Item Bag %s, stock %s", i, bag[i], drawn);
+            }
+            d.note("Visit ", i, ": stock ", stock[i], " Item Bag ", bag[i]);
+        }
+        visit = -1;
+        auto total = phases[].sum;
+        d.note("Phases ", phases, ", ranks ", ranks, ", Item Bags ", bags, ", visits with stock ", total);
+        d.check(total >= VISITS / 2, "Only " ~ total.to!string ~ " visits showed the stock");
+        foreach (k, n; phases) {
+            auto expected = [0.25, 0.5, 0.25][k];
+            if (!near(n, total, expected, 0.13)) problems ~= format("phase %d: %d of %d (expected %.0f%%)", k, n, total, expected * 100);
+        }
+        foreach (k, n; ranks) {
+            if (!near(n, total, 0.25, 0.13)) problems ~= format("rank %d: %d of %d (expected 25%%)", k, n, total);
+        }
+        if (bags < total / 2) problems ~= format("only %d Item Bags in %d visits", bags, total);
+        d.check(problems.empty, "Problems: " ~ problems.join("; "));
+    }
+
+    // The random player picks (0x800EF0D8) are uniform, and so are Boo's "random" steals, from the opponents with
+    // something to steal. Chilly Waters' Boo menus are 0x80107BB4 (coins or a star) and 0x80107BD4 (whom: 4 is
+    // "random"); P2 uses a Boo Bell, with the menus' results set.
+    void uniformRandomTargets() {
+        d.check(config.uniformRandomTargets, "Run this with uniformRandomTargets on (test/mp3-config-targets.json)");
+        string[] problems;
+
+        setUp(STATE_CHILLY_TURN_1);
+        waitForBoard();
+        // Ranks: P3 1st, P4 2nd, P1 3rd, P2 4th
+        foreach (i, s; [1, 0, 3, 2]) { players[i].data.stars = cast(ubyte)s; players[i].data.coins = 10; }
+        auto current = data.currentPlayerIndex;
+
+        // The picker, called from the game 1200 times each way
+        int[4] others, anyone;
+        bool picked;
+        0x8004F074.onExecOnce({ // HuPrcVSleep
+            foreach (k; 0..1200) others[callGame(0x800EF0D8, 1) & 3]++;
+            foreach (k; 0..1200) anyone[callGame(0x800EF0D8, 0) & 3]++;
+            picked = true;
+        });
+        d.waitUntil(() => picked, "the picks");
+        d.note("Picks (P", current + 1, "'s turn): not them ", others, ", anyone ", anyone);
+        if (others[current]) problems ~= format("picked P%d (the current player) %d times", current + 1, others[current]);
+        foreach (k; 0..4) {
+            if (k != current && !near(others[k], 1200, 1.0 / 3, 0.06)) problems ~= format("not current: P%d %d of 1200", k + 1, others[k]);
+            if (!near(anyone[k], 1200, 0.25, 0.05)) problems ~= format("anyone: P%d %d of 1200", k + 1, anyone[k]);
+        }
+
+        // Boo: P2 uses a Boo Bell
+        enum STATE = "TestStates/mp3-boo-bell.st";
+        auto user = players[current];
+        user.data.items[0] = Item.BOO_BELL;
+        user.data.coins = 60;
+        Address routine = data.booRoutinePtr;
+        bool started;
+        routine.onExecOnce({ started = true; });
+        d.waitUntil(() => started || data.currentPlayerIndex != current, "Boo", 60 * 60 * 2);
+        d.check(started, "P" ~ (current + 1).to!string ~ " didn't use the Boo Bell");
+        d.saveEmulatorState(STATE);
+
+        auto found = searchMemory(UniformRandomTargets.BOO_TARGET_CODE);
+        d.check(found.length == 1, "Boo's target code found " ~ found.length.to!string ~ " times");
+        Address targetAt = found[0] + UniformRandomTargets.BOO_TARGET_OFFSET;
+        int stealStars = -1;     // The first menu's result to set
+        int stolenFrom = -1;     // Boo's random target this time
+        0x80107BB4.onExec({ if (isBoardScene() && stealStars >= 0) gpr.ra.onExecOnce({ gpr.v0 = stealStars; }); });
+        0x80107BD4.onExec({ if (isBoardScene() && stealStars >= 0) gpr.ra.onExecOnce({ gpr.v0 = 4; }); });
+        // (two instructions on, where s2 has the target: the plugin's hook there is set again when a state loads, so
+        // it would run after this one)
+        (targetAt + 8).onExec({
+            if (!isBoardScene() || stealStars < 0) return;
+            stolenFrom = cast(int)gpr.s2;
+        });
+
+        int[4] tally(bool stars, int[] coins, int[] starCounts, int times) {
+            int[4] result;
+            foreach (i; 0..times) {
+                d.loadEmulatorState(STATE);
+                random.seed(2000 + i);
+                foreach (k; 0..4) if (k != current) {
+                    players[k].data.coins = cast(ushort)coins[k];
+                    players[k].data.stars = cast(ubyte)starCounts[k];
+                }
+                stealStars = stars;
+                stolenFrom = -1;
+                d.waitUntil(() => stolenFrom >= 0 || data.currentPlayerIndex != current, "Boo's target", 60 * 60 * 2);
+                if (stolenFrom < 0) { d.note("Boo ", i, ": no random target"); continue; }
+                result[stolenFrom & 3]++;
+            }
+            stealStars = -1;
+            return result;
+        }
+
+        // Coins: P1 (3rd) has none, so P3 (1st) and P4 (2nd) are equally likely; the game picks P4 every time
+        auto coins = tally(false, [0, 0, 10, 10], [1, 0, 3, 2], 60);
+        d.note("Boo coin steals: ", coins);
+        auto coinTotal = coins[].sum;
+        if (coinTotal < 50) problems ~= format("only %d coin steals", coinTotal);
+        if (coins[0] || coins[current]) problems ~= format("coin steals from P1 or P%d: %s", current + 1, coins);
+        if (!near(coins[2], coinTotal, 0.5, 0.2)) problems ~= format("coin steals from P3: %d of %d", coins[2], coinTotal);
+
+        // Stars: everyone else has one, so each is equally likely; the game picks 50/30/20 by rank
+        auto stars = tally(true, [10, 0, 10, 10], [1, 0, 3, 2], 90);
+        d.note("Boo star steals: ", stars);
+        auto starTotal = stars[].sum;
+        if (starTotal < 75) problems ~= format("only %d star steals", starTotal);
+        if (stars[current]) problems ~= format("star steals from P%d: %s", current + 1, stars);
+        foreach (k; [0, 2, 3]) {
+            if (!near(stars[k], starTotal, 1.0 / 3, 0.15)) problems ~= format("star steals from P%d: %d of %d", k + 1, stars[k], starTotal);
+        }
+
+        d.check(problems.empty, "Problems: " ~ problems.join("; "));
     }
 }

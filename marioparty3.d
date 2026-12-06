@@ -48,6 +48,8 @@ class Config : MarioPartyConfig {
     float mapScrollSpeedMultiplier = 1.0;
     bool increaseItemGameVariety = false;
     bool increaseItemShopVariety = false;
+    bool randomItemShopRankAndPhase = false;
+    bool uniformRandomTargets = false;
     float toadShopChance = -1.0;
     int replaceWackyWatchBeforeRemainingTurns = 50;
     bool autoStartNextBoard = false;
@@ -427,6 +429,8 @@ class MarioParty3 : MarioParty!(Config, Memory, PlayerState) {
         feature(new ChanceSwap);
         feature(new ChancePrizeReplace);
         feature(new BingoRanking!G(0x800EE9C0, 0x800EEA50, 0x800EE9E0, 0x0C03BB2C));
+        feature(new RandomItemShopRankAndPhase); // (after BingoRanking: it replaces the shops' rank)
+        feature(new UniformRandomTargets);
         feature(new BattleCoinDistribution);
         feature(new ChanceTimeFix3);
         feature(new BingoNames); // (the last to change messages: it colors what the others leave)
@@ -2196,7 +2200,7 @@ final class ItemShopVariety : Feature!MarioParty3 {
     int phase = -1; // The game phase and the player's rank the shop's items are for (picked once per visit)
     int rank  = -1;
 
-    override bool enabled() { return config.increaseItemShopVariety; }
+    override bool enabled() { return config.increaseItemShopVariety && !config.randomItemShopRankAndPhase; }
 
     @Read("data.currentTurn") void shopOpening(ref ubyte turn, Address pc) {
         if (!isBoardScene()) return;
@@ -2238,6 +2242,116 @@ final class ItemShopVariety : Feature!MarioParty3 {
 
         gpr.s1 = phase;
         gpr.v0 = rank;
+    }
+}
+
+// randomItemShopRankAndPhase: an item shop's stock and its Item Bag's items are for a random rank and game phase,
+// instead of the player's rank and how far into the game it is. The phase is that of a random turn, so each phase is as
+// likely as the turns it covers. Each visit picks once, for both.
+final class RandomItemShopRankAndPhase : Feature!MarioParty3 {
+    int phase = -1; // The visit's rank and phase (-1 until the shop asks for them)
+    int rank  = -1;
+
+    override bool enabled() { return config.randomItemShopRankAndPhase; }
+
+    @Read("data.currentTurn") void shopOpening(ref ubyte turn, Address pc) { // (as in ItemShopVariety)
+        if (!isBoardScene()) return;
+        if ((pc + 32).val!Instruction != 0x0C03B164) return; // Not item shop
+
+        phase = -1;
+        rank  = -1;
+    }
+
+    // The phase BoardGetTurnTier gives for a turn
+    int phaseOf(int turn) {
+        uint row = data.totalTurns / 5 - 2;
+        if (row >= 9) row = 0;
+        foreach (i; 0 .. 2) if (data.gamePhaseTable[row * 3 + i] > turn) return i;
+        return GamePhase.END;
+    }
+
+    @Exec(0x800EEA50) void shopItems() { // Return player rank
+        if (!isBoardScene()) return;
+
+        // Each board's shop reads table[phase][rank] right after the call, with the phase in s1 for the stock and in
+        // s0 for the Item Bag
+        bool stock = (gpr.ra + 12).val!Instruction == 0x00041840 && (gpr.ra + 16).val!Instruction == 0x00641821
+                  && (gpr.ra + 20).val!Instruction == 0x00031880 && (gpr.ra + 24).val!Instruction == 0x00651821;
+        bool bag = (gpr.ra +  0).val!Instruction == 0x00108080 && (gpr.ra +  4).val!Instruction == 0x8FAD008C
+                && (gpr.ra +  8).val!Instruction == 0x020D8021 && (gpr.ra + 12).val!Instruction == 0x02028021;
+        if (!stock && !bag) return;
+
+        if (phase == -1) {
+            phase = phaseOf(uniform!"[]"(1, max(data.totalTurns, 1), random));
+            rank  = uniform(0, 4, random);
+        }
+
+        if (stock) gpr.s1 = phase;
+        else       gpr.s0 = phase;
+        gpr.v0 = rank;
+    }
+}
+
+// uniformRandomTargets: the game's random player picks don't depend on rank. The Warp Block, the items that pick a
+// random player, and the computers' choices that use the same pick (0x800EF0D8, which favors the leader) pick each
+// player equally. Boo's "random" option, which humans can choose, picks equally among the opponents with something to
+// steal: the game favors the leader for stars, and for coins always picks the lowest-ranked opponent with coins.
+final class UniformRandomTargets : Feature!MarioParty3 {
+    // Where each board's Boo event reads the "random" target from its list of opponents (rankedPlayers[i], with v0 =
+    // i * 4), after the code before it picked i. It's the same on every board.
+    static immutable uint[] BOO_TARGET_CODE = [
+        0x50400005, 0x2610FFFF, 0x82E2000F, 0x14620004, 0x00101080, 0x2610FFFF, 0x0601FFF1, 0x00101080,
+        0x03A21021, 0x9452007A, 0x24110001
+    ];
+    enum BOO_TARGET_OFFSET = 8 * 4;  // The addu v0,sp,v0 in BOO_TARGET_CODE
+    enum BOO_OPPONENTS     = 32 + 88; // The opponents (player indexes, best rank first) on the stack, one per word
+    enum BOO_MENU          = 174;     // The steal chosen: 0 for coins, otherwise a star
+
+    // Hooked now. Hooks aren't state, so loading a save state keeps this, and then finds the code again.
+    @Session Address[] booTargets;
+
+    override bool enabled() { return config.uniformRandomTargets; }
+
+    @Exec(0x800EF1E0) void randomPlayerPicked() { // func_800EF0D8: the pick in v0, s4 set if not the current player
+        if (!isBoardScene() || (0x800EF1F8).val!Instruction != 0x03E00008) return;
+        auto choices = iota(4).filter!(i => gpr.s4 == 0 || i != data.currentPlayerIndex).array;
+        gpr.v0 = choices.choice(random);
+    }
+
+    override void setUp() { if (isBoardScene()) findBooTargets(); }
+    override void onStateLoaded() { if (isBoardScene()) findBooTargets(); else unhookBooTargets(); }
+
+    @Write("data.booRoutinePtr") void booRoutineWritten(ref Ptr!Instruction routine) {
+        if (routine && isBoardScene()) findBooTargets(); // (the board's code is loaded by now)
+    }
+
+    void findBooTargets() {
+        auto found = searchMemory(BOO_TARGET_CODE).map!(a => a + BOO_TARGET_OFFSET).array;
+        unhookBooTargets();
+        found.each!(a => hookExec!booTargetPicked(a));
+        booTargets = found;
+    }
+
+    void unhookBooTargets() {
+        booTargets.each!(a => unhookExec!booTargetPicked(a));
+        booTargets = null;
+    }
+
+    @Write("data.currentScene") void sceneChanged(ref Scene scene) {
+        if (!isBoardScene(scene)) unhookBooTargets();
+    }
+
+    void booTargetPicked(Address pc) {
+        if (!isBoardScene()) return;
+        auto code = pc - BOO_TARGET_OFFSET;
+        if (!BOO_TARGET_CODE.enumerate.all!(w => (code + 4 * cast(uint)w.index).val!uint == w.value)) return;
+        bool stars = (gpr.sp + BOO_MENU).val!ushort != 0;
+        auto choices = iota(3).filter!((i) {
+            auto p = (gpr.sp + BOO_OPPONENTS + 4 * i).val!uint;
+            if (p >= 4 || p == data.currentPlayerIndex) return false;
+            return stars ? data.players[p].stars > 0 : data.players[p].coins > 0;
+        }).array;
+        if (!choices.empty) gpr.v0 = choices.choice(random) * 4;
     }
 }
 

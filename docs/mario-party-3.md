@@ -13,6 +13,7 @@ how the file works and describes the options every Mario Party plugin has: `char
 | [`alwaysDuel`](#alwaysduel) | `true`/`false` | `false` |
 | [`lastPlaceDoubleRoll`](#lastplacedoubleroll) | `true`/`false` | `false` |
 | [`itemsOnFinalTurn`](#itemsonfinalturn) | `true`/`false` | `false` |
+| [`randomItemShopRankAndPhase`](#randomitemshoprankandphase) | `true`/`false` | `false` |
 | [`increaseItemShopVariety`](#increaseitemshopvariety) | `true`/`false` | `false` |
 | [`increaseItemGameVariety`](#increaseitemgamevariety) | `true`/`false` | `false` |
 | [`toadShopChance`](#toadshopchance) | number | `-1` (the game's own) |
@@ -40,6 +41,7 @@ how the file works and describes the options every Mario Party plugin has: `char
 | [`bingoPlayerNames`](#bingoplayernames) | `true`/`false` | `false` |
 | [`enhancedTaunts`](#enhancedtaunts) | `true`/`false` | `false` |
 | [`mapScrollSpeedMultiplier`](#mapscrollspeedmultiplier) | number | `1` |
+| [`uniformRandomTargets`](#uniformrandomtargets) | `true`/`false` | `false` |
 | [`autoStartNextBoard`](#autostartnextboard) | `true`/`false` | `false` |
 | [`finalResultsDoNotProceed`](#finalresultsdonotproceed) | `true`/`false` | `false` |
 | [`unlockEverything`](#unlockeverything) | `true`/`false` | `false` |
@@ -138,6 +140,17 @@ How fast the board map scrolls, as a multiple of its normal speed.
 
 `2` scrolls twice as fast.
 
+### `uniformRandomTargets`
+
+Makes the game's random choices of a player equally likely for every player, instead of favoring the leader.
+
+- Type: `true` or `false`
+- Default: `false`
+
+This covers the Warp Block and the other items that pick a random player, and the computer players' choices that use
+the same pick. Boo's "random" option picks equally among the opponents who have something to steal. It also fixes the
+game's own mistake there: a random coin steal always took from the lowest-placed opponent with coins.
+
 ## Items
 
 ### `itemsOnFinalTurn`
@@ -149,6 +162,18 @@ Keeps Item Spaces and shops working on the final turn.
 
 On the final turn, Item Spaces, the Item Shops and Toad's shop work as they do on the turns before it.
 
+### `randomItemShopRankAndPhase`
+
+Makes the Item Shops' stock independent of the player's place and how far into the game it is.
+
+- Type: `true` or `false`
+- Default: `false`
+
+What a shop sells, and what an Item Bag bought there holds, depend on the stage of the game (early, middle or late)
+and the player's place. With this option, each visit uses a random place (1st to 4th, all equally likely) and the
+stage of a random turn of the game, so each stage is as likely as the share of turns it covers. The shop's stock and
+its Item Bag use the same ones. This replaces [`increaseItemShopVariety`](#increaseitemshopvariety) when both are on.
+
 ### `increaseItemShopVariety`
 
 Makes the Item Shops' stock more varied.
@@ -159,6 +184,8 @@ Makes the Item Shops' stock more varied.
 What a shop sells depends on how far into the game it is and the player's place. On each visit, there's a 1 in 3 chance
 the shop sells what it would at a neighbouring stage of the game, and from the middle of the game on, a separate 1 in 3
 chance it sells what it would for a player in a different place.
+
+[`randomItemShopRankAndPhase`](#randomitemshoprankandphase) replaces this option when both are on.
 
 ### `increaseItemGameVariety`
 
