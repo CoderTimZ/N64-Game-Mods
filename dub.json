@@ -56,6 +56,22 @@
       "sourceFiles": ["plugin.d", "util.d", "state.d", "game.d", "marioparty.d", "marioparty3.d", "mp3map.d", "mp3widescreen.d", "test/driver.d", "test/mp3test.d"]
     },
     {
+      "name": "mp3-map-test",
+      "targetType": "dynamicLibrary",
+      "targetName": "MapTest",
+      "targetPath": "test-bin",
+      "versions": ["TestDriver"],
+      "sourceFiles": ["plugin.d", "util.d", "state.d", "game.d", "test/driver.d", "test/maptest.d"]
+    },
+    {
+      "name": "mp3-map-test-plugin",
+      "targetType": "dynamicLibrary",
+      "targetName": "MapTestMP3",
+      "targetPath": "test-bin",
+      "versions": ["TestDriver", "WithMP3Plugin"],
+      "sourceFiles": ["plugin.d", "util.d", "state.d", "game.d", "marioparty.d", "marioparty3.d", "mp3map.d", "mp3widescreen.d", "test/driver.d", "test/maptest.d"]
+    },
+    {
       "name": "mg64",
       "targetType": "dynamicLibrary",
       "targetName": "MarioGolf64",

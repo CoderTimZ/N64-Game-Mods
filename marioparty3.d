@@ -2514,6 +2514,7 @@ final class PlayerInfo3 : PlayerInfo!MarioParty3 {
     }
 }
 
+version (WithMP3Plugin) { } else // (the map test build with this plugin has test/maptest.d's exports)
 extern (C) {
     string getName() {
         return "Mario Party 3";
