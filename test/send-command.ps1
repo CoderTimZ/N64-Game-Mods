@@ -7,7 +7,7 @@
 #   .\test\send-command.ps1 quit
 param(
     [Parameter(Mandatory, Position = 0)][string]$Steps,
-    [ValidateSet("mp1", "mp2", "mp3")][string]$Game = "mp1",
+    [ValidateSet("mp1", "mp2", "mp3", "mg64")][string]$Game = "mp1",
     [string]$Rmg = "C:\Users\timzi\Code\RMG-Test",
     [int]$TimeoutSeconds = 600
 )

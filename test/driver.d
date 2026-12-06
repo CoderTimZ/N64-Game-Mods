@@ -251,6 +251,11 @@ final class TestDriver {
         note("Saved ", path);
     }
 
+    // Asks for a screenshot of the next frame, without waiting for it (for one every frame)
+    void requestScreenshot() {
+        command(Command.TAKE_NEXT_SCREENSHOT, 0, null);
+    }
+
     // Takes a screenshot (into the emulator's screenshot folder) after the next frame, and logs its file
     void screenshot(string label) {
         command(Command.TAKE_NEXT_SCREENSHOT, 0, null);
