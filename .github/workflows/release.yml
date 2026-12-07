@@ -3,12 +3,12 @@ name: Game Mods
 on: [push, pull_request]
 
 jobs:
-  # Every push and pull request: every .lua file compiles, and every manifest loads and declares its API. A push to
-  # master is also a release, r<run number>: N64-Game-Mods.zip, which RMG installs (the packages, lib and mods.json).
-  check-and-release:
+  # Every push and pull request: every .lua file compiles, and every manifest loads and declares its API (with the
+  # repository's default, read-only token)
+  check:
     runs-on: ubuntu-24.04
-    permissions:
-      contents: write
+    outputs:
+      api: ${{ steps.check.outputs.api }}
     steps:
       - uses: actions/checkout@v6
       - name: Install Lua
@@ -16,13 +16,25 @@ jobs:
           sudo apt-get -y update
           sudo apt-get -y install lua5.4
       - name: Check the scripts
+        id: check
         run: |
           find . -name '*.lua' -not -path './.git/*' -print0 | xargs -0 -n 50 luac5.4 -p
           api=$(lua5.4 tools/check.lua */manifest.lua)
-          echo "API=$api" >> "$GITHUB_ENV"
+          echo "api=$api" >> "$GITHUB_OUTPUT"
+
+  # A push to master is also a release, r<run number>: N64-Game-Mods.zip, which RMG installs (the packages, lib and
+  # mods.json). The only job that can write to the repository.
+  release:
+    if: ${{ github.repository == 'CoderTimZ/N64-Game-Mods' && github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+    needs: check
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
       - name: Create the release
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
         env:
+          API: ${{ needs.check.outputs.api }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: r${{ github.run_number }}
         run: |
