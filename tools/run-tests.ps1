@@ -73,3 +73,6 @@ if (Test-Path "$out\test.log") { Get-Content "$out\test.log" } else { "No test l
 "Game Mods lines:"
 Select-String -Path "$out\rmg.out", "$out\rmg.err" -Pattern "Game Mods|test mode|rror" | Select-Object -First 30 | ForEach-Object { $_.Line }
 "Output: $out"
+# (the exit code: 0 if every test passed)
+$passed = (Test-Path "$out\test.log") -and (Select-String -Path "$out\test.log" -Pattern "DONE \d+ passed, 0 failed" -Quiet)
+exit $(if ($passed) { 0 } else { 1 })

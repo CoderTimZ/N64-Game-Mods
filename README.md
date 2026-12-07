@@ -1,117 +1,115 @@
-# N64 Game Plugins
+# N64 Game Mods
 
-Emulator plugins that add options and fixes to Mario Party 1, 2 and 3 and Mario Golf 64, and connect Mario Party games to
+Game Mods that add options and fixes to Mario Party 1, 2 and 3 and Mario Golf 64, and connect the Mario Party games to
 the [Mario Party Bingo](https://mp.bingo/) website.
 
-The plugins are execution plugins for [CoderTimZ's fork of RMG](https://github.com/CoderTimZ/RMG) (Rosalie's Mupen GUI),
-which can load a plugin that watches and changes the game as it runs. They don't work with other emulators.
+They're Lua packages for [CoderTimZ's fork of RMG](https://github.com/CoderTimZ/RMG) (Rosalie's Mupen GUI), which runs
+them alongside the game: they watch and change the game as it runs. They don't work with other emulators.
 
-| Game | Plugin | Config file |
-|------|--------|-------------|
-| Mario Party (US) | `MarioParty1` | `MarioParty.json` |
-| Mario Party 2 (US) | `MarioParty2` | `MarioParty2.json` |
-| Mario Party 3 (US) | `MarioParty3` | `MarioParty3.json` |
-| Mario Golf (US) | `MarioGolf64` | `MarioGolf64.json` |
+| Game | Package | Documentation |
+|------|---------|---------------|
+| Mario Party (US) | `mario_party_1` | [Mario Party 1](docs/mario-party-1.md) |
+| Mario Party 2 (US) | `mario_party_2` | [Mario Party 2](docs/mario-party-2.md) |
+| Mario Party 3 (US) | `mario_party_3` | [Mario Party 3](docs/mario-party-3.md) |
+| Mario Golf (US) | `mario_golf_64` | [Mario Golf 64](docs/mario-golf-64.md) |
 
-The plugins work with the US versions of the games: they rely on where things are in those versions' memory.
+`mario_party` isn't a game's package: it's the code the three Mario Party packages share. `lib/` has the standard
+library modules every package can use (`rmg.json`, `rmg.random`, `rmg.math` and `rmg.test`).
+
+The Game Mods work with the US versions of the games: they rely on where things are in those versions' memory. Custom
+Mario Party boards made with PartyPlanner64, and Mario Golf ROMs built from its decomp, work too (see each game's page).
 
 ## What they do
 
-By default, the options are off, so a plugin with an empty config file plays the game as normal. Some of what they can
-do:
+Most features are off until you turn them on, so the games play as normal. Some of what they can do:
 
 - **Teams:** play 2 vs 2, with teammates sharing coins and stars, team mini-games, and a human controlling their
   computer teammate too.
 - **Bingo:** send each player's coins, stars and items to a game on [mp.bingo](https://mp.bingo/), rank the final
-  results by bingo score, and (in Mario Party 3) have the roulettes pick Mario Party Superstars mini-games.
-- **Spaces, bonus stars and mini-games:** turn blue spaces into other kinds, add Lucky Spaces (Mario Party 2 and 3),
+  results by bingo score, and (in Mario Party 3) show the players' bingo names and have the roulettes pick Mario Party
+  Superstars mini-games.
+- **Spaces, bonus stars and mini-games:** turn Blue Spaces into other kinds, add Lucky Spaces (Mario Party 2 and 3),
   pick random bonus stars, and keep the mini-game roulette from repeating mini-games or choosing ones you've blocked.
 - **Board:** faster map scrolling, duels on any turn, and a double roll for the player in last place.
+- **Mario Party 3:** widescreen (16:9), sharper maps on custom boards, a turn counter, and changes to items, Chance Time
+  and mini-games.
+- **Mario Golf:** the shot's real percentages, more even meet areas, and an automatic impact press.
 
-The [configuration documentation](docs/configuration.md) describes every option.
+## Installing and updating
 
-## Installing
+RMG installs and updates the Game Mods itself: there's nothing to download by hand. If its "check for Game Mods
+updates" setting is on, RMG checks this repository's latest release when it starts (at most once an hour), and asks
+before installing a new one. The Game Mods dialog also has a "Check for updates" button. RMG installs them into a
+`DownloadedGameMods` folder in its data folder (in a portable RMG, `Data\DownloadedGameMods`).
 
-1. Build the plugins (see [Building](#building)).
-2. Copy `MarioParty1.dll`, `MarioParty2.dll`, `MarioParty3.dll` and `MarioGolf64.dll` (`libMarioParty1.so` and so on,
-   on Linux) into RMG's `Plugin/Execution` folder. They use the OpenSSL libraries RMG already comes with
-   (`libssl-3-x64.dll` and `libcrypto-3-x64.dll`, next to `RMG.exe`), or on Linux, the system's.
-3. In RMG, open each game's settings and choose its plugin as the game's execution plugin.
-4. Run the game once: the plugin writes its config file (see the table above) with every option at its default, in
-   the folder RMG runs in (normally RMG's own folder). Edit it, then restart the game for the changes to take effect.
+## Settings
 
-The plugins follow the game's code as it runs, and work with any of RMG's CPU emulators: the dynamic recompiler, the
-cached interpreter and the pure interpreter. In a build of RMG whose dynamic recompiler can't call the plugin (one for
-a CPU other than x86-64), RMG uses the cached interpreter for a game with an execution plugin instead. This needs an RMG
-from November 2026 or later: older ones can't run these plugins.
+In RMG's game list, right-click a game and choose "Game Mods...". The dialog lists the game's features: turn them on,
+and set their settings there. Restart the game for changes to take effect.
 
-The plugins also work in RMG's netplay, including its Rollback mode. Every player plays with the host's settings (a
-guest's own config file isn't read), and only one player's plugin talks to the bingo site, for everyone.
+RMG keeps the settings in `mupen64plus.cfg`, in a section for each package named `Game Mods - <package name>`, such as
+`[Game Mods - Mario Golf]`. The ids in that section are the feature and setting ids on each game's page.
 
-## Configuring
+## Netplay
 
-The config files are JSON. Options you leave out keep their defaults, so a config only needs what you change. For
-example, a Mario Party 2 game of two teams, sending scores to a bingo game:
+The Game Mods work in RMG's netplay. The host's RMG sends its Game Mods (the packages and their settings) to the
+guests, who keep them in memory only, and everyone plays with the host's mods and settings: the guests' own files are
+never changed. Only one machine talks to the bingo site, for everyone.
+
+## Developing
+
+To work on the Game Mods, clone this repository as the `GameMods` folder in RMG's data folder (in a portable RMG,
+`Data\GameMods`):
+
+```sh
+git clone https://github.com/CoderTimZ/N64-Game-Mods.git GameMods
+```
+
+Edit the packages, then restart the game to run your changes. RMG looks for packages in three folders, in this order:
+
+1. The user `GameMods` folder in RMG's data folder (a portable RMG's `Data\GameMods`). A package here hides the same
+   package downloaded.
+2. `DownloadedGameMods`, where RMG installs the releases.
+3. The `Data\GameMods` folder of RMG's installation (normally empty).
+
+Each game's package has a `manifest.lua` (its name, the games it's for, and its features and settings), an `init.lua`,
+a `.lua` module for each feature, an `assets` folder and a `tests` folder. The scripts' API is documented at the top of
+`Source/RMG-GameMods/Runtime.cpp` and `Source/RMG-GameMods/Library.cpp` in [RMG](https://github.com/CoderTimZ/RMG), and
+the manifest's format in `Source/RMG-GameMods/Manifest.hpp`.
+
+### Tests
+
+Each game's package has tests in its `tests` folder, which play the game in RMG and check the features in the running
+game. They run in RMG's test mode: RMG started with the `N64TEST` environment variable set (`lib/test.lua` explains
+it). `tools/run-tests.ps1` runs a package's tests in a portable RMG and prints the results:
+
+```powershell
+.\tools\run-tests.ps1 -Rmg C:\RMG-Test -Rom "C:\ROMs\Mario Golf (U) [!].z64" -Tests expand_meet_area
+```
+
+The comments at the top of the script list its parameters.
+
+### API version
+
+RMG has one number for the API it offers the Game Mods, the Game Mods API version (starting at 1), and each package's
+manifest declares the API it needs with `api = N`. The API only grows: functions are added, never removed or changed. A
+change that packages start depending on raises the number.
+
+RMG skips a package that needs a newer API than its own, and says it "needs a newer RMG" in its log and in the Game Mods
+dialog. In netplay, a guest whose RMG is too old for the host's packages is told to update RMG.
+
+## Releases
+
+Every push to `master` builds a release, tagged `r` and a number that only goes up (there are no other version numbers),
+and titled with the tag, the date and the commit, such as `r142 · 2026-12-07 · 3d7aab85`. Its one asset,
+`N64-Game-Mods.zip`, holds the packages, `lib/` and `mods.json`:
 
 ```json
-{
-    "bingoURL": "https://mp.bingo/ABC123",
-    "teamScores": true,
-    "teamMiniGames": true,
-    "teams": { "MARIO": 1, "LUIGI": 1, "PEACH": 2, "YOSHI": 2 }
-}
+{"version": "r142", "commit": "...", "api": 1}
 ```
 
-See:
-
-- [Configuration](docs/configuration.md): how the config files work, and the options every Mario Party plugin has
-- [Mario Party 1](docs/mario-party-1.md), [Mario Party 2](docs/mario-party-2.md), [Mario Party 3](docs/mario-party-3.md)
-  and [Mario Golf 64](docs/mario-golf-64.md): each game's options
-
-## Building
-
-The plugins are written in [D](https://dlang.org/) and built with dub. You need a D compiler with a recent dub: the
-official ones from [dlang.org](https://dlang.org/download.html) work (some Linux distributions ship a dub that's too old,
-such as Debian 12's). On Linux you also need a C compiler and OpenSSL's development files (`libssl-dev`).
-
-```sh
-./build.sh                    # Linux, macOS, or Git Bash on Windows
-```
-
-```powershell
-.\build.ps1                   # PowerShell
-```
-
-```bat
-build.cmd                     :: cmd or a .bat file
-```
-
-Each builds every plugin into `bin/`. To build only some, name them (`mp1`, `mp2`, `mp3`, `mg64`); to copy the built
-plugins into RMG as well, give its plugin folder:
-
-```sh
-./build.sh mp2 mp3 --install ~/RMG/Plugin/Execution
-```
-
-```powershell
-.\build.ps1 mp2 mp3 -InstallDir C:\RMG\Plugin\Execution
-```
-
-`./build.sh --help` and `Get-Help .\build.ps1 -Full` list every option, including debug builds.
-
-## Tests
-
-`test/` has tests that play Mario Party 1, 2 and 3 and Mario Golf in a copy of RMG, checking the plugins' features in
-the running game.
-`test/run-tests.ps1` builds a test version of a plugin and runs them (Windows only):
-
-```powershell
-.\test\run-tests.ps1 -Game mp2 -Tests teamDuels
-```
-
-The tests need a portable copy of RMG (with `portable.txt`) set up for testing, and the US ROMs: give their locations
-with `-Rmg` and `-Rom`, since the defaults are the author's own folders. The comments at the top of
-`test/run-tests.ps1`, `test/driver.d` and each game's test file explain how they work.
+where `api` is the highest API version any package needs. Branches and pull requests are only checked: every `.lua`
+file must compile, and every manifest must load and declare `api` (`tools/check.lua`).
 
 ## License
 

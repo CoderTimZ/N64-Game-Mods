@@ -44,6 +44,7 @@ local miniGames = {"Memory Match", "Slot Machine", "Buried Treasure", "Treasure 
 
 return {
   name = "Mario Party",
+  api = 1,
   games = {
     {md5 = "8BC2712139FBF0C56C8EA835802C52DC"}, -- Mario Party (U)
     {name = "MarioParty"},                      -- ROM hacks of it, as custom boards

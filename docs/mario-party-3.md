@@ -1,84 +1,165 @@
 # Mario Party 3
 
-Options in `MarioParty3.json`, for the US version of Mario Party 3. The [configuration page](configuration.md) explains
-how the file works and describes the options every Mario Party plugin has: `characters`,
-`saveStateBeforeEachPlayerTurn`, `bingoURL` and `rankPlayersByBingoScore`.
+The features of the `mario_party_3` package (Game Mods - Mario Party 3), for the US version of Mario Party 3. Turn them
+on in RMG's Game Mods dialog (right-click the game, then "Game Mods..."), and set their settings there. The ids are the
+ones in the package's section of `mupen64plus.cfg`.
 
-| Option | Type | Default |
-|--------|------|---------|
-| [`teams`](#teams) | object | Mario and Luigi against everyone else |
-| [`teamScores`](#teamscores) | `true`/`false` | `false` |
-| [`teamMiniGames`](#teamminigames) | `true`/`false` | `false` |
-| [`teamControl`](#teamcontrol) | `true`/`false` | `false` |
-| [`alwaysDuel`](#alwaysduel) | `true`/`false` | `false` |
-| [`lastPlaceDoubleRoll`](#lastplacedoubleroll) | `true`/`false` | `false` |
-| [`itemsOnFinalTurn`](#itemsonfinalturn) | `true`/`false` | `false` |
-| [`randomItemShopRankAndPhase`](#randomitemshoprankandphase) | `true`/`false` | `false` |
-| [`increaseItemShopVariety`](#increaseitemshopvariety) | `true`/`false` | `false` |
-| [`increaseItemGameVariety`](#increaseitemgamevariety) | `true`/`false` | `false` |
-| [`toadShopChance`](#toadshopchance) | number | `-1` (the game's own) |
-| [`replaceWackyWatchBeforeRemainingTurns`](#replacewackywatchbeforeremainingturns) | number | `50` |
-| [`reverseJunctions`](#reversejunctions) | `"VANILLA"`, `"DOUBLE_REVERSE"` or `"ALWAYS"` | `"VANILLA"` |
-| [`randomChanceOrder`](#randomchanceorder) | `true`/`false` | `false` |
-| [`chanceSwapInsteadOfTransfer`](#chanceswapinsteadoftransfer) | `true`/`false` | `false` |
-| [`chancePrizeReplace`](#chanceprizereplace) | object | `{}` |
-| [`randomBonus`](#randombonus) | `true`/`false` | `false` |
-| [`bonuses`](#bonuses) | object | all twelve bonus stars |
-| [`improveLastFiveTurnsBonus`](#improvelastfiveturnsbonus) | `true`/`false` | `false` |
-| [`standardSpaceRatio`](#standardspaceratio) | object | `{}` (off) |
-| [`luckySpaceRatio`](#luckyspaceratio) | number | `0` (off) |
-| [`luckySpaceItemChance`](#luckyspaceitemchance) | number | `0.333` |
-| [`revealHiddenBlocksOnRemainingTurns`](#revealhiddenblocksonremainingturns) | number | `0` (off) |
-| [`singleUseBattleSpaces`](#singleusebattlespaces) | `true`/`false` | `false` |
-| [`preventRepeatMiniGames`](#preventrepeatminigames) | `true`/`false` | `false` |
-| [`blockedMiniGames`](#blockedminigames) | list | `[]` |
-| [`doubleCoinMiniGames`](#doublecoinminigames) | `true`/`false` | `false` |
-| [`battleCoinDistribution`](#battlecoindistribution) | list | `[0.7, 0.3, 0, 0]` (the game's own) |
-| [`balanceSuperHardCPU`](#balancesuperhardcpu) | `true`/`false` | `false` |
-| [`mpiqPermadeath`](#mpiqpermadeath) | `true`/`false` | `false` |
-| [`superstarsMiniGames`](#superstarsminigames) | `true`/`false` | `false` |
-| [`blockedSuperstarsMiniGames`](#blockedsuperstarsminigames) | list | `[]` |
-| [`bingoPlayerNames`](#bingoplayernames) | `true`/`false` | `false` |
-| [`enhancedTaunts`](#enhancedtaunts) | `true`/`false` | `false` |
-| [`mapScrollSpeedMultiplier`](#mapscrollspeedmultiplier) | number | `1` |
-| [`uniformRandomTargets`](#uniformrandomtargets) | `true`/`false` | `false` |
-| [`autoStartNextBoard`](#autostartnextboard) | `true`/`false` | `false` |
-| [`finalResultsDoNotProceed`](#finalresultsdonotproceed) | `true`/`false` | `false` |
-| [`unlockEverything`](#unlockeverything) | `true`/`false` | `false` |
-| [`widescreen`](#widescreen) | `true`/`false` | `false` |
-| [`sharperCustomBoardMaps`](#sharpercustomboardmaps) | `true`/`false` | `false` |
+The package also works with custom boards made with PartyPlanner64 (any ROM named `MarioParty3`). The features check
+that the game's main code is the US version's, and stay off, with a warning in the log, where it isn't.
 
-The plugin also always shows the turn number ("current / total") at the top of the board.
+| Feature | Id | Default |
+|---------|----|---------|
+| [Set characters](#set-characters) | `configured_characters` | off |
+| [Random game randomness](#random-game-randomness) | `randomize_state` | on |
+| [Team scores](#team-scores) | `team_scores` | off |
+| [Team mini-games](#team-mini-games) | `team_mini_games` | off |
+| [Last place rolls twice](#last-place-rolls-twice) | `last_place_double_roll` | off |
+| [Team control](#team-control) | `team_control` | off |
+| [Widescreen](#widescreen) | `widescreen` | off |
+| [Sharper custom board maps](#sharper-custom-board-maps) | `sharper_custom_board_maps` | off |
+| [Reverse Mushroom choice at junctions](#reverse-mushroom-choice-at-junctions) | `reverse_junctions` | off |
+| [Turn counter](#turn-counter) | `turn_counter` | on |
+| [Duels on any turn](#duels-on-any-turn) | `always_duel` | off |
+| [Random bonus stars](#random-bonus-stars) | `random_bonus` | off |
+| [No repeated mini-games](#no-repeated-mini-games) | `prevent_repeat_mini_games` | off |
+| [Enhanced taunts](#enhanced-taunts) | `enhanced_taunts` | off |
+| [Random Chance Time order](#random-chance-time-order) | `random_chance_order` | off |
+| [Items on the final turn](#items-on-the-final-turn) | `items_on_final_turn` | off |
+| [Custom spaces](#custom-spaces) | `custom_spaces` | off |
+| [Lucky Spaces](#lucky-spaces) | `lucky_spaces` | off |
+| [Reveal hidden blocks](#reveal-hidden-blocks) | `reveal_hidden_blocks` | off |
+| [Double-coin mini-games](#double-coin-mini-games) | `double_coin_mini_games` | off |
+| [M.P.I.Q. permadeath](#mpiq-permadeath) | `mpiq_permadeath` | off |
+| [Final results stay](#final-results-stay) | `final_results_do_not_proceed` | off |
+| [Better Last Five Turns present](#better-last-five-turns-present) | `improve_last_five_turns_bonus` | off |
+| [Single-use Battle Spaces](#single-use-battle-spaces) | `single_use_battle_spaces` | off |
+| [Unlock everything](#unlock-everything) | `unlock_everything` | off |
+| [Map scroll speed](#map-scroll-speed) | `map_scroll_speed` | off |
+| [Item mini-game variety](#item-mini-game-variety) | `increase_item_game_variety` | off |
+| [Item Shop variety](#item-shop-variety) | `increase_item_shop_variety` | off |
+| [Toad's shop chance](#toads-shop-chance) | `toad_shop_chance` | off |
+| [No early Wacky Watch](#no-early-wacky-watch) | `replace_wacky_watch` | off |
+| [Start the next board](#start-the-next-board) | `auto_start_next_board` | off |
+| [Balance Super Hard computers](#balance-super-hard-computers) | `balance_super_hard_cpu` | off |
+| [Chance Time swaps](#chance-time-swaps) | `chance_swap_instead_of_transfer` | off |
+| [Chance Time outcomes](#chance-time-outcomes) | `chance_prize_replace` | off |
+| [Rank by bingo score](#rank-by-bingo-score) | `rank_players_by_bingo_score` | off |
+| [Random Item Shop stock](#random-item-shop-stock) | `random_item_shop_rank_and_phase` | off |
+| [Uniform random targets](#uniform-random-targets) | `uniform_random_targets` | off |
+| [Battle coin distribution](#battle-coin-distribution) | `battle_coin_distribution` | off |
+| [Chance Time with the same characters](#chance-time-with-the-same-characters) | `chance_time_fix` | on |
+| [Bingo player names](#bingo-player-names) | `bingo_player_names` | off |
+| [Mario Party Superstars mini-games](#mario-party-superstars-mini-games) | `superstars_mini_games` | off |
+| [Bingo player panels](#bingo-player-panels) | `player_info` | on |
 
-## Teams
+The package's own settings, which aren't a feature's: [Save a state before each player's
+turn](#save-a-state-before-each-players-turn), [Bingo address](#bingo-address) and [Teams](#teams).
 
-### `teams`
+What the features remember during a game (like which spaces they changed, or which mini-games have been played) is
+saved and loaded with the emulator's save states (and netplay's rollback). It isn't kept anywhere else: a game continued
+from the game's own save file, rather than a save state, starts with nothing remembered.
 
-Which characters play together, for the other team options.
+## Package settings
 
-- Type: an object of character names and team numbers
-- Default:
-  `{ "MARIO": 2, "LUIGI": 2, "PEACH": 1, "YOSHI": 1, "WARIO": 1, "DK": 1, "WALUIGI": 1, "DAISY": 1 }`
+### Save a state before each player's turn
 
-Players whose characters have the same number are teammates; the numbers themselves don't matter. Teams go by
-character, not by player number. Characters left out are all on one team together.
+Id: `save_state_before_each_player_turn`, on or off (default off).
+
+Makes an emulator save state at the start of every player's turn. Player 1's turns are saved in save state slot 1,
+player 2's in slot 2, and so on, so each slot holds the start of that player's latest turn. They're overwritten every
+round, so don't keep your own save states in slots 1 to 4. The selected slot changes with each turn too, so a save
+state you make yourself goes in the current player's slot unless you choose another.
+
+It's each player's own setting: in netplay, the host doesn't send it. Only the host saves states in netplay.
+
+### Bingo address
+
+Id: `bingo_url`, text (default empty: not connected).
+
+The address of a game on [Mario Party Bingo](https://mp.bingo/) to connect to. While connected, the game sends each
+player's character, coins, stars, items, panel color (blue or red, for the mini-game teams), whether they're a
+computer, and the current turn, so the bingo page can show them. If it can't connect, or the connection drops, it tries
+again every 5 seconds. It also receives the bingo cards, which some features use (see [Bingo](#bingo)), and corrections
+from the bingo game's admins, who can set a player's character, coins, stars and items.
+
+In netplay, the host's address is used, and only the host connects, for everyone. What the site sends reaches every
+player's game at the same point.
+
+### Teams
+
+Which characters play together, for the team features: players whose characters have the same number are teammates.
+The numbers themselves don't matter, and teams go by character, not by player number.
+
+| Setting | Id | Type | Default |
+|---------|----|------|---------|
+| Mario | `team_mario` | whole number, 0 to 9 | 2 |
+| Luigi | `team_luigi` | whole number, 0 to 9 | 2 |
+| Peach | `team_peach` | whole number, 0 to 9 | 1 |
+| Yoshi | `team_yoshi` | whole number, 0 to 9 | 1 |
+| Wario | `team_wario` | whole number, 0 to 9 | 1 |
+| DK | `team_dk` | whole number, 0 to 9 | 1 |
+| Waluigi | `team_waluigi` | whole number, 0 to 9 | 1 |
+| Daisy | `team_daisy` | whole number, 0 to 9 | 1 |
 
 With the default, a game with both Mario and Luigi is Mario and Luigi against the other two. With only one of them, that
 player is alone against the other three.
 
-Character names: `MARIO`, `LUIGI`, `PEACH`, `YOSHI`, `WARIO`, `DK`, `WALUIGI`, `DAISY`.
+## Players
 
-### `teamScores`
+### Set characters
 
-Teammates share their coins and stars.
+Id: `configured_characters`, off by default.
 
-- Type: `true` or `false`
-- Default: `false`
+Players with a character set here always play as that character: the game can't change it, and neither can a bingo
+admin. Two players can be the same character; Chance Time still picks two different players when they are (see [Chance
+Time with the same characters](#chance-time-with-the-same-characters)).
 
-Whenever a player gains or loses coins or stars, their teammates get the same total, so each team has one shared
-wallet. This covers the board, Chance Time, Bowser, the Last Five Turns event, the results of mini-games, Battles and
-Game Guy mini-games, and the bonus stars. Each team also shares the "Coin Star" record (most coins held at once); the
-other bonus star records stay per player.
+| Setting | Id | Type | Default |
+|---------|----|------|---------|
+| Player 1 | `character_1` | choice: Any, Mario, Luigi, Peach, Yoshi, Wario, DK, Waluigi, Daisy | Any |
+| Player 2 | `character_2` | choice, as Player 1 | Any |
+| Player 3 | `character_3` | choice, as Player 1 | Any |
+| Player 4 | `character_4` | choice, as Player 1 | Any |
+
+Any leaves the player's character to the game.
+
+### Random game randomness
+
+Id: `randomize_state`, on by default.
+
+The game's own random numbers (dice, events, computer players) come from the Game Mods' random numbers, which every
+netplay player has the same, instead of the game's predictable sequence.
+
+### Enhanced taunts
+
+Id: `enhanced_taunts`, off by default.
+
+Plays a character voice when a player presses a button by itself. During a game, a human player pressing one of these
+buttons on its own plays their character saying:
+
+| Button | Voice |
+|--------|-------|
+| L | taunt |
+| D-pad Right | being chosen |
+| D-pad Left | getting an item |
+| D-pad Down | winning a star |
+| D-pad Up | winning a mini-game |
+| C-Right | despair |
+| C-Left | despair (another) |
+| C-Down, C-Up | losing a mini-game |
+
+## Team play
+
+These use the [Teams](#teams) setting.
+
+### Team scores
+
+Id: `team_scores`, off by default.
+
+Teammates share their coins and stars. Whenever a player gains or loses coins or stars, their teammates get the same
+total, so each team has one shared wallet. This covers the board, Chance Time, Bowser's events, the Last Five Turns
+event, the results of mini-games, Battles and Game Guy mini-games, and the bonus stars. Each team also shares the Coin
+Star record (most coins held at once); the other bonus star records stay per player.
 
 - **Duels** can't be against a teammate.
 - **Battles:** each team pays into the pot once.
@@ -87,152 +168,87 @@ other bonus star records stay per player.
 - **Bowser's** Coin Potluck and Bowser Revolution work as usual (each change isn't counted twice).
 - **Bingo corrections** to a player's coins or stars apply to their teammates too.
 
-### `teamMiniGames`
+### Team mini-games
 
-Makes the 2 vs 2 mini-games team against team.
+Id: `team_mini_games`, off by default.
 
-- Type: `true` or `false`
-- Default: `false`
+Makes the 2 vs 2 mini-games team against team. The panels (the colored boxes next to each player, which decide the
+mini-game's teams) are recolored at the end of a round when they would split every team up: a 2 vs 2 that splits both
+teams becomes team against team, and if every player is on one team, a 1 vs 3 or 2 vs 2 becomes a 4-player mini-game.
+Otherwise the panels are left alone, and the feature does nothing unless every player has a teammate.
 
-The panels (the colored boxes next to each player, which decide the mini-game's teams) are recolored at the end of a
-round when they would split every team up: a 2 vs 2 that splits both teams becomes team against team, and if every
-player is on one team, a 1 vs 3 or 2 vs 2 becomes a 4-player mini-game. Otherwise the panels are left alone, and the
-option does nothing unless every player has a teammate.
+### Team control
 
-### `teamControl`
+Id: `team_control`, off by default.
 
-Lets a human play their computer teammates' turns with their own controller.
-
-- Type: `true` or `false`
-- Default: `false`
-
-A player whose teammate is human and on a lower-numbered controller is controlled by that teammate's controller: their
-turns, menus and mini-games. So in a game of one human and one computer per team, each human plays for both of their
-team's characters. A team of two humans doesn't work: the higher-numbered controller's player is taken over too.
+Lets a human play their computer teammates' turns with their own controller. A player whose teammate is human and on a
+lower-numbered controller is controlled by that teammate's controller, everywhere but the game setup and the final
+results: their turns, menus and mini-games. So in a game of one human and one computer per team, each human plays for
+both of their team's characters. A team of two humans doesn't work: the higher-numbered controller's player is taken
+over too.
 
 ## Board
 
-### `alwaysDuel`
+### Turn counter
 
-Lets duels happen on any turn.
+Id: `turn_counter`, on by default.
 
-- Type: `true` or `false`
-- Default: `false`
+Shows the turn number ("current / total") at the top of the board, between the top players' panels. It's hidden while
+the pause menu is open.
 
-The game's other conditions for a duel, such as having coins to wager, still apply.
+### Duels on any turn
 
-### `lastPlaceDoubleRoll`
+Id: `always_duel`, off by default.
 
-Gives the player in last place two dice blocks to hit.
+Lets duels happen on any turn. The game's other conditions for a duel, such as having coins to wager, still apply.
 
-- Type: `true` or `false`
-- Default: `false`
+### Last place rolls twice
+
+Id: `last_place_double_roll`, off by default.
 
 From turn 2, a player in last place (fewest stars, then fewest coins; players tied for last all get it) hits two dice
 blocks instead of one. A Golden Mushroom still gives three. Computer players get it too.
 
-### `mapScrollSpeedMultiplier`
+### Map scroll speed
 
-How fast the board map scrolls, as a multiple of its normal speed.
+Id: `map_scroll_speed`, off by default.
 
-- Type: a number
-- Default: `1`
+How fast the board map scrolls.
 
-`2` scrolls twice as fast.
+| Setting | Id | Type | Default |
+|---------|----|------|---------|
+| Multiplier | `map_scroll_speed_multiplier` | number, 0.1 to 10 | 1 |
 
-### `uniformRandomTargets`
+The multiplier is the scroll speed as a multiple of the normal one: 2 scrolls twice as fast.
 
-Makes the game's random choices of a player equally likely for every player, instead of favoring the leader.
+### Uniform random targets
 
-- Type: `true` or `false`
-- Default: `false`
+Id: `uniform_random_targets`, off by default.
 
-This covers the Warp Block and the other items that pick a random player, and the computer players' choices that use
-the same pick. Boo's "random" option picks equally among the opponents who have something to steal. It also fixes the
+Makes the game's random choices of a player equally likely for every player, instead of favoring the leader. This
+covers the Warp Block and the other items that pick a random player, and the computer players' choices that use the
+same pick. Boo's "random" option picks equally among the opponents who have something to steal. It also fixes the
 game's own mistake there: a random coin steal always took from the lowest-placed opponent with coins.
 
-## Items
+### Reverse Mushroom choice at junctions
 
-### `itemsOnFinalTurn`
+Id: `reverse_junctions`, off by default.
 
-Keeps Item Spaces and shops working on the final turn.
-
-- Type: `true` or `false`
-- Default: `false`
-
-On the final turn, Item Spaces, the Item Shops and Toad's shop work as they do on the turns before it.
-
-### `randomItemShopRankAndPhase`
-
-Makes the Item Shops' stock independent of the player's place and how far into the game it is.
-
-- Type: `true` or `false`
-- Default: `false`
-
-What a shop sells, and what an Item Bag bought there holds, depend on the stage of the game (early, middle or late)
-and the player's place. With this option, each visit uses a random place (1st to 4th, all equally likely) and the
-stage of a random turn of the game, so each stage is as likely as the share of turns it covers. The shop's stock and
-its Item Bag use the same ones. This replaces [`increaseItemShopVariety`](#increaseitemshopvariety) when both are on.
-
-### `increaseItemShopVariety`
-
-Makes the Item Shops' stock more varied.
-
-- Type: `true` or `false`
-- Default: `false`
-
-What a shop sells depends on how far into the game it is and the player's place. On each visit, there's a 1 in 3 chance
-the shop sells what it would at a neighbouring stage of the game, and from the middle of the game on, a separate 1 in 3
-chance it sells what it would for a player in a different place.
-
-[`randomItemShopRankAndPhase`](#randomitemshoprankandphase) replaces this option when both are on.
-
-### `increaseItemGameVariety`
-
-Makes the item mini-games offer 5 different random items.
-
-- Type: `true` or `false`
-- Default: `false`
-
-The items are any of the common items: never the Koopa Kard, Barter Box, Lucky Charm or Wacky Watch.
-
-### `toadShopChance`
-
-How likely a shop is to be Toad's rather than Baby Bowser's.
-
-- Type: a number from 0 to 1, or a negative number for the game's own chance
-- Default: `-1`
-
-`0` makes every shop Baby Bowser's, `1` every shop Toad's.
-
-### `replaceWackyWatchBeforeRemainingTurns`
-
-Replaces Wacky Watches with other rare items until near the end of the game.
-
-- Type: a whole number of turns
-- Default: `50` (never replaced, since games have at most 50 turns)
-
-A Wacky Watch a player gets while more than this many turns remain, counting the current one, becomes a Koopa Kard,
-Barter Box or Lucky Charm instead. For example, `5` allows Wacky Watches only in the last 5 turns.
-
-### `reverseJunctions`
-
-Lets a player who uses a Reverse Mushroom on a space where paths join choose which way to go back.
-
-- Type: `"VANILLA"`, `"DOUBLE_REVERSE"` or `"ALWAYS"`
-- Default: `"VANILLA"`
-
-Where paths join, a player walking backward through the space is asked which way to go. But a player who uses a Reverse
+Lets a player who uses a Reverse Mushroom on a space where paths join choose which way to go back. Where paths join, a
+player walking backward through the space is asked which way to go. But in the game, a player who uses a Reverse
 Mushroom while standing on it isn't asked: they go back the way they came, or, if a reverse move ended them there, the
 way the board picks.
 
-- `"VANILLA"`: the game's own way.
-- `"DOUBLE_REVERSE"`: a player chooses the way back whenever the way they came isn't clear, that is, unless they
-  walked forward onto the space themselves and haven't moved since. A player whose Reverse Mushroom move ended there is
-  asked when they use another one, and so is a player who was put there by a board's event. A Warp Block swaps the two
+| Setting | Id | Type | Default |
+|---------|----|------|---------|
+| When | `reverse_junctions_mode` | choice: Double reverse, Always | Double reverse |
+
+- **Double reverse:** a player chooses the way back whenever the way they came isn't clear, that is, unless they walked
+  forward onto the space themselves and haven't moved since. A player whose Reverse Mushroom move ended there is asked
+  when they use another one, and so is a player who was put there by a board's event. A Warp Block swaps the two
   players' ways too: a player swapped onto a space the other player walked onto goes back the way that player came.
   Boards made with PartyPlanner64 since it asks at joins by itself already work this way, so there this does nothing.
-- `"ALWAYS"`: a player who uses a Reverse Mushroom on a space where paths join always chooses the way back, even if they
+- **Always:** a player who uses a Reverse Mushroom on a space where paths join always chooses the way back, even if they
   got there walking forward.
 
 Only spaces where paths join ask: where the path forks forward, there's only one way back. A player already walking
@@ -240,230 +256,309 @@ backward without a Reverse Mushroom (turned around at a closed gate) isn't asked
 forward. Computer players choose their way as the board has them choose when walking through the space. It works on the
 original boards and on boards made with PartyPlanner64, older or newer.
 
+### Start the next board
+
+Id: `auto_start_next_board`, off by default.
+
+Starts a new game on the next board when a game ends. After the final results, the next board starts instead of
+returning to the castle grounds, in this order: Chilly Waters, Deep Bloober Sea, Spiny Desert, Woody Woods, Creepy
+Cavern, Waluigi's Island, then Chilly Waters again. It starts like any new game, with the same players and settings:
+everyone has the usual starting coins and no stars or items, and the features start over too (such as Lucky Spaces and
+the mini-game order).
+
+### Final results stay
+
+Id: `final_results_do_not_proceed`, off by default.
+
+Keeps the final results on screen until a player presses A and Z together.
+
+### Unlock everything
+
+Id: `unlock_everything`, off by default.
+
+Unlocks the mini-games, the Super Hard computer level and Waluigi's Island. The save file isn't changed: turning the
+feature off locks them again.
+
+## Items
+
+### Items on the final turn
+
+Id: `items_on_final_turn`, off by default.
+
+Keeps Item Spaces and shops working on the final turn: Item Spaces, the Item Shops and Toad's shop work as they do on
+the turns before it.
+
+### Random Item Shop stock
+
+Id: `random_item_shop_rank_and_phase`, off by default.
+
+Makes the Item Shops' stock independent of the player's place and how far into the game it is. What a shop sells, and
+what an Item Bag bought there holds, depend on the stage of the game (early, middle or late) and the player's place.
+With this feature, each visit uses a random place (1st to 4th, all equally likely) and the stage of a random turn of the
+game, so each stage is as likely as the share of turns it covers. The shop's stock and its Item Bag use the same ones.
+This replaces [Item Shop variety](#item-shop-variety) when both are on.
+
+### Item Shop variety
+
+Id: `increase_item_shop_variety`, off by default.
+
+Makes the Item Shops' stock more varied. What a shop sells depends on how far into the game it is and the player's
+place. On each visit, there's a 1 in 3 chance the shop sells what it would at a neighboring stage of the game, and from
+the middle of the game on, a separate 1 in 3 chance it sells what it would for a player in a different place.
+
+[Random Item Shop stock](#random-item-shop-stock) replaces this feature when both are on.
+
+### Item mini-game variety
+
+Id: `increase_item_game_variety`, off by default.
+
+Makes the item mini-games offer 5 different random items. The items are any of the common items: never the Koopa Kard,
+Barter Box, Lucky Charm or Wacky Watch.
+
+### Toad's shop chance
+
+Id: `toad_shop_chance`, off by default (the game's own chance).
+
+How likely a shop is to be Toad's rather than Baby Bowser's.
+
+| Setting | Id | Type | Default |
+|---------|----|------|---------|
+| Chance | `toad_chance` | number, 0 to 1 | 0.5 |
+
+0 makes every shop Baby Bowser's, 1 every shop Toad's.
+
+### No early Wacky Watch
+
+Id: `replace_wacky_watch`, off by default.
+
+Replaces Wacky Watches with other rare items until near the end of the game. A Wacky Watch a player gets while more
+than the set number of turns remain, counting the current one, becomes a Koopa Kard, Barter Box or Lucky Charm instead.
+
+| Setting | Id | Type | Default |
+|---------|----|------|---------|
+| Turns | `replace_wacky_watch_before_remaining_turns` | whole number, 0 to 50 | 5 |
+
+Wacky Watches are allowed only when this many turns or fewer remain: 5 allows them in the last 5 turns.
+
 ## Chance Time
 
-### `randomChanceOrder`
+### Chance Time with the same characters
+
+Id: `chance_time_fix`, on by default.
+
+Chance Time picks two different players when two players are the same character. The game picks by character, so it
+could pick the wrong one, or the same player twice.
+
+### Random Chance Time order
+
+Id: `random_chance_order`, off by default.
 
 Shuffles the order of Chance Time's three blocks.
 
-- Type: `true` or `false`
-- Default: `false`
+### Chance Time swaps
 
-### `chanceSwapInsteadOfTransfer`
+Id: `chance_swap_instead_of_transfer`, off by default.
 
-Makes Chance Time's "all coins" and "all stars" outcomes swap the two players' totals.
+Makes Chance Time's "all coins" and "all stars" outcomes swap the two players' totals. Instead of one player giving all
+their coins or stars to the other, the two players exchange totals. The messages say so. It applies to the outcome after
+[Chance Time outcomes](#chance-time-outcomes) has replaced it, so an outcome replaced with an "all coins" or "all stars"
+one swaps too.
 
-- Type: `true` or `false`
-- Default: `false`
+### Chance Time outcomes
 
-Instead of one player giving all their coins or stars to the other, the two players exchange totals. The messages say
-so. It applies to the outcome after `chancePrizeReplace` has replaced it, so an outcome replaced with an "all coins"
-or "all stars" one swaps too.
+Id: `chance_prize_replace`, off by default.
 
-### `chancePrizeReplace`
+Replaces Chance Time outcomes with others: each outcome becomes the one set here. Each setting is a choice of All
+coins, 30 coins, 20 coins, 10 coins, 1 coin, All stars, 3 stars, 2 stars or 1 star, and its default is the outcome
+itself (no change). For example, setting All stars to 1 star and All coins to 30 coins makes those outcomes milder.
 
-Replaces Chance Time outcomes with others.
-
-- Type: an object of outcomes and their replacements
-- Default: `{}`
-
-For example, `{ "STARS_ALL": "STARS_1", "COINS_ALL": "COINS_30" }` turns "all stars" into 1 star and "all coins" into
-30 coins.
-
-Outcomes: `COINS_ALL`, `COINS_30`, `COINS_20`, `COINS_10`, `COINS_1`, `STARS_ALL`, `STARS_3`, `STARS_2`, `STARS_1`.
+| Setting (the outcome) | Id | Default |
+|-----------------------|----|---------|
+| All coins | `chance_prize_coins_all` | All coins |
+| 30 coins | `chance_prize_coins_30` | 30 coins |
+| 20 coins | `chance_prize_coins_20` | 20 coins |
+| 10 coins | `chance_prize_coins_10` | 10 coins |
+| 1 coin | `chance_prize_coins_1` | 1 coin |
+| All stars | `chance_prize_stars_all` | All stars |
+| 3 stars | `chance_prize_stars_3` | 3 stars |
+| 2 stars | `chance_prize_stars_2` | 2 stars |
+| 1 star | `chance_prize_stars_1` | 1 star |
 
 ## Bonus stars
 
-### `randomBonus`
+### Random bonus stars
 
-Replaces the end-of-game bonus stars (the Mini-Game, Coin and Happening Stars) with 3 chosen at random.
+Id: `random_bonus`, off by default.
 
-- Type: `true` or `false`
-- Default: `false`
+Replaces the end-of-game bonus stars (the Mini-Game, Coin and Happening Stars) with 3 chosen at random. The stars are
+picked when the bonus stars are given out, from those with a name here that at least one player has done anything
+towards (if fewer than 3 qualify, from all of them). The announcements name each star and what it was for, and ties
+work as usual. If fewer than 3 stars have a name, the game's own bonus stars are used. It only matters in games played
+with bonus stars on.
 
-The stars are picked from `bonuses` when the bonus stars are given out, from the ones at least one player has done
-anything towards (if fewer than 3 qualify, from all of them). The announcements name each star and what it was for, and
-ties work as usual. If `bonuses` has fewer than 3 stars, the game's own bonus stars are used. It only matters in games
-played with bonus stars on.
+Each setting is the name of a bonus star, shown in the game as "the *name* Star". Leave a name empty to stop that star
+being picked. Keep names short (the message windows are small). Letters the game's font doesn't have are shown as `?`.
 
-### `bonuses`
+| Setting | Id | Awarded to the player who | Default |
+|---------|----|---------------------------|---------|
+| Mini-game coins | `bonus_mini_game` | collected the most coins in mini-games | Mini-Game |
+| Most coins | `bonus_coin` | held the most coins at one time | Coin |
+| ? Spaces | `bonus_happening` | landed on the most ? Spaces | Happening |
+| Red Spaces | `bonus_red` | landed on the most Red Spaces | Unlucky |
+| Blue Spaces | `bonus_blue` | landed on the most Blue Spaces | Blue |
+| ! Spaces | `bonus_chance` | landed on the most ! Spaces | Chance |
+| Bowser Spaces | `bonus_bowser` | landed on the most Bowser Spaces | Bowser |
+| Battle Spaces | `bonus_battle` | landed on the most Battle Spaces | Battle |
+| Item Spaces | `bonus_item` | landed on the most Item Spaces | Item |
+| Bank Spaces | `bonus_bank` | landed on the most Bank Spaces | Banking |
+| Game Guy Spaces | `bonus_game_guy` | landed on the most Game Guy Spaces | Gambling |
+| Lucky Spaces | `bonus_lucky` | landed on the most Lucky Spaces (with [Lucky Spaces](#lucky-spaces) on) | Lucky |
 
-The bonus stars `randomBonus` can pick, and their names.
+All of them are text.
 
-- Type: an object of bonus star types and names
-- Default:
+### Better Last Five Turns present
 
-  ```json
-  {
-      "MINI_GAME": "Mini-Game", "COIN": "Coin", "HAPPENING": "Happening", "RED": "Unlucky", "BLUE": "Blue",
-      "CHANCE": "Chance", "BOWSER": "Bowser", "BATTLE": "Battle", "ITEM": "Item", "BANK": "Banking",
-      "GAME_GUY": "Gambling", "LUCKY": "Lucky"
-  }
-  ```
+Id: `improve_last_five_turns_bonus`, off by default.
 
-Remove a type to stop it being picked. The name is shown in the game as "the *name* Star", so keep it short (the
-message windows are small). Letters the game's font doesn't have are shown as `?`.
-
-| Type | Awarded to the player who |
-|------|---------------------------|
-| `MINI_GAME` | collected the most coins in mini-games |
-| `COIN` | held the most coins at one time |
-| `HAPPENING` | landed on the most ? Spaces |
-| `RED` | landed on the most Red Spaces |
-| `BLUE` | landed on the most Blue Spaces |
-| `CHANCE` | landed on the most ! Spaces |
-| `BOWSER` | landed on the most Bowser Spaces |
-| `BATTLE` | landed on the most Battle Spaces |
-| `ITEM` | landed on the most Item Spaces |
-| `BANK` | landed on the most Bank Spaces |
-| `GAME_GUY` | landed on the most Game Guy Spaces |
-| `LUCKY` | landed on the most Lucky Spaces (only with `luckySpaceRatio`) |
-
-### `improveLastFiveTurnsBonus`
-
-Makes the Last Five Turns event's present for the predicted winner always coins.
-
-- Type: `true` or `false`
-- Default: `false`
-
-The present is 10, 20 or 30 coins (20 is the most likely), never Baby Bowser or Whomp.
+Makes the Last Five Turns event's present for the predicted winner always coins: 10, 20 or 30 (20 is the most likely),
+never Baby Bowser or Whomp.
 
 ## Spaces
 
-### `standardSpaceRatio`
+### Custom spaces
 
-Turns some of a board's Blue Spaces into other kinds of space.
+Id: `custom_spaces`, off by default.
 
-- Type: an object of space types and fractions (0 to 1)
-- Default: `{}` (off)
-
-Each fraction is how much of the board should be that type, counting every space a player can land on, including the
-board's own spaces of that type. For example, `{ "ITEM": 0.1 }` on a board with 80 such spaces makes 8 of them Item
-Spaces: if the board already has 5, 3 Blue Spaces become Item Spaces. Only Blue Spaces are changed, and only up to the
-fraction (a board that already has more of a type keeps them). Star Spaces are never changed.
+Turns some of a board's Blue Spaces into other kinds of space. Each setting is how much of the board should be that
+type, counting every space a player can land on, including the board's own spaces of that type. For example, 0.1 Item
+Spaces on a board with 80 such spaces makes 8 of them Item Spaces: if the board already has 5, 3 Blue Spaces become
+Item Spaces. Only Blue Spaces are changed, and only up to the fraction (a board that already has more of a type keeps
+them). Star Spaces are never changed.
 
 The spaces are chosen when a game starts on a board and stay for the whole game, through save states. A new game picks
 new ones.
 
-Space types: `RED`, `HAPPENING` (? Space), `CHANCE` (! Space), `ITEM`, `BANK`, `BATTLE`, `BOWSER`, `GAME_GUY`. Other
-space types aren't supported.
+| Setting | Id | Type | Default |
+|---------|----|------|---------|
+| Red Spaces | `red_space_ratio` | number, 0 to 1 | 0 |
+| ? Spaces | `happening_space_ratio` | number, 0 to 1 | 0 |
+| ! Spaces | `chance_space_ratio` | number, 0 to 1 | 0 |
+| Item Spaces | `item_space_ratio` | number, 0 to 1 | 0 |
+| Bank Spaces | `bank_space_ratio` | number, 0 to 1 | 0 |
+| Battle Spaces | `battle_space_ratio` | number, 0 to 1 | 0 |
+| Bowser Spaces | `bowser_space_ratio` | number, 0 to 1 | 0 |
+| Game Guy Spaces | `game_guy_space_ratio` | number, 0 to 1 | 0 |
 
-Turning on this option, `luckySpaceRatio` or `revealHiddenBlocksOnRemainingTurns` also moves the hidden blocks (the
-Item, Coin and Star blocks) to random Blue Spaces that aren't Lucky Spaces.
+With all its settings at 0 (the default), it changes nothing. A setting above 0 here, or [Lucky Spaces](#lucky-spaces)
+or [Reveal hidden blocks](#reveal-hidden-blocks) on, also moves the hidden blocks (the Item, Coin and Star blocks) to
+random Blue Spaces that aren't Lucky Spaces.
 
-### `luckySpaceRatio`
+### Lucky Spaces
 
-Turns some of a board's Blue Spaces into Lucky Spaces.
+Id: `lucky_spaces`, off by default.
 
-- Type: a number from 0 to 1
-- Default: `0` (off)
+Turns some of a board's Blue Spaces into Lucky Spaces. Lucky Spaces have their own picture, on the board and the map,
+and landing on one either works as an Item Space or gives more coins than a Blue Space:
 
-The number is the fraction of the board's Blue Spaces to make Lucky Spaces. Lucky Spaces have their own picture, on the
-board and the map, and landing on one either works as an Item Space or gives more coins than a Blue Space:
-
-- **An Item Space**, with the chance in `luckySpaceItemChance`: Toad's or Baby Bowser's item event, equally likely.
+- **An Item Space**, with the Item chance: Toad's or Baby Bowser's item event, equally likely.
 - **Coins** otherwise: 7, 10, 12, 15 or 20 at random, or 12, 15 or 20 when a Blue Space would give 6 coins instead of
   3.
 
-Landing on a Lucky Space doesn't count as a Blue Space for the Blue bonus star, and counts for the `LUCKY` bonus star
+Landing on a Lucky Space doesn't count as a Blue Space for the Blue bonus star, and counts for the Lucky bonus star
 instead. At the end of the game, the detailed results (Start, at the final results) have a Lucky Spaces column after
 Blue Spaces, with how many Lucky Spaces each player landed on.
 
-Lucky Spaces are chosen with `standardSpaceRatio`'s spaces, from the Blue Spaces it leaves, and stay for the whole game
-in the same way. Hidden blocks are never on a Lucky Space.
+Lucky Spaces are chosen with the [custom spaces](#custom-spaces), from the Blue Spaces those leave, and stay for the
+whole game in the same way. Hidden blocks are never on a Lucky Space.
 
-### `luckySpaceItemChance`
+| Setting | Id | Type | Default |
+|---------|----|------|---------|
+| Lucky Spaces | `lucky_space_ratio` | number, 0 to 1 | 0.25 |
+| Item chance | `lucky_space_item_chance` | number, 0 to 1 | 0.333 |
 
-The chance that a Lucky Space works as an Item Space instead of giving coins.
+Lucky Spaces is the fraction of the board's Blue Spaces that become Lucky Spaces. Item chance is the chance that a
+Lucky Space works as an Item Space instead of giving coins: 0 always gives coins, 1 always works as an Item Space.
 
-- Type: a number from 0 to 1
-- Default: `0.333`
+### Reveal hidden blocks
 
-`0` always gives coins, `1` always works as an Item Space. It only matters with `luckySpaceRatio`.
+Id: `reveal_hidden_blocks`, off by default.
 
-### `revealHiddenBlocksOnRemainingTurns`
+Shows where the hidden blocks are near the end of the game: the spaces with the hidden Item, Coin and Star blocks are
+shown in gold. The blocks still work as usual.
 
-Shows where the hidden blocks are near the end of the game.
+| Setting | Id | Type | Default |
+|---------|----|------|---------|
+| Turns | `reveal_hidden_blocks_on_remaining_turns` | whole number, 1 to 50 | 1 |
 
-- Type: a whole number of turns
-- Default: `0` (off)
+When this many turns or fewer remain, counting the current one, the blocks are shown: 1 on the final turn only, 5 in
+the last 5 turns.
 
-When this many turns or fewer remain, counting the current one, the spaces with the hidden Item, Coin and Star blocks
-are shown in gold. `1` shows them on the final turn only, `5` in the last 5 turns. The blocks still work as usual.
+### Single-use Battle Spaces
 
-### `singleUseBattleSpaces`
+Id: `single_use_battle_spaces`, off by default.
 
-Turns a Battle Space into a Blue Space once a battle has been played on it.
-
-- Type: `true` or `false`
-- Default: `false`
-
-The Blue Space stays for the rest of the game, and the plugin's other changed spaces (like Lucky Spaces) never take
-it. A battle the roulette makes worth 0 coins is cancelled, and leaves the Battle Space as it is.
+Turns a Battle Space into a Blue Space once a battle has been played on it. The Blue Space stays for the rest of the
+game, and the other changed spaces (like Lucky Spaces) never take it. A battle the roulette makes worth 0 coins is
+cancelled, and leaves the Battle Space as it is.
 
 ## Mini-games
 
-### `preventRepeatMiniGames`
+### No repeated mini-games
 
-Plays every mini-game of a kind before any of them is played again.
+Id: `prevent_repeat_mini_games`, off by default.
 
-- Type: `true` or `false`
-- Default: `false`
+Plays every mini-game of a kind before any of them is played again. Each kind of mini-game chosen by a roulette
+(4-player, 1 vs 3, 2 vs 2, Battle and duel) goes through all of its mini-games in a random order before starting again.
+A mini-game played recently doesn't come up again soon after the order starts again either. The roulette still shows
+several mini-games, but always stops on the next one. Mini-games you haven't unlocked yet are included. It works on the
+Party mode boards, not in Duel mode.
 
-Each kind of mini-game chosen by a roulette (4-player, 1 vs 3, 2 vs 2, Battle and duel) goes through all of its
-mini-games in a random order before starting again. A mini-game played recently doesn't come up again soon after the
-order starts again either. The roulette still shows several mini-games, but always stops on the next one. Mini-games
-you haven't unlocked yet are included. It works on the Party mode boards, not in Duel mode.
+| Setting | Id | Type | Default |
+|---------|----|------|---------|
+| Blocked mini-games | `blocked_mini_games` | choices: any of the mini-games below | none |
 
-### `blockedMiniGames`
-
-Mini-games that are never played.
-
-- Type: a list of mini-game names
-- Default: `[]`
-
-A blocked mini-game can still appear on a roulette, but it never stops on it. If every mini-game of a kind is blocked,
-all of that kind are played. Blocking any mini-game also turns on `preventRepeatMiniGames`. Item, Game Guy and other
-special mini-games can't be blocked.
+A blocked mini-game is never played: it can still appear on a roulette, but the roulette never stops on it. If every
+mini-game of a kind is blocked, all of that kind are played. The blocked mini-games only matter while this feature is
+on. Item, Game Guy and other special mini-games can't be blocked.
 
 | Kind | Mini-games |
 |------|------------|
-| 4-player | `TREADMILL_GRILL`, `TOADSTOOL_TITAN`, `ACES_HIGH`, `BOUNCE_N_TROUNCE`, `ICE_RINK_RISK`, `CHIP_SHOT_CHALLENGE`, `PARASOL_PLUMMET`, `MESSY_MEMORY`, `PICTURE_IMPERFECT`, `MARIOS_PUZZLE_PARTY`, `THE_BEAT_GOES_ON`, `MPIQ`, `CURTAIN_CALL`, `WATER_WHIRLED`, `FRIGID_BRIDGES`, `AWFUL_TOWER`, `CHEEP_CHEEP_CHASE`, `PIPE_CLEANERS`, `SNOWBALL_SUMMIT`, `ROCKIN_RACEWAY` |
-| 1 vs 3 | `HAND_LINE_AND_SINKER`, `COCONUT_CONK`, `SPOTLIGHT_SWIM`, `BOULDER_BALL`, `CRAZY_COGS`, `HIDE_AND_SNEAK`, `RIDICULOUS_RELAY`, `THWOMP_PULL`, `RIVER_RAIDERS`, `TIDAL_TOSS` |
-| 2 vs 2 | `EATSA_PIZZA`, `BABY_BOWSER_BROADSIDE`, `PUMP_PUMP_AND_AWAY`, `HYPER_HYDRANTS`, `PICKING_PANIC`, `COSMIC_COASTER`, `PUDDLE_PADDLE`, `ETCH_N_CATCH`, `LOG_JAM`, `SLOT_SYNCH` |
-| Battle | `LOCKED_OUT`, `ALL_FIRED_UP`, `STACKED_DECK`, `THREE_DOOR_MONTY`, `MERRY_GO_CHOMP`, `SLAP_DOWN`, `STORM_CHASERS`, `EYE_SORE` |
-| Duel | `VINE_WITH_ME`, `POPGUN_PICK_OFF`, `END_OF_THE_LINE`, `BOWSER_TOSS`, `BABY_BOWSER_BONKERS`, `MOTOR_ROOTER`, `SILLY_SCREWS`, `CROWD_COVER`, `TICK_TOCK_HOP`, `FOWL_PLAY` |
+| 4-player | Treadmill Grill, Toadstool Titan, Aces High, Bounce 'n' Trounce, Ice Rink Risk, Chip Shot Challenge, Parasol Plummet, Messy Memory, Picture Imperfect, Mario's Puzzle Party, The Beat Goes On, M.P.I.Q., Curtain Call, Water Whirled, Frigid Bridges, Awful Tower, Cheep Cheep Chase, Pipe Cleaners, Snowball Summit, Rockin' Raceway |
+| 1 vs 3 | Hand, Line and Sinker, Coconut Conk, Spotlight Swim, Boulder Ball, Crazy Cogs, Hide and Sneak, Ridiculous Relay, Thwomp Pull, River Raiders, Tidal Toss |
+| 2 vs 2 | Eatsa Pizza, Baby Bowser Broadside, Pump, Pump and Away, Hyper Hydrants, Picking Panic, Cosmic Coaster, Puddle Paddle, Etch 'n' Catch, Log Jam, Slot Synch |
+| Battle | Locked Out, All Fired Up, Stacked Deck, Three Door Monty, Merry-Go-Chomp, Slap Down, Storm Chasers, Eye Sore |
+| Duel | Vine With Me, Popgun Pick-Off, End of the Line, Bowser Toss, Baby Bowser Bonkers, Motor Rooter, Silly Screws, Crowd Cover, Tick Tock Hop, Fowl Play |
 
-### `doubleCoinMiniGames`
+### Double-coin mini-games
 
-Doubles the coins from the mini-game of every fifth turn.
+Id: `double_coin_mini_games`, off by default.
 
-- Type: `true` or `false`
-- Default: `false`
+Doubles the coins from the mini-game of every fifth turn. On turns 5, 10, 15 and so on, a message announces a bonus
+mini-game, and the end-of-round mini-game's coins are doubled. Battle, duel and Game Guy results aren't doubled.
 
-On turns 5, 10, 15 and so on, a message announces a bonus mini-game, and the end-of-round mini-game's coins are
-doubled. Battle, duel and Game Guy results aren't doubled.
+### Battle coin distribution
 
-### `battleCoinDistribution`
+Id: `battle_coin_distribution`, off by default (the game's own: 70% to 1st, 30% to 2nd).
 
-How a Battle mini-game's pot is shared out by place.
+How a Battle mini-game's pot is shared out by place. Each setting is the fraction of the pot for that place.
 
-- Type: a list of 4 fractions, for 1st to 4th place
-- Default: `[0.7, 0.3, 0, 0]` (the game's own: 70% to 1st, 30% to 2nd)
+| Setting | Id | Type | Default |
+|---------|----|------|---------|
+| 1st | `battle_coins_1st` | number, 0 to 1 | 0.7 |
+| 2nd | `battle_coins_2nd` | number, 0 to 1 | 0.3 |
+| 3rd | `battle_coins_3rd` | number, 0 to 1 | 0 |
+| 4th | `battle_coins_4th` | number, 0 to 1 | 0 |
 
-The fractions can't be negative or add up to more than 1; if they do, the plugin shows an error and uses the default.
-A list shorter than 4 is filled out with 0s. Anything left
-over goes where the game puts a battle's leftover coins. Players tied for a place share its coins, and a place nobody
-finished in gives its share to the place above it.
+The fractions can't add up to more than 1; if they do, the log shows an error and the game's own are used. Anything
+left over goes where the game puts a battle's leftover coins. Players tied for a place share its coins, and a place
+nobody finished in gives its share to the place above it.
 
-### `balanceSuperHardCPU`
+### Balance Super Hard computers
 
-Makes Super Hard computer players easier in the mini-games where they're hardest to beat.
+Id: `balance_super_hard_cpu`, off by default.
 
-- Type: `true` or `false`
-- Default: `false`
-
-In these mini-games, a Super Hard computer plays at a lower level:
+Makes Super Hard computer players easier in the mini-games where they're hardest to beat. In these mini-games, a Super
+Hard computer plays at a lower level:
 
 - Normal: Toadstool Titan
 - Hard: Baby Bowser Broadside, Hyper Hydrants, The Beat Goes On, Cheep Cheep Chase, Popgun Pick-Off, Bowser Toss,
@@ -477,144 +572,96 @@ quickly it stops and how often it misses. It aims for +3, or for the human's sym
 that's -1 (then it stays off -1, so the round scores nothing). Without this, a human's computer partner never misses,
 and stops on whatever symbol the human stopped on, even -1.
 
-### `mpiqPermadeath`
+### M.P.I.Q. permadeath
 
-In M.P.I.Q., a player who answers wrong stays out for the rest of the mini-game.
+Id: `mpiq_permadeath`, off by default.
 
-- Type: `true` or `false`
-- Default: `false`
-
-Normally a wrong answer only locks a player out of that question. If all four players are locked out, they're all let
-back in.
+In M.P.I.Q., a player who answers wrong stays out for the rest of the mini-game. Normally a wrong answer only locks a
+player out of that question. If all four players are locked out, they're all let back in.
 
 ## Bingo
 
-These need `bingoURL` (see the [configuration page](configuration.md)), connected to a game on
-[Mario Party Bingo](https://mp.bingo/).
+These need the [Bingo address](#bingo-address), connected to a game on [Mario Party Bingo](https://mp.bingo/).
 
-### `superstarsMiniGames`
+### Rank by bingo score
 
-Plays the mini-games in Mario Party Superstars instead.
+Id: `rank_players_by_bingo_score`, off by default.
 
-- Type: `true` or `false`
-- Default: `false`
-- Needs: `bingoURL`
+Ranks the players in the final results by their bingo cards instead of by stars and coins: most bingos, then most
+squares, then most stars, then most coins. A player's card is the one for their character. Without the cards (when not
+connected to the bingo site), every player has 0 bingos and 0 squares, so the ranking is by stars and coins as usual.
 
-The 4-player, 1 vs 3, 2 vs 2, Battle and duel roulettes show Mario Party Superstars mini-games, going through all of
-each kind before repeating, as `preventRepeatMiniGames` does. Battles use the 4-player mini-games, in the same order as
-the 4-player roulette. A roulette shows at most one coin mini-game (in yellow)
-and one Bowser mini-game (in red); the duel roulette shows 3. Item, Game Guy and special mini-games stay Mario Party 3's.
+### Bingo player panels
+
+Id: `player_info`, on by default.
+
+Keeps the bingo page's player panels up to date: each player's character, coins, stars, items, panel color and whether
+they're a computer.
+
+### Bingo player names
+
+Id: `bingo_player_names`, off by default.
+
+Shows each player's bingo card name in the game instead of their character's name. Wherever the game names a character
+(in messages, menus, the duel opponent list and the mini-game help), it shows the name of that character's bingo card,
+in the character's color. A card named "CPU" shows the character's name. A name the game grays out (like a player who
+can't be chosen in a menu) stays gray.
+
+### Mario Party Superstars mini-games
+
+Id: `superstars_mini_games`, off by default.
+
+Plays the mini-games in Mario Party Superstars instead. The 4-player, 1 vs 3, 2 vs 2, Battle and duel roulettes show
+Mario Party Superstars mini-games, going through all of each kind before repeating, as [No repeated
+mini-games](#no-repeated-mini-games) does. Battles use the 4-player mini-games other than the coin mini-games, in the
+same order as the 4-player roulette. A roulette shows at most one coin mini-game (in yellow) and one Bowser mini-game
+(in red); the duel roulette shows 3. Item, Game Guy and special mini-games stay Mario Party 3's.
 
 When the roulette stops, the game tells the players which mini-game to play in Mario Party Superstars, and who's on
 which side, then waits. Enter the results on the bingo page, and the game carries on with them:
 
 - **4-player, 1 vs 3 and 2 vs 2:** each player's coins, shown on the usual results screen.
-- **Battle:** each player's place; the pot is shared out as usual (or by `battleCoinDistribution`).
+- **Battle:** each player's place; the pot is shared out as usual (or by the [Battle coin
+  distribution](#battle-coin-distribution)).
 - **Duel:** the winner, or a tie.
 
-The Battle roulette uses Mario Party Superstars' 4-player mini-games, apart from its coin mini-games.
+| Setting | Id | Type | Default |
+|---------|----|------|---------|
+| Blocked mini-games | `blocked_superstars_mini_games` | choices: any of the mini-games below | none |
 
-### `blockedSuperstarsMiniGames`
-
-Mario Party Superstars mini-games that are never played.
-
-- Type: a list of mini-game names
-- Default: `[]`
-
-Works like `blockedMiniGames`. It only matters with `superstarsMiniGames`. Coin mini-games are marked (coin), Bowser
-mini-games (Bowser).
+Blocked mini-games work as in No repeated mini-games: a blocked one can still appear on the roulette, but the roulette
+never stops on it, and if every mini-game of a kind is blocked, all of that kind are played. Coin mini-games are marked
+(coin), Bowser mini-games (Bowser).
 
 | Kind | Mini-games |
 |------|------------|
-| 4-player | `MUSHROOM_MIX_UP`, `BOMBS_AWAY`, `SHY_GUY_SAYS`, `CRAZY_CUTTERS`, `TIPSY_TOURNEY`, `FACE_LIFT` (Bowser), `HAMMER_DROP` (coin), `CAST_AWAYS` (coin), `DIZZY_DANCING`, `BUMPER_BALLS`, `HOT_ROPE_JUMP`, `TREAD_CAREFULLY`, `BUMPER_BALLOON_CARS`, `SNEAK_N_SNORE`, `MECHA_MARATHON`, `SLOT_CAR_DERBY`, `BOWSER_S_BIG_BLAST`, `ROLL_CALL`, `HONEYCOMB_HAVOC`, `SNOWBALL_SUMMIT`, `ICE_RINK_RISK`, `BOUNCE_N_TROUNCE`, `STORM_CHASERS`, `MUSH_PIT`, `CHEEP_CHEEP_CHASE`, `CHIP_SHOT_CHALLENGE`, `ROCKIN_RACEWAY`, `MESSY_MEMORY`, `PARASOL_PLUMMET` (coin), `TRACE_RACE`, `BOOKSQUIRM`, `PATHS_OF_PERIL`, `DINGER_DERBY`, `LEAF_LEAP`, `PUSHY_PENGUINS`, `CONEY_ISLAND`, `BILL_BLASTERS`, `NIGHT_LIGHT_FRIGHT`, `LATER_SKATER`, `CATCH_YOU_LETTER`, `TRAP_EASE_ARTIST`, `WHAT_GOES_UP`, `SNOW_WHIRLED`, `DARK_N_CRISPY` (Bowser), `PIT_BOSS` (Bowser), `X_RAY_PAYDAY` (coin), `MONTY_S_REVENGE`, `THE_FINAL_COUNTDOWN`, `POKEY_PUMMEL`, `MANOR_OF_ESCAPE`, `GOOMBA_SPOTTING`, `FLASH_FORWARD`, `RAPID_RIVER_RACE` |
-| 1 vs 3 | `PIRANHA_S_PURSUIT`, `TUG_O_WAR`, `ARCHER_IVAL`, `LOOK_AWAY`, `QUICKSAND_CACHE` (coin), `TIDAL_TOSS`, `BOULDER_BALL`, `COCONUT_CONK`, `SPOTLIGHT_SWIM`, `HIDE_AND_SNEAK`, `RIVER_RAIDERS` (coin), `GOOOOOOOAL`, `MONEY_BELTS` (coin), `SQUARED_AWAY`, `TUBE_IT_OR_LOSE_IT`, `POGO_A_GO_GO`, `TACKLE_TAKEDOWN`, `SKEWER_SCURRY` |
-| 2 vs 2 | `BOBSLED_RUN`, `HANDCAR_HAVOC`, `DUNGEON_DASH`, `SPEED_HOCKEY`, `BALLOON_BURST`, `CAKE_FACTORY`, `SKY_PILOTS`, `ETCH_N_CATCH`, `PICKING_PANIC`, `EATSA_PIZZA`, `PUDDLE_PADDLE` (coin), `DUNGEON_DUOS`, `REVERS_A_BOMB`, `BURNSTILE`, `ROCKY_ROAD`, `CASHAPULT` (coin), `PAINT_MISBEHAVIN`, `WINNER_OR_DINNER` (coin) |
-| Duel | `TICKTOCK_HOP`, `VINE_WITH_ME`, `MOTOR_ROOTER`, `MASS_METEOR`, `SPIN_DOCTOR` |
+| 4-player | Mushroom Mix-Up, Bombs Away, Shy Guy Says, Crazy Cutters, Tipsy Tourney, Face-Lift (Bowser), Hammer Drop (coin), Cast Aways (coin), Dizzy Dancing, Bumper Balls, Hot Rope Jump, Tread Carefully, Bumper Balloon Cars, Sneak 'n' Snore, Mecha Marathon, Slot-Car Derby, Bowser's Big Blast, Roll Call, Honeycomb Havoc, Snowball Summit, Ice-Rink Risk, Bounce 'n' Trounce, Storm Chasers, Mush Pit, Cheep Cheep Chase, Chip-Shot Challenge, Rockin' Raceway, Messy Memory, Parasol Plummet (coin), Trace Race, Booksquirm, Paths of Peril, Dinger Derby, Leaf Leap, Pushy Penguins, Coney Island, Bill Blasters, Night-Light Fright, Later Skater, Catch You Letter, Trap Ease Artist, What Goes Up..., Snow Whirled, Dark 'n' Crispy (Bowser), Pit Boss (Bowser), X-Ray Payday (coin), Monty's Revenge, The Final Countdown, Pokey Pummel, Manor of Escape, Goomba Spotting, Flash Forward, Rapid River Race |
+| 1 vs 3 | Piranha's Pursuit, Tug o' War, Archer-ival, Look Away, Quicksand Cache (coin), Tidal Toss, Boulder Ball, Coconut Conk, Spotlight Swim, Hide-and-Sneak, River Raiders (coin), GOOOOOOOAL!!, Money Belts (coin), Squared Away, Tube It or Lose It, Pogo-a-Go-Go, Tackle Takedown, Skewer Scurry |
+| 2 vs 2 | Bobsled Run, Handcar Havoc, Dungeon Dash, Speed Hockey, Balloon Burst, Cake Factory, Sky Pilots, Etch 'n' Catch, Picking Panic, Eatsa Pizza, Puddle Paddle (coin), Dungeon Duos, Revers-a-Bomb, Burnstile, Rocky Road, Cashapult (coin), Paint Misbehavin', Winner or Dinner (coin) |
+| Duel | Ticktock Hop, Vine with Me, Motor Rooter, Mass Meteor, Spin Doctor |
 
-### `bingoPlayerNames`
+## Display
 
-Shows each player's bingo card name in the game instead of their character's name.
+### Widescreen
 
-- Type: `true` or `false`
-- Default: `false`
-- Needs: `bingoURL`
+Id: `widescreen`, off by default.
 
-Wherever the game names a character (in messages, menus, the duel opponent list and the mini-game help), it shows the
-name of that character's bingo card, in the character's color. A card named "CPU" shows the character's name. A name
-the game grays out (like a player who can't be chosen in a menu) stays gray.
-
-## Other
-
-### `enhancedTaunts`
-
-Plays a character voice when a player presses a button by itself.
-
-- Type: `true` or `false`
-- Default: `false`
-
-During a game, a human player pressing one of these buttons on its own plays their character saying:
-
-| Button | Voice |
-|--------|-------|
-| L | taunt |
-| D-pad Right | being chosen |
-| D-pad Left | getting an item |
-| D-pad Down | winning a star |
-| D-pad Up | winning a mini-game |
-| C-Right | despair |
-| C-Left | despair (another) |
-| C-Down, C-Up | losing a mini-game |
-
-### `autoStartNextBoard`
-
-Starts a new game on the next board when a game ends.
-
-- Type: `true` or `false`
-- Default: `false`
-
-After the final results, the next board starts instead of returning to the castle grounds, in this order: Chilly
-Waters, Deep Bloober Sea, Spiny Desert, Woody Woods, Creepy Cavern, Waluigi's Island, then Chilly Waters again. It
-starts like any new game, with the same players and settings: everyone has the usual starting coins and no stars or
-items, and the plugin's options start over too (such as Lucky Spaces and the mini-game order).
-
-### `finalResultsDoNotProceed`
-
-Keeps the final results on screen until a player presses A and Z together.
-
-- Type: `true` or `false`
-- Default: `false`
-
-### `unlockEverything`
-
-Unlocks the mini-games, the Super Hard computer level and Waluigi's Island.
-
-- Type: `true` or `false`
-- Default: `false`
-
-The save file isn't changed: turning the option off locks them again.
-
-### `widescreen`
-
-Plays the game in 16:9 widescreen.
-
-- Type: `true` or `false`
-- Default: `false`
-
-The game draws a 424x240 picture instead of 320x240: the board, mini-games and menus show more to the sides, with the
-HUD moved to fit (like the players' panels, in the corners on the board). Set the video plugin to stretch the picture to
-16:9, or it's squeezed into 4:3. It needs the Expansion Pak (on by default in RMG).
+Plays the game in 16:9 widescreen. The game draws a 424x240 picture instead of 320x240: the board, mini-games and menus
+show more to the sides, with the HUD moved to fit (like the players' panels, in the corners on the board). Set the video
+plugin to stretch the picture to 16:9, or it's squeezed into 4:3. It needs the Expansion Pak (on by default in RMG).
 
 It also works with custom boards made with PartyPlanner64.
 
-The option takes effect when the game boots, so restart the game after changing it, and don't load save states made
+The feature takes effect when the game boots, so restart the game after changing it, and don't load save states made
 with it set the other way.
 
 #### Credits
 
-This option is an adaptation of [gamemasterplc's widescreen patch for Mario Party 3](https://www.youtube.com/watch?v=DME9IiB77fg),
-licensed under the [Creative Commons Attribution license (CC BY 3.0)](https://creativecommons.org/licenses/by/3.0/).
-The patch changes the ROM; the plugin makes its changes as the game runs ([`mp3widescreen.d`](../mp3widescreen.d)).
-What's changed from the patch:
+This feature is an adaptation of [gamemasterplc's widescreen patch for Mario Party
+3](https://www.youtube.com/watch?v=DME9IiB77fg), licensed under the [Creative Commons Attribution license (CC BY
+3.0)](https://creativecommons.org/licenses/by/3.0/). The patch changes the ROM; the Game Mods make its changes as the
+game runs ([`widescreen.lua`](../mario_party_3/widescreen.lua) and
+[`widescreen_tables.lua`](../mario_party_3/widescreen_tables.lua)). What's changed from the patch:
 
 - The background images the patch widened are made from the game's own images as they're loaded (their sides extended,
   tiled or mirrored, or the image stretched or zoomed), instead of being the patch's. Most are close to the patch's;
@@ -630,11 +677,13 @@ What's changed from the patch:
   never showed.
 - The night sky at the end of a game (where the results are announced) fills the wider screen.
 
-### `sharperCustomBoardMaps`
+### Sharper custom board maps
+
+Id: `sharper_custom_board_maps`, off by default.
 
 On boards made with PartyPlanner64, the zoomed-out map (Z on a turn) is made from the board's own background shrunk to
-640x480 instead of the 320x240 copy PartyPlanner64 saves. It's sharper when the emulator
-renders above the N64's resolution (like Parallel's upscaling).
+640x480 instead of the 320x240 copy PartyPlanner64 saves. It's sharper when the emulator renders above the N64's
+resolution (like Parallel's upscaling).
 
 The map is also made from the background the board is showing that turn. PartyPlanner64 boards can change their
 background between turns, like Seasonal Woodland's four seasons, but their map always showed the first one; now it

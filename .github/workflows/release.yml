@@ -1,0 +1,34 @@
+name: Game Mods
+
+on: [push, pull_request]
+
+jobs:
+  # Every push and pull request: every .lua file compiles, and every manifest loads and declares its API. A push to
+  # master is also a release, r<run number>: N64-Game-Mods.zip, which RMG installs (the packages, lib and mods.json).
+  check-and-release:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install Lua
+        run: |
+          sudo apt-get -y update
+          sudo apt-get -y install lua5.4
+      - name: Check the scripts
+        run: |
+          find . -name '*.lua' -not -path './.git/*' -print0 | xargs -0 -n 50 luac5.4 -p
+          api=$(lua5.4 tools/check.lua */manifest.lua)
+          echo "API=$api" >> "$GITHUB_ENV"
+      - name: Create the release
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: r${{ github.run_number }}
+        run: |
+          printf '{"version": "%s", "commit": "%s", "api": %s}\n' "$VERSION" "$GITHUB_SHA" "$API" > mods.json
+          packages=$(dirname */manifest.lua)
+          zip -q -r N64-Game-Mods.zip $packages lib mods.json LICENSE -x '*/tests/*'
+          gh release create "$VERSION" N64-Game-Mods.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "$VERSION · $(date -u +%Y-%m-%d) · ${GITHUB_SHA::8}" \
+            --notes "Game Mods API $API. RMG installs and updates these Game Mods itself."

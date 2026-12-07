@@ -1,208 +1,286 @@
 # Mario Party 1
 
-Options in `MarioParty.json`, for the US version of Mario Party. The [configuration page](configuration.md) explains how
-the file works and describes the options every Mario Party plugin has: `characters`, `saveStateBeforeEachPlayerTurn`,
-`bingoURL` and `rankPlayersByBingoScore`.
+The features of the `mario_party_1` package (Game Mods - Mario Party), for the US version of Mario Party. Turn them on
+in RMG's Game Mods dialog (right-click the game, then "Game Mods..."), and set their settings there. The ids are the
+ones in the package's section of `mupen64plus.cfg`.
 
-| Option | Type | Default |
-|--------|------|---------|
-| [`blockWeights`](#blockweights) | object | 1 for each special block, 27 for the normal one |
-| [`teams`](#teams) | object | Mario and Luigi against everyone else |
-| [`teamScores`](#teamscores) | `true`/`false` | `false` |
-| [`teamMiniGames`](#teamminigames) | `true`/`false` | `false` |
-| [`teamControl`](#teamcontrol) | `true`/`false` | `false` |
-| [`randomBonus`](#randombonus) | `true`/`false` | `false` |
-| [`bonuses`](#bonuses) | object | all nine bonus stars |
-| [`standardSpaceRatio`](#standardspaceratio) | object | `{}` (off) |
-| [`preventRepeatMiniGames`](#preventrepeatminigames) | `true`/`false` | `false` |
-| [`blockedMiniGames`](#blockedminigames) | list | `[]` |
-| [`mapScrollSpeedMultiplier`](#mapscrollspeedmultiplier) | number | `1` |
+The package also works with custom boards made with PartyPlanner64 (any ROM named `MarioParty`). A feature that changes
+the game's code checks that it's the US version's code, and stays off, with a warning in the log, where it isn't.
 
-## Dice blocks
+| Feature | Id | Default |
+|---------|----|---------|
+| [Set characters](#set-characters) | `configured_characters` | off |
+| [Random game randomness](#random-game-randomness) | `randomize_state` | on |
+| [Team scores](#team-scores) | `team_scores` | off |
+| [Team mini-games](#team-mini-games) | `team_mini_games` | off |
+| [Team control](#team-control) | `team_control` | off |
+| [Dice block weights](#dice-block-weights) | `block_weights` | on |
+| [No repeated mini-games](#no-repeated-mini-games) | `prevent_repeat_mini_games` | off |
+| [Random bonus stars](#random-bonus-stars) | `random_bonus` | off |
+| [Custom spaces](#custom-spaces) | `custom_spaces` | off |
+| [Map scroll speed](#map-scroll-speed) | `map_scroll_speed` | off |
+| [Rank by bingo score](#rank-by-bingo-score) | `rank_players_by_bingo_score` | off |
+| [Chance Time with the same characters](#chance-time-with-the-same-characters) | `chance_time_fix` | on |
+| [Bingo player panels](#bingo-player-panels) | `player_info` | on |
 
-### `blockWeights`
+The package's own settings, which aren't a feature's: [Save a state before each player's
+turn](#save-a-state-before-each-players-turn), [Bingo address](#bingo-address) and [Teams](#teams).
 
-How often each kind of dice block is used when a player rolls.
+What the features remember during a game (like which spaces they changed, or which mini-games have been played) is
+saved and loaded with the emulator's save states (and netplay's rollback). It isn't kept anywhere else: a game continued
+from the game's own save file, rather than a save state, starts with nothing remembered.
 
-- Type: an object of block names and weights
-- Default: `{ "PLUS": 1, "MINUS": 1, "SPEED": 1, "SLOW": 1, "WARP": 1, "NORMAL": 27 }`
+## Package settings
 
-A block's chance is its weight divided by the total of all the weights. The default makes each special block a 1 in 32
-chance and the normal block 27 in 32. A block left out, or with weight 0, is never used, so `{ "NORMAL": 1 }` means only
-the normal dice block. Give at least one block a weight above 0: with none, the same block is used every time.
+### Save a state before each player's turn
 
-Block names: `NORMAL` (the regular dice block), `PLUS`, `MINUS`, `SPEED`, `SLOW`, `WARP`.
+Id: `save_state_before_each_player_turn`, on or off (default off).
 
-## Teams
+Makes an emulator save state at the start of every player's turn. Player 1's turns are saved in save state slot 1,
+player 2's in slot 2, and so on, so each slot holds the start of that player's latest turn. They're overwritten every
+round, so don't keep your own save states in slots 1 to 4. The selected slot changes with each turn too, so a save
+state you make yourself goes in the current player's slot unless you choose another.
 
-### `teams`
+It's each player's own setting: in netplay, the host doesn't send it. Only the host saves states in netplay.
 
-Which characters play together, for the other team options.
+### Bingo address
 
-- Type: an object of character names and team numbers
-- Default: `{ "MARIO": 2, "LUIGI": 2, "PEACH": 1, "YOSHI": 1, "WARIO": 1, "DK": 1 }`
+Id: `bingo_url`, text (default empty: not connected).
 
-Players whose characters have the same number are teammates; the numbers themselves don't matter. Teams go by
-character, not by player number. Characters left out are all on one team together.
+The address of a game on [Mario Party Bingo](https://mp.bingo/) to connect to. While connected, the game sends each
+player's character, coins, stars, panel color (blue or red, for the mini-game teams), whether they're a computer, and
+the current turn, so the bingo page can show them. If it can't connect, or the connection drops, it tries again every 5
+seconds. It also receives the bingo cards, which some features use (such as [Rank by bingo
+score](#rank-by-bingo-score)), and corrections from the bingo game's admins, who can set a player's character, coins and
+stars.
+
+In netplay, the host's address is used, and only the host connects, for everyone. What the site sends reaches every
+player's game at the same point.
+
+### Teams
+
+Which characters play together, for the team features: players whose characters have the same number are teammates.
+The numbers themselves don't matter, and teams go by character, not by player number.
+
+| Setting | Id | Type | Default |
+|---------|----|------|---------|
+| Mario | `team_mario` | whole number, 0 to 9 | 2 |
+| Luigi | `team_luigi` | whole number, 0 to 9 | 2 |
+| Peach | `team_peach` | whole number, 0 to 9 | 1 |
+| Yoshi | `team_yoshi` | whole number, 0 to 9 | 1 |
+| Wario | `team_wario` | whole number, 0 to 9 | 1 |
+| DK | `team_dk` | whole number, 0 to 9 | 1 |
 
 With the default, a game with both Mario and Luigi is Mario and Luigi against the other two. With only one of them, that
 player is alone against the other three.
 
-Teams only matter to `teamScores`, `teamMiniGames` and `teamControl`.
+## Players
 
-### `teamScores`
+### Set characters
 
-Teammates share their coins and stars.
+Id: `configured_characters`, off by default.
 
-- Type: `true` or `false`
-- Default: `false`
+Players with a character set here always play as that character: the game can't change it, and neither can a bingo
+admin. Two players can be the same character; Chance Time still picks two different players when they are (see [Chance
+Time with the same characters](#chance-time-with-the-same-characters)).
 
-Whenever a player gains or loses coins or stars, their teammates get the same total, so each team has one shared
-wallet. This covers the board, board events, Chance Time, Bowser, Boo, mini-game results and the bonus stars:
+| Setting | Id | Type | Default |
+|---------|----|------|---------|
+| Player 1 | `character_1` | choice: Any, Mario, Luigi, Peach, Yoshi, Wario, DK | Any |
+| Player 2 | `character_2` | choice, as Player 1 | Any |
+| Player 3 | `character_3` | choice, as Player 1 | Any |
+| Player 4 | `character_4` | choice, as Player 1 | Any |
+
+Any leaves the player's character to the game.
+
+### Random game randomness
+
+Id: `randomize_state`, on by default.
+
+The game's own random numbers (dice, events, computer players) come from the Game Mods' random numbers, which every
+netplay player has the same, instead of the game's predictable sequence.
+
+### Chance Time with the same characters
+
+Id: `chance_time_fix`, on by default.
+
+Chance Time picks two different players when two players are the same character. The game picks by character, so it
+could pick the wrong one, or the same player twice.
+
+## Team play
+
+These use the [Teams](#teams) setting.
+
+### Team scores
+
+Id: `team_scores`, off by default.
+
+Teammates share their coins and stars. Whenever a player gains or loses coins or stars, their teammates get the same
+total, so each team has one shared wallet. This covers the board, board events, Chance Time, Bowser, Boo, mini-game
+results and the bonus stars:
 
 - **Chance Time** between teammates changes nothing. Between players of different teams, both teams' players get the
   result.
-- **Boo** can't steal from the player's teammates: they're greyed out under "From whom?". A computer player steals
-  from the opponent with the most coins (or stars) instead, or from no one if no opponent has any.
+- **Boo** can't steal from the player's teammates. A computer player steals from the opponent with the most coins (or
+  stars) instead.
 - **Bowser's** event that sets everyone's coins to the average works as usual (the change isn't counted twice).
 - **Bonus stars:** each player gets their whole team's bonus stars, so teammates finish with the same number of stars.
 - **Bingo corrections** to a player's coins or stars apply to their teammates too.
 
-The "Coin Star" record (most coins held at once) is shared too. The other bonus star records, such as mini-game coins
-and the spaces each player has landed on, stay per player.
+The Coin Star record (most coins held at once) is shared too. The other bonus star records, such as mini-game coins and
+the spaces each player has landed on, stay per player.
 
-### `teamMiniGames`
+### Team mini-games
 
-Makes the 2 vs 2 mini-games team against team.
+Id: `team_mini_games`, off by default.
 
-- Type: `true` or `false`
-- Default: `false`
+Makes the 2 vs 2 mini-games team against team. The panels (the colored boxes next to each player, which decide the
+mini-game's teams) are recolored at the end of a round when they would split every team up: a 2 vs 2 that splits both
+teams becomes team against team, and if every player is on one team, a 1 vs 3 or 2 vs 2 becomes a 4-player mini-game.
+Otherwise the panels are left alone, and the feature does nothing unless every player has a teammate.
 
-The panels (the colored boxes next to each player, which decide the mini-game's teams) are recolored at the end of a
-round when they would split every team up: a 2 vs 2 that splits both teams becomes team against team, and if every
-player is on one team, a 1 vs 3 or 2 vs 2 becomes a 4-player mini-game. Otherwise the panels are left alone, and the
-option does nothing unless every player has a teammate.
+### Team control
 
-### `teamControl`
+Id: `team_control`, off by default.
 
-Lets a human play their computer teammates' turns with their own controller.
+Lets a human play their computer teammates' turns with their own controller. A player whose teammate is human and on a
+lower-numbered controller is controlled by that teammate's controller, everywhere but the game setup and the final
+results: their turns, and their character in mini-games. So in a game of one human and one computer per team, each
+human plays for both of their team's characters. A team of two humans doesn't work: the higher-numbered controller's
+player is taken over too.
 
-- Type: `true` or `false`
-- Default: `false`
+## Board
 
-A player whose teammate is human and on a lower-numbered controller is controlled by that teammate's controller,
-everywhere but the game setup and the final results: their turns, and their character in mini-games. So in a game of
-one human and one computer per team, each human plays for both of their team's characters. A team of two humans
-doesn't work: the higher-numbered controller's player is taken over too.
+### Dice block weights
+
+Id: `block_weights`, on by default.
+
+How often each kind of dice block is used when a player rolls. A block's chance is its weight divided by the total of
+all the weights. The default makes each special block a 1 in 32 chance and the normal block 27 in 32. A block with
+weight 0 is never used; with every weight 0, it's always the normal block.
+
+| Setting | Id | Type | Default |
+|---------|----|------|---------|
+| Plus Block | `block_weight_plus` | number, 0 to 1000 | 1 |
+| Minus Block | `block_weight_minus` | number, 0 to 1000 | 1 |
+| Speed Block | `block_weight_speed` | number, 0 to 1000 | 1 |
+| Slow Block | `block_weight_slow` | number, 0 to 1000 | 1 |
+| Warp Block | `block_weight_warp` | number, 0 to 1000 | 1 |
+| normal dice block | `block_weight_normal` | number, 0 to 1000 | 27 |
+
+### Map scroll speed
+
+Id: `map_scroll_speed`, off by default.
+
+How fast the board map scrolls. The map is the view opened with B at the dice block or at a junction.
+
+| Setting | Id | Type | Default |
+|---------|----|------|---------|
+| Multiplier | `map_scroll_speed_multiplier` | number, 0.1 to 10 | 1 |
+
+The multiplier is the scroll speed as a multiple of the normal one: 2 scrolls twice as fast.
 
 ## Bonus stars
 
-### `randomBonus`
+### Random bonus stars
 
-Replaces the end-of-game bonus stars (the Game, Coin and Happening Stars) with 3 chosen at random.
+Id: `random_bonus`, off by default.
 
-- Type: `true` or `false`
-- Default: `false`
+Replaces the end-of-game bonus stars (the Game, Coin and Happening Stars) with 3 chosen at random. The stars are picked
+when the bonus stars are given out, from those with a name here that at least one player has a count above zero for (if
+fewer than 3 qualify, from all of them). The announcements name each star and what it was for, and ties work as usual.
+If fewer than 3 stars have a name, the game's own bonus stars are used.
 
-The stars are picked from `bonuses` when the bonus stars are given out, from the ones at least one player has a count
-above zero for (if fewer than 3 qualify, from all of them). The announcements name each star and what it was for, and
-ties work as usual. If `bonuses` has fewer than 3 stars, the game's own bonus stars are used.
+Each setting is the name of a bonus star, shown in the game as "the *name* Star". Leave a name empty to stop that star
+being picked. Keep names short (the message windows are small), and stick to letters, digits and spaces: characters
+outside plain ASCII are shown as `?`, and some punctuation doesn't show as typed.
 
-### `bonuses`
+| Setting | Id | Awarded to the player who | Default |
+|---------|----|---------------------------|---------|
+| Mini-game coins | `bonus_mini_game` | collected the most coins in mini-games | Game |
+| Most coins | `bonus_coin` | held the most coins at one time | Coin |
+| ? Spaces | `bonus_happening` | landed on the most ? Spaces | Happening |
+| Red Spaces | `bonus_red` | landed on the most Red Spaces | Unlucky |
+| Blue Spaces | `bonus_blue` | landed on the most Blue Spaces | Blue |
+| Mini-Game Spaces | `bonus_mini_game_space` | landed on the most Mini-Game Spaces | Game Space |
+| ! Spaces | `bonus_chance` | landed on the most ! Spaces | Chance |
+| Mushroom Spaces | `bonus_mushroom` | landed on the most Mushroom Spaces | Mushroom |
+| Bowser Spaces | `bonus_bowser` | landed on the most Bowser Spaces | Bowser |
 
-The bonus stars `randomBonus` can pick, and their names.
-
-- Type: an object of bonus star types and names
-- Default:
-
-  ```json
-  {
-      "MINI_GAME": "Game", "COIN": "Coin", "HAPPENING": "Happening", "RED": "Unlucky", "BLUE": "Blue",
-      "MINI_GAME_SPACE": "Game Space", "CHANCE": "Chance", "MUSHROOM": "Mushroom", "BOWSER": "Bowser"
-  }
-  ```
-
-Remove a type to stop it being picked. The name is shown in the game as "the *name* Star", so keep it short (the
-message windows are small). Stick to letters, digits and spaces: characters outside plain ASCII are shown as `?`, and
-some punctuation doesn't show as typed.
-
-| Type | Awarded to the player who |
-|------|---------------------------|
-| `MINI_GAME` | collected the most coins in mini-games |
-| `COIN` | held the most coins at one time |
-| `HAPPENING` | landed on the most ? Spaces |
-| `RED` | landed on the most Red Spaces |
-| `BLUE` | landed on the most Blue Spaces |
-| `MINI_GAME_SPACE` | landed on the most Mini-Game Spaces |
-| `CHANCE` | landed on the most ! Spaces |
-| `MUSHROOM` | landed on the most Mushroom Spaces |
-| `BOWSER` | landed on the most Bowser Spaces |
+All of them are text.
 
 ## Spaces
 
-### `standardSpaceRatio`
+### Custom spaces
 
-Turns some of a board's Blue Spaces into other kinds of space.
+Id: `custom_spaces`, off by default.
 
-- Type: an object of space types and fractions (0 to 1)
-- Default: `{}` (off)
-
-Each fraction is how much of the board should be that type, counting every space a player can land on, including the
-board's own spaces of that type. For example, `{ "RED": 0.15 }` on a board with 100 such spaces makes 15 of them Red
-Spaces: if the board already has 6, 9 Blue Spaces become Red Spaces. Only Blue Spaces are changed, and only up to the
-fraction (a board that already has more of a type keeps them). Star Spaces are never changed.
+Turns some of a board's Blue Spaces into other kinds of space. Each setting is how much of the board should be that
+type, counting every space a player can land on, including the board's own spaces of that type. For example, 0.15 Red
+Spaces on a board with 100 such spaces makes 15 of them Red Spaces: if the board already has 6, 9 Blue Spaces become Red
+Spaces. Only Blue Spaces are changed, and only up to the fraction (a board that already has more of a type keeps them).
+Star Spaces are never changed.
 
 The spaces are chosen when a game starts on a board and stay for the whole game, through save states. A new game picks
 new ones.
 
-Changed spaces work like the board's own: landing on one counts towards that type's bonus star and colors the player's
-panel. A changed ! Space starts Chance Time. A changed ? Space counts as a ? Space but has no board happening, since each
-board's happenings belong to particular spaces.
+Changed spaces work like the board's own: landing on one counts towards that type's bonus star and colors the
+player's panel. A changed ! Space starts Chance Time. A changed ? Space counts as a ? Space but has no board happening,
+since each board's happenings belong to particular spaces.
 
-Space types: `RED`, `MINI_GAME`, `HAPPENING` (? Space), `CHANCE` (! Space), `MUSHROOM`, `BOWSER`. Other space types
-aren't supported.
+| Setting | Id | Type | Default |
+|---------|----|------|---------|
+| Red Spaces | `red_space_ratio` | number, 0 to 1 | 0 |
+| Mini-Game Spaces | `mini_game_space_ratio` | number, 0 to 1 | 0 |
+| ? Spaces | `happening_space_ratio` | number, 0 to 1 | 0 |
+| ! Spaces | `chance_space_ratio` | number, 0 to 1 | 0 |
+| Mushroom Spaces | `mushroom_space_ratio` | number, 0 to 1 | 0 |
+| Bowser Spaces | `bowser_space_ratio` | number, 0 to 1 | 0 |
 
 ## Mini-games
 
-### `preventRepeatMiniGames`
+### No repeated mini-games
 
-Plays every mini-game of a kind before any of them is played again.
+Id: `prevent_repeat_mini_games`, off by default.
 
-- Type: `true` or `false`
-- Default: `false`
+Plays every mini-game of a kind before any of them is played again. Each kind of mini-game (4-player, 1 vs 3, 2 vs 2,
+and the 1-player games of Mini-Game Spaces) goes through all of its mini-games in a random order before starting again.
+A mini-game played recently doesn't come up again soon after the order starts again either. The roulette still shows
+several mini-games, but always stops on the next one. Each new game starts a new order.
 
-Each kind of mini-game (4-player, 1 vs 3, 2 vs 2, and the 1-player games of Mini-Game Spaces) goes through all of its
-mini-games in a random order before starting again. A mini-game played recently doesn't come up again soon after the
-order starts again either. The roulette still shows several mini-games, but always stops on the next one. Each new game
-starts a new order.
+The Game Mods choose the mini-game themselves, so the game's own rules for it are skipped. Among them is the one that
+avoids mini-games needing more coins than players have.
 
-The plugin chooses the mini-game itself, so the game's own rules for it are skipped. Among them is the one that avoids
-mini-games needing more coins than players have.
+| Setting | Id | Type | Default |
+|---------|----|------|---------|
+| Blocked mini-games | `blocked_mini_games` | choices: any of the mini-games below | none |
 
-### `blockedMiniGames`
-
-Mini-games that are never played.
-
-- Type: a list of mini-game names
-- Default: `[]`
-
-A blocked mini-game can still appear on the roulette, but it never stops on it. If every mini-game of a kind is
-blocked, all of that kind are played. Blocking any mini-game also turns on `preventRepeatMiniGames`.
+A blocked mini-game is never played: it can still appear on the roulette, but the roulette never stops on it. If every
+mini-game of a kind is blocked, all of that kind are played. The blocked mini-games only matter while this feature is
+on.
 
 | Kind | Mini-games |
 |------|------------|
-| 4-player | `BURIED_TREASURE`, `TREASURE_DIVERS`, `HOT_BOB_OMB`, `MUSICAL_MUSHROOM`, `CRAZY_CUTTER`, `FACE_LIFT`, `BALLOON_BURST`, `COIN_BLOCK_BLITZ`, `SKATEBOARD_SCAMPER`, `BOX_MOUNTAIN_MAYHEM`, `PLATFORM_PERIL`, `MUSHROOM_MIX_UP`, `GRAB_BAG`, `BUMPER_BALLS`, `TIPSY_TOURNEY`, `BOMBS_AWAY`, `SLOT_CAR_DERBY`, `MARIO_BANDSTAND`, `SHY_GUY_SAYS`, `CAST_AWAYS`, `KEY_PA_WAY`, `RUNNING_OF_THE_BULB`, `HOT_ROPE_JUMP`, `HAMMER_DROP` |
-| 1 vs 3 | `PIPE_MAZE`, `BASH_N_CASH`, `BOWL_OVER`, `COIN_BLOCK_BASH`, `TIGHTROPE_TREACHERY`, `CRANE_GAME`, `PIRANHAS_PURSUIT`, `TUG_O_WAR`, `PADDLE_BATTLE`, `COIN_SHOWER_FLOWER` |
-| 2 vs 2 | `BOBSLED_RUN`, `DESERT_DASH`, `BOMBSKETBALL`, `HANDCAR_HAVOC`, `DEEP_SEA_DIVERS` |
-| 1-player (Mini-Game Spaces) | `MEMORY_MATCH`, `SLOT_MACHINE`, `SHELL_GAME`, `GHOST_GUESS`, `PEDAL_POWER`, `WHACK_A_PLANT`, `GROUND_POUND`, `TEETERING_TOWERS`, `KNOCK_BLOCK_TOWER`, `LIMBO_DANCE` |
+| 4-player | Buried Treasure, Treasure Divers, Hot Bob-omb, Musical Mushroom, Crazy Cutter, Face Lift, Balloon Burst, Coin Block Blitz, Skateboard Scamper, Box Mountain Mayhem, Platform Peril, Mushroom Mix-Up, Grab Bag, Bumper Balls, Tipsy Tourney, Bombs Away, Slot Car Derby, Mario Bandstand, Shy Guy Says, Cast Aways, Key-pa-Way, Running of the Bulb, Hot Rope Jump, Hammer Drop |
+| 1 vs 3 | Pipe Maze, Bash 'n' Cash, Bowl Over, Coin Block Bash, Tightrope Treachery, Crane Game, Piranha's Pursuit, Tug o' War, Paddle Battle, Coin Shower Flower |
+| 2 vs 2 | Bobsled Run, Desert Dash, Bombsketball, Handcar Havoc, Deep Sea Divers |
+| 1-player (Mini-Game Spaces) | Memory Match, Slot Machine, Shell Game, Ghost Guess, Pedal Power, Whack-a-Plant, Ground Pound, Teetering Towers, Knock Block Tower, Limbo Dance |
 
-## Board
+## Bingo
 
-### `mapScrollSpeedMultiplier`
+These need the [Bingo address](#bingo-address), connected to a game on [Mario Party Bingo](https://mp.bingo/).
 
-How fast the board map scrolls, as a multiple of its normal speed.
+### Rank by bingo score
 
-- Type: a number
-- Default: `1`
+Id: `rank_players_by_bingo_score`, off by default.
 
-The map is the view opened with B at the dice block or at a junction. `2` scrolls twice as fast.
+Ranks the players in the final results by their bingo cards instead of by stars and coins: most bingos, then most
+squares, then most stars, then most coins. A player's card is the one for their character. Without the cards (when not
+connected to the bingo site), every player has 0 bingos and 0 squares, so the ranking is by stars and coins as usual.
+
+### Bingo player panels
+
+Id: `player_info`, on by default.
+
+Keeps the bingo page's player panels up to date: each player's character, coins, stars, panel color and whether they're
+a computer.

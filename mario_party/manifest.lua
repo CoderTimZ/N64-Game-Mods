@@ -2,4 +2,5 @@
 -- their requires). A library: no games of its own, and no features or settings (each game's manifest has them).
 return {
   name = "mario_party",
+  api = 1,
 }
