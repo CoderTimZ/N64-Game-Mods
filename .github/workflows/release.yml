@@ -44,3 +44,13 @@ jobs:
           gh release create "$VERSION" N64-Game-Mods.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "$VERSION · $(date -u +%Y-%m-%d) · ${GITHUB_SHA::8}" \
             --notes "Game Mods API $API. RMG installs and updates these Game Mods itself."
+      - name: Keep the 10 newest releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # (RMG only reads the latest; older r<number> releases go, with their tags)
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | test("^r[0-9]+$"))] | sort_by(.createdAt) | reverse | .[10:] | .[].tagName' |
+          while read -r tag; do
+            gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
+          done
