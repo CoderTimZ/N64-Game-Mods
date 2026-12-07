@@ -1,10 +1,4 @@
-# Raw texture data, compiled into the plugins: never change its bytes
+# Raw texture data in the packages' assets: never change its bytes
 *.rgba binary
 *.ci4 binary
 *.ci8 binary
-
-# Shell scripts run on Linux and macOS, where a carriage return breaks them
-*.sh text eol=lf
-
-# cmd scripts keep Windows line endings
-*.cmd text eol=crlf

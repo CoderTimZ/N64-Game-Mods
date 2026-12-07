@@ -1,9 +1,0 @@
-{
-    "teamScores": true,
-    "randomBonus": true,
-    "bonuses": {
-        "MINI_GAME": "Game",
-        "BLUE": "Blue",
-        "HAPPENING": "Happening"
-    }
-}

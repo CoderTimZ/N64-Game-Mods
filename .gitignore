@@ -1,16 +1,7 @@
-*.obj
-*.dll
+# The user's own launchers and scripts
 *.bat
-*.exp
-*.lib
 *.lnk
-*.so
-*.dylib
 *.sh
-!/build.sh
-*.o
-.directory
-/.dub
-/*.pdb
-/test-bin
-/bin/
+
+# Test runs' output
+/tools/out/
