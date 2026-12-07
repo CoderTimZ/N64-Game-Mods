@@ -42,7 +42,7 @@ local CODE = {{0x80065AA4, 0xA242002E}, {0x800557C8, 0x8C510020}, {0x80066318, 0
 local SHOP_CODE = {{0x048, 0x2405FFFF}, {0x06C, 0x3C048010}, {0x10C, 0x2842000A}, {0x404, 0x24040001},
                    {0x414, 0x82020000}, {0x418, 0x00021080}}
 
-local S = saved {
+local S = state {
   counts = {0, 0, 0, 0},   -- Each player's Lucky Space count (player i at i + 1)
   shop_routines = {},      -- Each board scene's item shop event routine (by the scene as text; 0: none found)
   shop_routine = 0,        -- The one giving the item now
@@ -174,8 +174,8 @@ function M.give_item()
   gpr.v0 = item
   local i = mp.current_player()
   if i == nil then return end
-  if config.carry_three_items and saved_of("carry_three_items") then
-    local items = saved_of("carry_three_items").items[i + 1]
+  if config.carry_three_items and state_of("carry_three_items") then
+    local items = state_of("carry_three_items").items[i + 1]
     items[#items + 1] = item
   else
     game.players[i].item = item

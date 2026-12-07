@@ -23,7 +23,7 @@ local CODE = game.code(0x8004F074, 0x8005F364, 0x8005A9AC, 0x80060394, 0x8005A96
                        0x8005B43C, 0x80035934, 0x80035958, 0x800F1EC8, 0x8010067C)
 local s16 = game.s16
 
-local S = saved {
+local S = state {
   counter = -1,   -- Its window
   group = 0,      -- Its sprite group
   shown = "",     -- Its text (markup)

@@ -10,7 +10,7 @@ local mp = require "marioparty"
 
 local M = {}
 
-local S = saved {
+local S = state {
   lucky_counts = {0, 0, 0, 0}, -- Each player's Lucky Space count (player i at i + 1; see lucky_spaces)
   message_id = 0,              -- The message being loaded
   message_replacement = nil,   -- ... and the text (game bytes) it's loaded with instead, or nil
@@ -712,7 +712,7 @@ end
 -- A new game: its first turn is a new turn (for marioparty's turn_frame), and nobody has landed on a Lucky Space yet
 function M.new_game(scene)
   if scene ~= SCENE.START_BOARD or not M.is_us() then return end
-  saved_of("marioparty").current_player_turn = 0
+  state_of("marioparty").current_player_turn = 0
   S.lucky_counts = {0, 0, 0, 0}
 end
 

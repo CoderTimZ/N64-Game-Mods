@@ -54,8 +54,8 @@
 --             mp.bingo_card_name(c) (the name of that card for the game's text, or nil). The game's manifest
 --             has the bingo_url setting (text, default empty) and server = "bingo_url". What the site sends (the
 --             server's messages, on every netplay machine at the same frame) comes through mp.server_message (this
---             package's on_message): "cards" (kept in SESSION, which loading a save state leaves as it
---             is) and "player-override" (a bingo admin's correction of a player's character, coins, stars and
+--             package's on_message): "cards" (kept in the state: loading a save state brings back the save's)
+--             and "player-override" (a bingo admin's correction of a player's character, coins, stars and
 --             items, which changes the game). The game can have game.is_playable(c) (the characters a player can be;
 --             default 0..last_character) and game.override_items(i, names) (sets a player's items from a
 --             correction's item names, or returns false, changing nothing, if they aren't valid; default: only none).
@@ -421,15 +421,12 @@ end
 
 -- --- The bingo page ---
 
-local S = saved {
+local S = state {
   current_player_turn = 0,  -- The turn and player last seen (see turn_frame)
   cached_color = {0, 0, 0, 0}, -- Each player's panel color last sent to the bingo page (1-based: player i at i + 1)
   unknown_code = {}, -- The features warned about unknown code (see known_code): [feature] = true
-}
-
--- The bingo cards, as the bingo site last sent them, and each character's name on them. They belong to the live
--- bingo session, so loading a save state keeps them. The site sends them whenever the scripts connect.
-local SESSION = session {
+  -- The bingo cards, as the bingo site last sent them, and each character's name on them. The site sends them
+  -- whenever the scripts connect: loading a save state brings back the save's until it sends them again.
   cards = {},      -- {name, formatted_name, bingos, squares, characters = {c, ...}}, in the site's order
   card_names = {}, -- By character key ("MARIO"): game_name() of the formatted name of the character's card
 }
@@ -491,7 +488,7 @@ end
 -- The card a character (its number) plays on: the first with it (a table: name, formatted_name, bingos, squares,
 -- characters), or nil (none, or no cards yet)
 function M.bingo_card(c)
-  for _, card in ipairs(SESSION.cards) do
+  for _, card in ipairs(S.cards) do
     for _, k in ipairs(card.characters) do
       if k == c then return card end
     end
@@ -502,7 +499,7 @@ end
 -- The name of a character's card, as markup for format_text (game_name() of its formatted name), or nil
 function M.bingo_card_name(c)
   local key = c ~= -1 and M.CHARACTER_KEYS[c]
-  return key and SESSION.card_names[key] or nil
+  return key and S.card_names[key] or nil
 end
 
 -- (a message's fields: a field that's missing keeps its default, and one of another type
@@ -572,7 +569,7 @@ function M.receive_cards(message)
       end
     end
   end
-  SESSION.cards, SESSION.card_names = cards, names
+  S.cards, S.card_names = cards, names
 end
 
 local function is_playable(c)

@@ -7,7 +7,7 @@ local mp = require "marioparty"
 
 local M = {}
 
-local S = saved {last_input = {0, 0, 0, 0}} -- Each controller's input as the game last read it (port p at p + 1)
+local S = state {last_input = {0, 0, 0, 0}} -- Each controller's input as the game last read it (port p at p + 1)
 
 local disabled -- What install got (read-only once the game starts)
 

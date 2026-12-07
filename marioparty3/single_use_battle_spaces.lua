@@ -16,7 +16,7 @@ end
 function M.battle_done()
   if not game.is_board_scene() or gpr.v0 == 0 or not mp.known_code(NAME, CODE) then return end
   local index = game.data.currentSpaceIndex
-  local spaces = saved_of("mp_custom_spaces").spaces
+  local spaces = state_of("mp_custom_spaces").spaces
   if index >= #spaces or index >= game.data.spaceCount then return end
   spaces[index + 1] = game.SPACE.BLUE
   game.space(index).type = game.SPACE.BLUE

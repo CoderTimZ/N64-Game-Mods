@@ -1783,7 +1783,7 @@ local function bingo_cards()
   }
 end
 
--- The bingo site's messages: its cards (kept in the session: each character goes by its card's name), and a bingo
+-- The bingo site's messages: its cards (kept in the state: each character goes by its card's name), and a bingo
 -- admin's corrections (player-override). A correction that isn't valid changes nothing and sends nothing; a valid one
 -- sets a player's character, coins, stars and items (their teammates' coins and stars too with team_scores) and sends
 -- every player to the bingo page. The teammates are the new character's (teams go by character), as in D. (Run with
@@ -1798,21 +1798,21 @@ local function bingo_messages()
 
   -- The cards
   from_site({type = "cards", cards = bingo_cards()})
-  local session = session_of("marioparty")
+  local mp_state = state_of("marioparty")
   local names = {}
-  for key, name in pairs(session.card_names) do names[#names + 1] = key .. " = " .. name end
-  t.note("Cards: ", list(session.cards, function(c)
+  for key, name in pairs(mp_state.card_names) do names[#names + 1] = key .. " = " .. name end
+  t.note("Cards: ", list(mp_state.cards, function(c)
     return string.format("%s (%d bingos, %d squares: %s)", c.name, c.bingos, c.squares,
                          list(c.characters, character_name))
   end), "; names: ", table.concat(names, ", "))
-  expect(#session.cards == 3, #session.cards .. " cards, not 3")
+  expect(#mp_state.cards == 3, #mp_state.cards .. " cards, not 3")
   for key, formatted in pairs({DAISY = "\xC3\x89quipe \xC3\x9Cber", PEACH = "\xC3\x89quipe \xC3\x9Cber",
                                MARIO = "Red Team", LUIGI = "Green", DK = "Green"}) do
     local want = mp.game_name(formatted)
-    local got = session.card_names[key]
+    local got = mp_state.card_names[key]
     expect(got == want, key .. "'s card name is " .. tostring(got) .. ", not " .. want)
   end
-  expect(session.card_names.WARIO == nil, "Wario has a card name")
+  expect(mp_state.card_names.WARIO == nil, "Wario has a card name")
   local card = mp.bingo_card(mp.CHARACTER.LUIGI)
   expect(card ~= nil and card.bingos == 1 and card.squares == 9, "LUIGI's card isn't the third")
   expect(mp.bingo_card(mp.CHARACTER.WARIO) == nil, "Wario has a card")
@@ -1921,7 +1921,7 @@ local function bingo_ranking()
   local r = {placed = {}, count = {}, final = 0}
   test.on_exec(0x800EEA50, function()
     if mem.u32(0x800EE9E0) ~= 0x0C03BB2C then return end -- (another overlay)
-    local i = saved_of("mp_bingo_ranking").ranked
+    local i = state_of("mp_bingo_ranking").ranked
     if i > 3 then return end
     local ahead = 0
     for q = 0, 3 do
@@ -2071,7 +2071,7 @@ local function superstars()
   -- The roulette's names, as its windows get them
   local r = {shown = {}, first = nil}
   test.on_exec(0x8005B43C, function()
-    local buffer = saved_of("superstars_mini_games").name_buffer
+    local buffer = state_of("superstars_mini_games").name_buffer
     if buffer ~= 0 and gpr.a1 >= buffer and gpr.a1 < buffer + 64 * 5 then
       local name = mp.unformat_text(mem.string(gpr.a1, 64)):gsub("<[%u_]+>", "")
       if not r.shown[name] then
@@ -2124,14 +2124,14 @@ local function superstars()
     for k, v in pairs(results) do m2[k] = v end
     for k, v in pairs(changes) do m2[k] = v end
     from_site(m2)
-    expect(not session_of("superstars_mini_games").has_results and s().phase == PHASE_WAITING, why .. " were taken")
+    expect(not state_of("superstars_mini_games").has_results and s().phase == PHASE_WAITING, why .. " were taken")
   end
   wrong({game = "Not This Mini-Game"}, "Results for another mini-game")
   wrong({coins = {1, 2, 3}, ranks = {1, 2, 3}, winner = 7}, "Results that don't fit")
   wrong({coins = "lots"}, "Results that aren't valid")
   clear_sent()
   from_site(results)
-  expect(session_of("superstars_mini_games").has_results, "The results weren't taken")
+  expect(state_of("superstars_mini_games").has_results, "The results weren't taken")
   m = sent().last.superstars
   expect(m ~= nil and m.submitted == true, "The bingo page didn't get that the results came")
 

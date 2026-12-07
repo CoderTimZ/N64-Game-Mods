@@ -11,7 +11,7 @@ local mp = require "marioparty"
 
 local M = {}
 
-local S = saved {ranked = 0} -- The player being placed
+local S = state {ranked = 0} -- The player being placed
 
 function M.install(start, finish, check, check_value, feature, words)
   on_exec(start, M.ranking_started, check, check_value, feature, words)

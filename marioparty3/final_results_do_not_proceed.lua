@@ -8,7 +8,7 @@ local M = {}
 local A, Z = 0x80, 0x20 -- (in the input's buttons)
 local CODE = game.code(0x80109348)
 
-local S = saved {input = {0, 0, 0, 0}} -- Each controller's last input (port p at p + 1)
+local S = state {input = {0, 0, 0, 0}} -- Each controller's last input (port p at p + 1)
 
 function M.setup()
   on_input(M.input)

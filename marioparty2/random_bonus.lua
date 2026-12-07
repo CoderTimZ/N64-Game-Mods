@@ -14,7 +14,7 @@ for b = 0, 10 do
   if name ~= nil and name ~= "" then M.names[b] = name end
 end
 
-local S = saved {
+local S = state {
   message_id = 0,     -- The message being loaded
   replacement = nil,  -- ... and the bonus star text (game bytes) loaded instead
 }
@@ -53,7 +53,7 @@ function M.stat(i, type)
 end
 
 local function bonus()
-  return saved_of("mp_random_bonus").bonus
+  return state_of("mp_random_bonus").bonus
 end
 
 -- Every message is loaded by ID through func_80068CD4(id), which reads it from ROM into a newly allocated buffer of

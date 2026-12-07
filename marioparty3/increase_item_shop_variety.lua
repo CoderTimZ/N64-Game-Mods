@@ -9,7 +9,7 @@ local CODE = game.code(0x800EEA50) -- (the rank function the shops call, whose r
 local PHASE = game.GAME_PHASE
 
 -- The game phase and the player's rank the shop's items are for (once per visit)
-local S = saved {phase = -1, rank = -1}
+local S = state {phase = -1, rank = -1}
 
 function M.setup()
   if config.random_item_shop_rank_and_phase then return end -- (replaced by it)

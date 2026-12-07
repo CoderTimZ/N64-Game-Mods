@@ -50,7 +50,7 @@ function M.known_code()
   return known
 end
 
-local S = saved {
+local S = state {
   -- The custom spaces' textures, in the board's temporary heap (0: none). They're made with the heap, and their
   -- addresses are state, which save states have (as they have the heap). A save state that has none (made without
   -- these features) gets them when the spaces are next drawn.
@@ -78,7 +78,7 @@ end
 
 -- Whether space i is a Lucky Space
 function M.is_lucky(i)
-  return i >= 0 and saved_of("mp_custom_spaces").spaces[i + 1] == LUCKY
+  return i >= 0 and state_of("mp_custom_spaces").spaces[i + 1] == LUCKY
 end
 
 -- Finish making the temp heap
@@ -184,7 +184,7 @@ function M.space_type()
   local i = gpr.s2
   if revealed(i) then
     gpr.v0 = HIDDEN
-  elseif saved_of("mp_custom_spaces").spaces[i + 1] == LUCKY then
+  elseif state_of("mp_custom_spaces").spaces[i + 1] == LUCKY then
     gpr.v0 = LUCKY
   end
 end

@@ -676,7 +676,7 @@ end
 -- The package's message text (no frames): random_bonus' bonus star messages, as the game gets them
 local function messages_unit()
   local rb = random_bonus_module
-  local saved = saved_of("mp_random_bonus")
+  local saved = state_of("mp_random_bonus")
   local before = saved.bonus
   saved.bonus = {game.BONUS.LUCKY, game.BONUS.BANK, game.BONUS.ITEM}
   local problems = {}
@@ -1572,7 +1572,7 @@ local function bingo_cards()
   }
 end
 
--- The bingo site's messages: its cards (kept in the session: each character goes by its card's name), and a bingo
+-- The bingo site's messages: its cards (kept in the state: each character goes by its card's name), and a bingo
 -- admin's corrections (player-override). A correction that isn't valid changes nothing and sends nothing; a valid one
 -- sets a player's character, coins, stars and items (their teammates' coins and stars too with team_scores) and sends
 -- every player to the bingo page. The teammates are the new character's (teams go by character), as in D. (Run with
@@ -1587,21 +1587,21 @@ local function bingo_messages()
 
   -- The cards
   from_site({type = "cards", cards = bingo_cards()})
-  local session = session_of("marioparty")
+  local mp_state = state_of("marioparty")
   local names = {}
-  for key, name in pairs(session.card_names) do names[#names + 1] = key .. " = " .. name end
-  t.note("Cards: ", list(session.cards, function(c)
+  for key, name in pairs(mp_state.card_names) do names[#names + 1] = key .. " = " .. name end
+  t.note("Cards: ", list(mp_state.cards, function(c)
     return string.format("%s (%d bingos, %d squares: %s)", c.name, c.bingos, c.squares,
                          list(c.characters, character_name))
   end), "; names: ", table.concat(names, ", "))
-  expect(#session.cards == 3, #session.cards .. " cards, not 3")
+  expect(#mp_state.cards == 3, #mp_state.cards .. " cards, not 3")
   for key, formatted in pairs({YOSHI = "\xC3\x89quipe \xC3\x9Cber", PEACH = "\xC3\x89quipe \xC3\x9Cber",
                                MARIO = "Red Team", LUIGI = "Green", DK = "Green"}) do
     local want = mp.game_name(formatted)
-    local got = session.card_names[key]
+    local got = mp_state.card_names[key]
     expect(got == want, key .. "'s card name is " .. tostring(got) .. ", not " .. want)
   end
-  expect(session.card_names.WARIO == nil, "Wario has a card name")
+  expect(mp_state.card_names.WARIO == nil, "Wario has a card name")
   local card = mp.bingo_card(mp.CHARACTER.LUIGI)
   expect(card ~= nil and card.bingos == 1 and card.squares == 9, "LUIGI's card isn't the third")
   expect(mp.bingo_card(mp.CHARACTER.WARIO) == nil, "Wario has a card")
@@ -1711,7 +1711,7 @@ local function bingo_ranking()
   end
   local r = {placed = {}, count = {}, final = 0}
   test.on_exec(0x8005A07C, function()
-    local i = saved_of("mp_bingo_ranking").ranked
+    local i = state_of("mp_bingo_ranking").ranked
     if i > 3 then return end
     local ahead = 0
     for q = 0, 3 do

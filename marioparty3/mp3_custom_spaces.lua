@@ -47,7 +47,7 @@ M.options = {ratios = M.ratios, lucky_ratio = M.lucky_ratio, LUCKY = LUCKY, is_s
 local LUCKY_SPACE_TEXTURE = asset("lucky_space.rgba")
 local GOLD_SPACE_TEXTURE = asset("gold_space.rgba")
 
-local S = saved {
+local S = state {
   space_lists = {}, -- Each type's spaces, as drawn (type t at t + 1; see draw_spaces)
   -- The textures, on the board's temporary heap (0: none). A save state made without these features has none: they're
   -- made when the spaces are next drawn.
@@ -81,7 +81,7 @@ end
 function M.get(i) return shared.get(i) end
 
 local function is_lucky(i)
-  return saved_of("mp_custom_spaces").spaces[i + 1] == LUCKY
+  return state_of("mp_custom_spaces").spaces[i + 1] == LUCKY
 end
 
 -- --- Drawing ---
@@ -258,7 +258,7 @@ function M.count_lucky_space()
   gpr.v0 = (gpr.v0 - 1) & 0xFFFFFFFF
   local p = mp.current_player()
   if p == nil then return end -- (not a player)
-  local counts = saved_of("marioparty3").lucky_counts
+  local counts = state_of("marioparty3").lucky_counts
   counts[p + 1] = counts[p + 1] + 1
 end
 

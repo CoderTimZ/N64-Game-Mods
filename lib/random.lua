@@ -126,7 +126,7 @@ end
 -- A shuffle stream: an endless shuffled sequence of a set of elements, where next() can skip
 -- elements without losing them. It behaves as an endless list of cycles, each a distance shuffle of the one before
 -- (the first a full shuffle), and next(s, pred) takes the earliest element in it that isn't taken yet and satisfies
--- pred. The stream is plain data (keep it in saved data): {cycles = {...}, taken = {...}}.
+-- pred. The stream is plain data (keep it in a module's state): {cycles = {...}, taken = {...}}.
 function M.stream(elements)
   local first = {}
   for i, e in ipairs(elements) do first[i] = e end

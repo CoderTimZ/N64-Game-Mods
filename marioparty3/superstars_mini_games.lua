@@ -114,7 +114,7 @@ function M.enabled()
   return config.superstars_mini_games == true and (config.bingo_url or "") ~= ""
 end
 
-local S = saved {
+local S = state {
   phase = PHASE.NONE,
   roulette = {},   -- The placeholder MP3 mini-game -> the Superstars mini-game shown in its roulette entry
   game = 0,        -- The Superstars mini-game selected (0: none)
@@ -123,12 +123,11 @@ local S = saved {
   name_buffer = 0, -- The board's temporary heap buffer with the roulette's names (0: none)
   queues = {},     -- By type (as text): a shuffle stream (rmg.random's)
   landing = 0,     -- The roulette's entry the game lands on next (see populate_roulette)
+  -- The results entered on the bingo page (if has_results), for the mini-game selected. The site sends them once:
+  -- loading a save state from before they came has none (on_state_loaded tells the page, so they can be entered again)
+  results = {game = "", coins = {}, ranks = {}, winner = -1},
+  has_results = false,
 }
-
--- The results entered on the bingo page (if has_results), for the mini-game they name: the live bingo session's. The
--- site sends them once, so loading a save state keeps them (a save state from before they came still gets them;
--- they're only used for the mini-game they name).
-local SESSION = session {results = {game = "", coins = {}, ranks = {}, winner = -1}, has_results = false}
 
 function M.setup()
   if not M.enabled() then
@@ -159,7 +158,7 @@ local function on_party_board()
 end
 
 local function have_results()
-  return SESSION.has_results and S.phase ~= PHASE.NONE and SESSION.results.game == name_of(S.game)
+  return S.has_results and S.phase ~= PHASE.NONE and S.results.game == name_of(S.game)
 end
 
 -- --- The bingo page ---
@@ -193,9 +192,14 @@ function M.reset()
   S.phase = PHASE.NONE
   S.roulette = {}
   S.game = 0
-  SESSION.has_results = false
+  S.has_results = false
   S.duelists = {}
   if was_active then M.send_info() end
+end
+
+-- After a save state is loaded: the bingo page gets the loaded mini-game and whether it has results
+function M.on_state_loaded()
+  if M.enabled() then M.send_info() end
 end
 
 -- (the results' fields: an error for one of another type)
@@ -261,8 +265,8 @@ function M.server_message(text)
     if not valid_results(r, S.type, S.duelists) then
       return log.warn("Ignoring invalid Superstars results: " .. text)
     end
-    SESSION.results = r
-    SESSION.has_results = true
+    S.results = r
+    S.has_results = true
     log.info("Received Superstars results for " .. name_of(S.game))
     M.send_info()
   end
@@ -421,7 +425,7 @@ function M.landed()
   local selected = S.roulette[game.s8(gpr.a0)]
   if selected then
     S.game = selected
-    SESSION.has_results = false
+    S.has_results = false
     S.phase = PHASE.SELECTED
     log.info("Superstars mini-game: " .. name_of(S.game) .. " (" .. game.MINI_GAME_TYPE_NAMES[S.type] .. ")")
     M.send_info()
@@ -553,7 +557,7 @@ end
 -- Writes the entered results where the mini-game would have, and returns the overlay to go to next (the results
 -- screen, or the board for duels), or nil
 local function apply_results()
-  local r = SESSION.results
+  local r = S.results
   log.info("Superstars results for " .. name_of(S.game) .. ": coins=[" .. table.concat(r.coins, ", ") ..
            "] ranks=[" .. table.concat(r.ranks, ", ") .. "] winner=" .. r.winner)
   local players = game.players

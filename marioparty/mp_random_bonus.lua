@@ -11,13 +11,13 @@
 --       "MINI_GAME"...). feature, words (optional, after names): the feature's id and the known code's words where the
 --       stats are loaded, by scene ([scene] = {{address, word}, ...}: mp.known_code; the stats stay the game's on other
 --       code).
---   saved_of("mp_random_bonus").bonus: the bonus stars picked, in the game's order (when there are 3 or more)
+--   state_of("mp_random_bonus").bonus: the bonus stars picked, in the game's order (when there are 3 or more)
 local mp = require "marioparty"
 local rrandom = require "rmg.random"
 
 local M = {}
 
-local S = saved {bonus = {}}
+local S = state {bonus = {}}
 
 local game -- The feature's functions (read-only once the game starts)
 

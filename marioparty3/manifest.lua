@@ -75,7 +75,7 @@ local superstarsMiniGames = {"Mushroom Mix-Up", "Bombs Away", "Shy Guy Says", "C
 
 return {
   name = "Mario Party 3",
-  api = 1,
+  api = 2,
   games = {
     {md5 = "76A8BBC81BC2060EC99C9645867237CC"}, -- Mario Party 3 (U)
     {md5 = "F45CA74E738C2261D7A7303463120DCF"}, -- Mario Party 3 - Shiver Blossom Shore Fix (a PartyPlanner64 board)

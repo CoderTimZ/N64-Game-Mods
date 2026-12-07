@@ -71,7 +71,7 @@ local DESCRIPTIONS = {
 -- Bonus stars: 0x1402 introduces them, then each has 5 messages (0x1403, 0x1408, 0x140D): the award, then the winner,
 -- or a 2-, 3- or 4-way tie
 function M.change_message(id, text)
-  local bonus = saved_of("mp_random_bonus").bonus
+  local bonus = state_of("mp_random_bonus").bonus
   if game.scene() ~= SCENE.FINISH_BOARD or #bonus < 3 or id < 0x1402 or id > 0x1411 then return text end
   if not mp.known_code(NAME, LOADS_CODE) then return text end -- (the stats shown are the game's)
   if id == 0x1402 then

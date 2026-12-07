@@ -8,7 +8,7 @@ local M = {}
 M.chance = config.toad_chance or 0.5
 local CODE = game.code(0x800ECEDC)
 
-local S = saved {addresses = {}} -- Where each board's code decides (the scene, as text -> the addresses found)
+local S = state {addresses = {}} -- Where each board's code decides (the scene, as text -> the addresses found)
 
 function M.setup()
   on_exec(0x800ECEDC, M.shop_chance)

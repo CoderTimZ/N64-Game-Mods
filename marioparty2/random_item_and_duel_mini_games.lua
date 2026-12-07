@@ -16,7 +16,7 @@ end
 
 local BOARDS = {0, 1, 2, 3, 4, 5}
 
-local S = saved {
+local S = state {
   item_queue = {},  -- The boards for Item Space mini-games (a shuffle stream; empty: none yet)
   duel_queue = {},  -- ... and for duels
   duel_board = -1,  -- The board chosen for the duel, until its mini-game is unlocked (-1: none)

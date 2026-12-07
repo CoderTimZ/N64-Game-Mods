@@ -8,13 +8,13 @@
 --       and others, in a random order, into f.roulette (an array view; at most its length). The game picks the entry
 --       the roulette lands on at f.land_on (in register f.register), so it lands on that next one. Draws from the
 --       random stream of the module whose handler calls it.
---   saved_of("mp_mini_game_roulette").queues: each type's queue (rmg.random's stream), by the type's number as text
+--   state_of("mp_mini_game_roulette").queues: each type's queue (rmg.random's stream), by the type's number as text
 local mp = require "marioparty"
 local rrandom = require "rmg.random"
 
 local M = {}
 
-local S = saved {
+local S = state {
   queues = {},        -- type (as text) -> a shuffle stream
   landing = 0,        -- The roulette's entry the game lands on next
   land_register = "v0", -- ... and the register it's in

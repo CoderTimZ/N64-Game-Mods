@@ -49,7 +49,7 @@ function M.converted_chance_space()
   if short(gpr.s3) ~= 3 or not mp.known_code(NAME, WORDS) then return end
   local space = short(gpr.s0)
   local d = game.data
-  if space < 0 or space >= d.spaceCount or space >= #saved_of("mp_custom_spaces").spaces then return end
+  if space < 0 or space >= d.spaceCount or space >= #state_of("mp_custom_spaces").spaces then return end
   if shared.get(space) ~= SP.CHANCE or game.space(space).type ~= SP.CHANCE then return end
 
   -- The current player is on one side, everyone else on the other

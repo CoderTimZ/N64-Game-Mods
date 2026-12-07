@@ -2,7 +2,7 @@
 -- of in their plugin layout table
 return {
   name = "Mario Golf",
-  api = 1,
+  api = 2,
   games = {
     {md5 = "903E6929666531D72D05D1E4C522E305"}, -- (the original US ROM)
     {name = "MarioGolf64"},                     -- (any build: other versions than the decomp's have their features off)

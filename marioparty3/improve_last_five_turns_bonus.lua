@@ -10,7 +10,7 @@ local CODE = game.code(0x80107260, 0x80106A80, 0x80106ED4, 0x80106EF4)
 -- In LAST_FIVE_TURNS, with its US code
 local function active() return game.scene() == LAST_FIVE_TURNS and mp.known_code(NAME, CODE) end
 
-local S = saved {bonus = 20} -- The present's coins
+local S = state {bonus = 20} -- The present's coins
 
 function M.setup()
   on_exec(0x80107260, M.no_baby_bowser_or_whomp) -- Prevent Baby Bowser

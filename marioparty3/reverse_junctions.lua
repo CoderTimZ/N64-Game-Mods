@@ -46,7 +46,7 @@ M.always = config.reverse_junctions_mode == "Always"
 
 local function none() return {-1, -1, -1, -1} end
 
-local S = saved {
+local S = state {
   -- Each player's step that walked them onto their space (player i at i + 1): the chain positions it was from and
   -- to, {chain, index, chain, index} (all -1: none)
   walked_onto = {none(), none(), none(), none()},

@@ -284,7 +284,7 @@ local function d_states_test()
     -- (the end-of-game sky's extra tiles, drawn at the sides)
     v.extra_sky_tiles = 0
     local id = test.on_exec(0x800E7B8C, function()
-      if saved_of("widescreen").extra_sky_tile then V().extra_sky_tiles = V().extra_sky_tiles + 1 end
+      if state_of("widescreen").extra_sky_tile then V().extra_sky_tiles = V().extra_sky_tiles + 1 end
     end)
     t.wait(90)
     test.remove(id)

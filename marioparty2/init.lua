@@ -300,7 +300,7 @@ M.BONUS_KEYS = {[0] = "MINI_GAME", "COIN", "HAPPENING", "RED", "BLUE", "CHANCE",
 
 -- A player's Lucky Space count (lucky_spaces': 0 without it)
 function M.lucky_space_count(i)
-  local s = saved_of("lucky_spaces")
+  local s = state_of("lucky_spaces")
   return s and s.counts[i + 1] or 0
 end
 
@@ -326,9 +326,9 @@ end
 
 -- The items a player has: carry_three_items' (with it on), or the game's slot
 function M.items_of(i)
-  if config.carry_three_items and saved_of("carry_three_items") then
+  if config.carry_three_items and state_of("carry_three_items") then
     local items = {}
-    for k, item in ipairs(saved_of("carry_three_items").items[i + 1]) do items[k] = item end
+    for k, item in ipairs(state_of("carry_three_items").items[i + 1]) do items[k] = item end
     return items
   end
   return {M.players[i].item}
@@ -337,8 +337,8 @@ end
 -- Whether a player can't get another item
 function M.items_full(i)
   if i == nil then return true end
-  if config.carry_three_items and saved_of("carry_three_items") then
-    return #saved_of("carry_three_items").items[i + 1] >= (mp.is_cpu(i) and 1 or 3)
+  if config.carry_three_items and state_of("carry_three_items") then
+    return #state_of("carry_three_items").items[i + 1] >= (mp.is_cpu(i) and 1 or 3)
   end
   return M.players[i].item ~= M.ITEM.NONE
 end
@@ -361,8 +361,8 @@ function M.override_items(i, names)
     if item == nil or item == M.ITEM.NONE then return false end
     items[k] = item
   end
-  if config.carry_three_items and saved_of("carry_three_items") then
-    saved_of("carry_three_items").items[i + 1] = items
+  if config.carry_three_items and state_of("carry_three_items") then
+    state_of("carry_three_items").items[i + 1] = items
   else
     if #items > 1 then return false end
     M.players[i].item = items[1] or M.ITEM.NONE

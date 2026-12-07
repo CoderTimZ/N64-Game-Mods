@@ -7,7 +7,7 @@ local shared = require "mp_team_scores"
 local M = {}
 local SCENE = game.SCENE
 
-local S = saved {coins_equalizing = false} -- In the Bowser Space event that sets everyone's coins to the average
+local S = state {coins_equalizing = false} -- In the Bowser Space event that sets everyone's coins to the average
 
 -- The US version's code where the hooks are: the Bowser Space event's and the Boo scene's (overlays: see marioparty's
 -- known_code). The hooks that only use the game's data (coins, stars, scenes) stay on with other code.

@@ -19,7 +19,7 @@ local ICONS = 0x801099EC -- The icons' sprite group
 local ICON = asset("lucky_results_icon.ci4")
 local ICON_PIXELS, ICON_PALETTE = ICON:sub(1, 128), ICON:sub(129, 160)
 
-local S = saved {
+local S = state {
   lucky_icon = -1,           -- The Lucky Spaces icon's sprite animation
   lucky_description = false, -- The description being loaded is the Lucky Spaces column's (Blue's message, changed)
 }

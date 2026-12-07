@@ -44,7 +44,7 @@ local itemAndDuelMiniGames = {"Quick Draw Corks", "Saber Slashes", "Mushroom Bre
 
 return {
   name = "Mario Party 2",
-  api = 1,
+  api = 2,
   games = {
     {md5 = "04840612A35ECE222AFDB2DFBF926409"}, -- Mario Party 2 (U)
     {name = "MarioParty2"},                     -- (custom boards and other hacks: see above)

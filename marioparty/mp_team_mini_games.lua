@@ -28,7 +28,7 @@ function M.determine_teams(feature, words)
     if not split then return end
   end
   local first = mp.team(0)
-  local cached = saved_of("marioparty").cached_color
+  local cached = state_of("marioparty").cached_color
   for i = 0, 3 do
     panels[i].color = mp.team(i) == first and BLUE or RED
     cached[i + 1] = panels[i].color

@@ -8,7 +8,7 @@ local game = require "marioparty3"
 local M = {}
 local CODE = game.code(0x800EEA50) -- (the rank function the shops call, whose return is hooked)
 
-local S = saved {phase = -1, rank = -1} -- The visit's phase and rank (-1 until the shop asks for them)
+local S = state {phase = -1, rank = -1} -- The visit's phase and rank (-1 until the shop asks for them)
 
 function M.setup()
   on_read(game.data, "currentTurn", M.shop_opening)

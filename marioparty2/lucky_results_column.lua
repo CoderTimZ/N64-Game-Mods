@@ -30,7 +30,7 @@ local ICON_PIXELS, ICON_PALETTE = ICON:sub(1, 256), ICON:sub(257)
 local DESCRIPTION = "\x0BNumber of times player\nlanded on \x02\x0FLucky Spaces\x16\x19\x85\n\x1A\x1A\x1A\x1A\x2B \xFE" ..
                     " Back to Last Screen\0\0\0"
 
-local S = saved {
+local S = state {
   lucky_icon = -1,               -- The Lucky Spaces icon's sprite animation, freed with the others
   window_shows_lucky = false,    -- Coins' window has the Lucky Spaces numbers
   lucky_description = false,     -- The description being shown is the Lucky Spaces column's (Blue's message, changed)

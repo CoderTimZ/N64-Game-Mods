@@ -93,7 +93,7 @@ local Shot = struct {
   size = 0x44,
 }
 
-local S = saved {
+local S = state {
   layout = nil,     -- A decomp build's layout, once found (the original US ROM's is known: nil)
   searched = false, -- Whether RDRAM was searched for it
   started = {},     -- The features started with it (name -> true)

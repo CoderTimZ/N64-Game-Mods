@@ -68,7 +68,7 @@ local function map_size(columns, rows)
           height = height}
 end
 
-local S = saved {
+local S = state {
   ready = false,              -- The map's directory is known (prepared_map_dir)
   prepared_map_dir = 0,
   background_dir = 0, map_dir = 0,

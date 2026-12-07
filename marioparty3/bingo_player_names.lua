@@ -18,7 +18,7 @@ local M = {}
 -- The US version's code where the hooks are and that they call (see marioparty's known_code)
 local CODE = game.code(0x8005AF8C, 0x8005B43C, 0x8006022C, 0x8005B6BC, 0x8005C060)
 
-local S = saved {
+local S = state {
   message_window = -1, -- The window whose message is being set, or -1
   name_color = 0,      -- The game's color for a name given as text (see name_message_id), or 0
   window_colors = {},  -- By window: {used = {[code] = true}, changed, before, value = {[entry] = ...}}
@@ -289,7 +289,7 @@ function M.change_message(id, text)
   text = player_name(text)
   -- Last Five Turns: the standings. The game shows first and last place outlined, in yellow and red; with the bingo
   -- names in their own colors, they're plain like second and third place.
-  if (id == 0x4301 or id == 0x4304) and not empty(session_of("marioparty").card_names) then
+  if (id == 0x4301 or id == 0x4304) and not empty(state_of("marioparty").card_names) then
     text = game.window_text(id == 0x4301 and "<1> is first!" or "And <1> is in last place.")
   end
   if S.message_window >= 0 then return colorize(S.message_window, text) end

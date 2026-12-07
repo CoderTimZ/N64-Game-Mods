@@ -8,7 +8,7 @@ local M = {}
 local ITEM = game.ITEM
 local NONE = ITEM.NONE
 
-local S = saved {items = {{}, {}, {}, {}}} -- Each player's items (player i at i + 1), in the order the menu shows them
+local S = state {items = {{}, {}, {}, {}}} -- Each player's items (player i at i + 1), in the order the menu shows them
 
 -- The US version's words where it hooks (see mp.known_code), and where the game reads the items for the Bowser Bomb
 -- check and the player panel's icon

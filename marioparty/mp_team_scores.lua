@@ -10,7 +10,7 @@ local mp = require "marioparty"
 
 local M = {}
 
-local S = saved {
+local S = state {
   boo_routine = 0, -- The Boo routine hooked now (its address), or 0
   boo_hook = 0,    -- ... and its hook's id
 }

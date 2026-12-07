@@ -9,7 +9,7 @@
 --       that are lucky, and the custom value for them; or nil), is_solid(type), BLUE, keep (a set of types the board's
 --       spaces keep, like STAR), min_type and max_type (the space types the board can have).
 --   get(i): space i's custom value (CUSTOM_SPACE.DEFAULT if none), board(): the board they're for (-1:
---   none yet). saved_of("mp_custom_spaces").spaces[i + 1] is space i's.
+--   none yet). state_of("mp_custom_spaces").spaces[i + 1] is space i's.
 local mp = require "marioparty"
 local rrandom = require "rmg.random"
 
@@ -17,7 +17,7 @@ local M = {}
 
 local DEFAULT, LOCKED = mp.CUSTOM_SPACE.DEFAULT, mp.CUSTOM_SPACE.LOCKED
 
-local S = saved {
+local S = state {
   spaces = {}, -- Each space's custom value (space i at i + 1)
   board = -1,  -- The board (data.currentBoard) spaces are for (-1: none yet)
 }

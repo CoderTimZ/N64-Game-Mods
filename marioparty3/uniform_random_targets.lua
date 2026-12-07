@@ -18,7 +18,7 @@ local BOO_OPPONENTS = 32 + 88    -- The opponents (player indexes, best rank fir
 local BOO_MENU = 174             -- The steal chosen: 0 for coins, otherwise a star
 local CODE = game.code(0x800EF1E0, 0x800EF1F8)
 
-local S = saved {boo_hooks = {}} -- The Boo events' hooks (dynamic: a save state has the ones for its board's
+local S = state {boo_hooks = {}} -- The Boo events' hooks (dynamic: a save state has the ones for its board's
                                   -- code): their ids
 
 function M.setup()
