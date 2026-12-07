@@ -9,7 +9,6 @@
 local mp = require "marioparty"
 
 local M = {}
-local S = saved {}
 
 local S = saved {
   lucky_counts = {0, 0, 0, 0}, -- Each player's Lucky Space count (player i at i + 1; see lucky_spaces)

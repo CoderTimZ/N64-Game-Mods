@@ -8,7 +8,6 @@ local mp = require "marioparty"
 local game = require "marioparty3"
 
 local M = {}
-local S = saved {}
 
 -- Where each board's Boo event reads the "random" target from its list of opponents (rankedPlayers[i], with v0 =
 -- i * 4), after the code before it picked i. It's the same on every board.
