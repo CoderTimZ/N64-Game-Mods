@@ -1,4 +1,4 @@
--- Random bonus stars: 3 random bonus stars instead of the game's, from the ones someone
+-- Random Bonus Stars: 3 random bonus stars instead of the game's, from the ones someone
 -- has a stat for (if 3 do; else from all of them). When the board ends (in a bonus scene), the game loads each
 -- player's stat for its i-th bonus star (with the player's index in a register, into v1 or v0): these hooks change it
 -- to the player's stat for the bonus star picked instead.

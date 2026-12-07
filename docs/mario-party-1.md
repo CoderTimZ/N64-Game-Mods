@@ -9,30 +9,34 @@ the game's code checks that it's the US version's code, and stays off, with a wa
 
 | Feature | Id | Default |
 |---------|----|---------|
-| [Set characters](#set-characters) | `configured_characters` | off |
-| [Random game randomness](#random-game-randomness) | `randomize_state` | on |
-| [Team scores](#team-scores) | `team_scores` | off |
-| [Team mini-games](#team-mini-games) | `team_mini_games` | off |
-| [Team control](#team-control) | `team_control` | off |
-| [Dice block weights](#dice-block-weights) | `block_weights` | on |
-| [No repeated mini-games](#no-repeated-mini-games) | `prevent_repeat_mini_games` | off |
-| [Random bonus stars](#random-bonus-stars) | `random_bonus` | off |
-| [Custom spaces](#custom-spaces) | `custom_spaces` | off |
-| [Map scroll speed](#map-scroll-speed) | `map_scroll_speed` | off |
-| [Rank by bingo score](#rank-by-bingo-score) | `rank_players_by_bingo_score` | off |
-| [Chance Time with the same characters](#chance-time-with-the-same-characters) | `chance_time_fix` | on |
-| [Bingo player panels](#bingo-player-panels) | `player_info` | on |
+| [Set Characters](#set-characters) | `configured_characters` | off |
+| [Team Scores](#team-scores) | `team_scores` | off |
+| [Team Mini-Games](#team-mini-games) | `team_mini_games` | off |
+| [Team Control](#team-control) | `team_control` | off |
+| [Dice Block Weights](#dice-block-weights) | `block_weights` | on |
+| [No Repeated Mini-Games](#no-repeated-mini-games) | `prevent_repeat_mini_games` | off |
+| [Random Bonus Stars](#random-bonus-stars) | `random_bonus` | off |
+| [Custom Spaces](#custom-spaces) | `custom_spaces` | off |
+| [Map Scroll Speed](#map-scroll-speed) | `map_scroll_speed` | off |
+| [Rank by Bingo Score](#rank-by-bingo-score) | `rank_players_by_bingo_score` | off |
+| [Chance Time with the Same Characters](#chance-time-with-the-same-characters) | `chance_time_fix` | on |
+| [Connect to Bingo](#connect-to-bingo) | `connect_to_bingo` | off |
+| [Bingo Player Panels](#bingo-player-panels) | `player_info` | on |
 
-The package's own settings, which aren't a feature's: [Save a state before each player's
-turn](#save-a-state-before-each-players-turn), [Bingo address](#bingo-address) and [Teams](#teams).
+The package's own settings, which aren't a feature's: [Save State Every
+Turn](#save-state-every-turn) and [Teams](#teams).
 
 What the features remember during a game (like which spaces they changed, or which mini-games have been played) is
 saved and loaded with the emulator's save states (and netplay's rollback). It isn't kept anywhere else: a game continued
 from the game's own save file, rather than a save state, starts with nothing remembered.
 
+While any of the package's features is on, the game's own random numbers (dice, events, computer players) come
+from Game Mods' random numbers, which every netplay player has the same, instead of the game's predictable
+sequence. This can't be turned off.
+
 ## Package settings
 
-### Save a state before each player's turn
+### Save State Every Turn
 
 Id: `save_state_before_each_player_turn`, on or off (default off).
 
@@ -41,48 +45,34 @@ player 2's in slot 2, and so on, so each slot holds the start of that player's l
 round, so don't keep your own save states in slots 1 to 4. The selected slot changes with each turn too, so a save
 state you make yourself goes in the current player's slot unless you choose another.
 
-It's each player's own setting: in netplay, the host doesn't send it. Only the host saves states in netplay.
-
-### Bingo address
-
-Id: `bingo_url`, text (default empty: not connected).
-
-The address of a game on [Mario Party Bingo](https://mp.bingo/) to connect to. While connected, the game sends each
-player's character, coins, stars, panel color (blue or red, for the mini-game teams), whether they're a computer, and
-the current turn, so the bingo page can show them. If it can't connect, or the connection drops, it tries again every 5
-seconds. It also receives the bingo cards, which some features use (such as [Rank by bingo
-score](#rank-by-bingo-score)), and corrections from the bingo game's admins, who can set a player's character, coins and
-stars.
-
-In netplay, the host's address is used, and only the host connects, for everyone. What the site sends reaches every
-player's game at the same point.
+In netplay, the host's setting is used, and only the host saves states.
 
 ### Teams
 
-Which characters play together, for the team features: players whose characters have the same number are teammates.
-The numbers themselves don't matter, and teams go by character, not by player number.
+Which characters play together, for the team features. Characters on the same team are teammates, and one on
+No Team plays alone; teams go by character, not by player number. In team mini-games, the Red Team's panels are
+red and the Blue Team's blue.
 
 | Setting | Id | Type | Default |
 |---------|----|------|---------|
-| Mario | `team_mario` | whole number, 0 to 9 | 2 |
-| Luigi | `team_luigi` | whole number, 0 to 9 | 2 |
-| Peach | `team_peach` | whole number, 0 to 9 | 1 |
-| Yoshi | `team_yoshi` | whole number, 0 to 9 | 1 |
-| Wario | `team_wario` | whole number, 0 to 9 | 1 |
-| DK | `team_dk` | whole number, 0 to 9 | 1 |
+| Mario | `team_mario` | choice: No Team, Blue Team, Red Team | No Team |
+| Luigi | `team_luigi` | choice, as Mario | No Team |
+| Peach | `team_peach` | choice, as Mario | No Team |
+| Yoshi | `team_yoshi` | choice, as Mario | No Team |
+| Wario | `team_wario` | choice, as Mario | No Team |
+| DK | `team_dk` | choice, as Mario | No Team |
 
-With the default, a game with both Mario and Luigi is Mario and Luigi against the other two. With only one of them, that
-player is alone against the other three.
+With the default, everyone plays alone, so the team features change nothing until characters are put on teams.
 
 ## Players
 
-### Set characters
+### Set Characters
 
 Id: `configured_characters`, off by default.
 
 Players with a character set here always play as that character: the game can't change it, and neither can a bingo
 admin. Two players can be the same character; Chance Time still picks two different players when they are (see [Chance
-Time with the same characters](#chance-time-with-the-same-characters)).
+Time with the Same Characters](#chance-time-with-the-same-characters)).
 
 | Setting | Id | Type | Default |
 |---------|----|------|---------|
@@ -93,14 +83,7 @@ Time with the same characters](#chance-time-with-the-same-characters)).
 
 Any leaves the player's character to the game.
 
-### Random game randomness
-
-Id: `randomize_state`, on by default.
-
-The game's own random numbers (dice, events, computer players) come from the Game Mods' random numbers, which every
-netplay player has the same, instead of the game's predictable sequence.
-
-### Chance Time with the same characters
+### Chance Time with the Same Characters
 
 Id: `chance_time_fix`, on by default.
 
@@ -111,7 +94,7 @@ could pick the wrong one, or the same player twice.
 
 These use the [Teams](#teams) setting.
 
-### Team scores
+### Team Scores
 
 Id: `team_scores`, off by default.
 
@@ -130,7 +113,7 @@ results and the bonus stars:
 The Coin Star record (most coins held at once) is shared too. The other bonus star records, such as mini-game coins and
 the spaces each player has landed on, stay per player.
 
-### Team mini-games
+### Team Mini-Games
 
 Id: `team_mini_games`, off by default.
 
@@ -139,7 +122,7 @@ mini-game's teams) are recolored at the end of a round when they would split eve
 teams becomes team against team, and if every player is on one team, a 1 vs 3 or 2 vs 2 becomes a 4-player mini-game.
 Otherwise the panels are left alone, and the feature does nothing unless every player has a teammate.
 
-### Team control
+### Team Control
 
 Id: `team_control`, off by default.
 
@@ -151,7 +134,7 @@ player is taken over too.
 
 ## Board
 
-### Dice block weights
+### Dice Block Weights
 
 Id: `block_weights`, on by default.
 
@@ -166,9 +149,9 @@ weight 0 is never used; with every weight 0, it's always the normal block.
 | Speed Block | `block_weight_speed` | number, 0 to 1000 | 1 |
 | Slow Block | `block_weight_slow` | number, 0 to 1000 | 1 |
 | Warp Block | `block_weight_warp` | number, 0 to 1000 | 1 |
-| normal dice block | `block_weight_normal` | number, 0 to 1000 | 27 |
+| Normal Dice Block | `block_weight_normal` | number, 0 to 1000 | 27 |
 
-### Map scroll speed
+### Map Scroll Speed
 
 Id: `map_scroll_speed`, off by default.
 
@@ -182,7 +165,7 @@ The multiplier is the scroll speed as a multiple of the normal one: 2 scrolls tw
 
 ## Bonus stars
 
-### Random bonus stars
+### Random Bonus Stars
 
 Id: `random_bonus`, off by default.
 
@@ -197,8 +180,8 @@ outside plain ASCII are shown as `?`, and some punctuation doesn't show as typed
 
 | Setting | Id | Awarded to the player who | Default |
 |---------|----|---------------------------|---------|
-| Mini-game coins | `bonus_mini_game` | collected the most coins in mini-games | Game |
-| Most coins | `bonus_coin` | held the most coins at one time | Coin |
+| Mini-Game Coins | `bonus_mini_game` | collected the most coins in mini-games | Game |
+| Most Coins | `bonus_coin` | held the most coins at one time | Coin |
 | ? Spaces | `bonus_happening` | landed on the most ? Spaces | Happening |
 | Red Spaces | `bonus_red` | landed on the most Red Spaces | Unlucky |
 | Blue Spaces | `bonus_blue` | landed on the most Blue Spaces | Blue |
@@ -211,7 +194,7 @@ All of them are text.
 
 ## Spaces
 
-### Custom spaces
+### Custom Spaces
 
 Id: `custom_spaces`, off by default.
 
@@ -239,7 +222,7 @@ since each board's happenings belong to particular spaces.
 
 ## Mini-games
 
-### No repeated mini-games
+### No Repeated Mini-Games
 
 Id: `prevent_repeat_mini_games`, off by default.
 
@@ -253,24 +236,43 @@ avoids mini-games needing more coins than players have.
 
 | Setting | Id | Type | Default |
 |---------|----|------|---------|
-| Blocked mini-games | `blocked_mini_games` | choices: any of the mini-games below | none |
+| Blocked Mini-Games | `blocked_mini_games` | choices: any of the mini-games below | none |
 
 A blocked mini-game is never played: it can still appear on the roulette, but the roulette never stops on it. If every
 mini-game of a kind is blocked, all of that kind are played. The blocked mini-games only matter while this feature is
 on.
 
-| Kind | Mini-games |
+| Kind | Mini-Games |
 |------|------------|
-| 4-player | Buried Treasure, Treasure Divers, Hot Bob-omb, Musical Mushroom, Crazy Cutter, Face Lift, Balloon Burst, Coin Block Blitz, Skateboard Scamper, Box Mountain Mayhem, Platform Peril, Mushroom Mix-Up, Grab Bag, Bumper Balls, Tipsy Tourney, Bombs Away, Slot Car Derby, Mario Bandstand, Shy Guy Says, Cast Aways, Key-pa-Way, Running of the Bulb, Hot Rope Jump, Hammer Drop |
+| 4-Player | Buried Treasure, Treasure Divers, Hot Bob-omb, Musical Mushroom, Crazy Cutter, Face Lift, Balloon Burst, Coin Block Blitz, Skateboard Scamper, Box Mountain Mayhem, Platform Peril, Mushroom Mix-Up, Grab Bag, Bumper Balls, Tipsy Tourney, Bombs Away, Slot Car Derby, Mario Bandstand, Shy Guy Says, Cast Aways, Key-pa-Way, Running of the Bulb, Hot Rope Jump, Hammer Drop |
 | 1 vs 3 | Pipe Maze, Bash 'n' Cash, Bowl Over, Coin Block Bash, Tightrope Treachery, Crane Game, Piranha's Pursuit, Tug o' War, Paddle Battle, Coin Shower Flower |
 | 2 vs 2 | Bobsled Run, Desert Dash, Bombsketball, Handcar Havoc, Deep Sea Divers |
 | 1-player (Mini-Game Spaces) | Memory Match, Slot Machine, Shell Game, Ghost Guess, Pedal Power, Whack-a-Plant, Ground Pound, Teetering Towers, Knock Block Tower, Limbo Dance |
 
 ## Bingo
 
-These need the [Bingo address](#bingo-address), connected to a game on [Mario Party Bingo](https://mp.bingo/).
+The other features here need [Connect to Bingo](#connect-to-bingo) on, connected to a game on
+[Mario Party Bingo](https://mp.bingo/).
 
-### Rank by bingo score
+### Connect to Bingo
+
+Id: `connect_to_bingo`, off by default.
+
+Connects to a game on [Mario Party Bingo](https://mp.bingo/), at its address. While connected, the game sends each
+player's character, coins, stars, panel color (blue or red, for the mini-game teams), whether they're a computer, and
+the current turn, so the bingo page can show them. If it can't connect, or the connection drops, it tries again every 5
+seconds. It also receives the bingo cards, which some features use (such as [Rank by Bingo
+Score](#rank-by-bingo-score)), and corrections from the bingo game's admins, who can set a player's character, coins and
+stars.
+
+In netplay, the host's address is used, and only the host connects, for everyone. What the site sends reaches every
+player's game at the same point.
+
+| Setting | Id | Type | Default |
+|---------|----|------|---------|
+| Address | `bingo_url` | text: the bingo game's address | empty |
+
+### Rank by Bingo Score
 
 Id: `rank_players_by_bingo_score`, off by default.
 
@@ -278,7 +280,7 @@ Ranks the players in the final results by their bingo cards instead of by stars 
 squares, then most stars, then most coins. A player's card is the one for their character. Without the cards (when not
 connected to the bingo site), every player has 0 bingos and 0 squares, so the ranking is by stars and coins as usual.
 
-### Bingo player panels
+### Bingo Player Panels
 
 Id: `player_info`, on by default.
 

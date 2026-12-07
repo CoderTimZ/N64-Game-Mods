@@ -1,4 +1,4 @@
--- Carry three items: players carry up to three items (computers one). The game's own
+-- Carry Three Items: players carry up to three items (computers one). The game's own
 -- slot stays empty: its reads get the item it's after, and its writes go to the player's items.
 local NAME = ...
 local mp = require "marioparty"

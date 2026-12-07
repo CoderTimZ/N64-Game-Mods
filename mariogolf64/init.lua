@@ -1,5 +1,5 @@
 -- Mario Golf: where a build of the ROM keeps what the features use (by the decomp's names), the game's data, and when
--- the features start.
+-- the features start. While any feature is on, the game's rand() returns the scripts' random numbers.
 --
 -- The original US ROM's addresses are known from the start, so its features' hooks are set up with the scripts
 -- (static). A build of the decomp (github.com/monde-lointain/mariogolf64) has them in its plugin layout table, which is
@@ -23,11 +23,16 @@ local ORIGINAL_US = {
   f_ChoiceBoxes = 0x80224928, f_ChoiceBoxSelection = 0x80224A9C,
   lieText = 0x8008B908, lieTextDone = 0x8008B910, lieTextDraw = 0x8008B934, shotDistance = {0x8008B9BC, 0x8008B9E4},
   impact = 0x8020AB78, impactInstruction = 0x8C42BE88 --[[ lw v0, gaugeFrame ]], impactRegister = 2,
+  randReturn = 0x800B324C,
 }
 local ORIGINAL_US_MD5 = "903E6929666531D72D05D1E4C522E305"
 local isOriginalUS = rom.md5:upper() == ORIGINAL_US_MD5
 
 local ENTRY_POINT = 0x80025C00
+
+-- The end of the game's rand() (libkmc's: the computer golfers, the rain...), which a build of the decomp has too:
+-- addiu v0, v0, 12346; sra v0, v0, 16; jr ra; andi v0, v0, 0x7FFF (the delay slot keeps v0 15 bits)
+local RAND_END = {0x2442303A, 0x00021403, 0x03E00008, 0x30427FFF}
 
 -- The decomp's plugin layout table (its include/system/plugin_layout.h): words, after the mark "MG64PLUGINLAYOUT" and
 -- its version and size, in the layout's order (shotDistance's count, then 4 of them), then the build's settings as text
@@ -62,6 +67,8 @@ local function findLayout()
     if ended then break end
   end
   layout.name = "Mario Golf, built from the decomp (" .. table.concat(text) .. ")"
+  local rand = mem.find(table.unpack(RAND_END))[1]
+  layout.randReturn = rand and rand + 8
   return layout
 end
 
@@ -185,7 +192,23 @@ function M.on_state_loaded(restored)
   end
 end
 
+-- The game's random numbers are the scripts': as its rand() returns, what it returns is a new random number instead
+-- (which every netplay machine has the same)
+function M.start_random()
+  local at = M.layout().randReturn
+  if at then
+    on_exec(at, M.random_number)
+  else
+    log.warn("Mario Golf: this build's rand() isn't the original's: its random numbers stay the game's own")
+  end
+end
+
+function M.random_number()
+  gpr.v0 = random.int(0, 0x7FFF)
+end
+
 function M.setup()
+  M.on_layout_known(NAME, M.start_random)
   if isOriginalUS then
     log.info("Mario Golf: " .. ORIGINAL_US.name)
   else

@@ -204,6 +204,9 @@ M.panels = array(PlayerPanel, 4, 0x801057E0)
 
 M.last_character = mp.CHARACTER.DAISY
 
+-- The game's random byte routine's return (its jr ra; the delay slot's andi v0, v0, 0xFF keeps v0 a byte)
+M.RANDOM_BYTE_RETURN = 0x8000B198
+
 M.data = globals {
   randomState                = {0x80097650, "u32"},
   controllerPresent          = {0x800ABF8A, "u8", 4},
@@ -445,8 +448,8 @@ M.CHANCE_PRIZE = {UNDEFINED = -1, COINS_ALL = 0, COINS_30 = 1, COINS_20 = 2, COI
 M.CHANCE_PRIZE_KEYS = {[0] = "COINS_ALL", "COINS_30", "COINS_20", "COINS_10", "COINS_1", "STARS_ALL", "STARS_3",
                        "STARS_2", "STARS_1"}
 -- (the chance_prize_replace settings' choices)
-M.CHANCE_PRIZE_NAMES = {[0] = "All coins", "30 coins", "20 coins", "10 coins", "1 coin", "All stars", "3 stars",
-                        "2 stars", "1 star"}
+M.CHANCE_PRIZE_NAMES = {[0] = "All Coins", "30 Coins", "20 Coins", "10 Coins", "1 Coin", "All Stars", "3 Stars",
+                        "2 Stars", "1 Star"}
 
 M.BOWSER_EVENT = {UNKNOWN = -1, COINS_FOR_BOWSER = 0, COIN_POTLUCK = 1, SUIT_GIVEAWAY = 2, PHONE_GIVEAWAY = 3,
                   CURSE = 4, REVERSE_CURSE = 5, SHUFFLE = 6, REVOLUTION = 7, BOWSER_RAN_AWAY_1 = 8,

@@ -11,6 +11,9 @@
 --   game.players         array(PlayerData, 4): character ("s8"), flags (bit 0: a computer), controller, coins, stars,
 --                        maxCoins, as the game has them; game.PLAYER_SIZE: a PlayerData's size
 --   game.panels          array(PlayerPanel, 4): color (PANEL_COLOR); game.PANEL_SIZE: a PlayerPanel's size
+--   game.RANDOM_BYTE_RETURN  the jr ra of the game's random byte routine (every random number the game uses comes
+--                        from it): what it returns is always the scripts' random byte, which every netplay machine has
+--                        the same (the game's own seed in RDRAM is left as the game has it)
 --   game.SCENE           the game's scenes by name (START_BOARD, CHANCE_TIME, MINI_GAME_RULES, MINI_GAME_RESULTS, ...)
 --   game.is_board_scene(scene), game.is_score_scene(scene), game.is_mini_game_scene(scene)
 --   game.last_character  the last character a player can be (DK in Mario Party 1 and 2, DAISY in 3)
@@ -23,10 +26,12 @@
 -- Players are numbered 0..3 here (as the game does), in arguments, state and the game's arrays.
 --
 -- Settings every game's manifest has, with these ids (a manifest is plain data, so each game spells them out):
---   save_state_before_each_player_turn  (package setting, toggle, host = false) a save state in slot 1-4 at the start
---                                       of each player's turn
---   team_mario, team_luigi, team_peach, team_yoshi, team_wario, team_dk (and team_waluigi, team_daisy in Mario Party
---                                       3): (package settings in a "Teams" group, numbers) each character's team
+--   save_state_before_each_player_turn  (package setting, toggle) a save state in slot 1-4 at the start of each
+--                                       player's turn
+--   team_mario, team_luigi, ...         (package settings in a "Teams" group: "team_" and each of CHARACTER_NAMES in
+--                                       lowercase, a choice of "No Team", "Blue Team" or "Red Team") each
+--                                       character's team
+--   connect_to_bingo, bingo_url         (a feature and its text setting; the manifest's server = "bingo_url")
 --   character_1 .. character_4          (the configured_characters feature's, choices "Any" or CHARACTER_NAMES)
 --
 -- The API (mp = require "marioparty"):
@@ -35,7 +40,8 @@
 --             mp.PANEL_COLOR_NAMES, mp.CUSTOM_SPACE (DEFAULT = -2, LOCKED = -1)
 --   Text:     mp.format_text(markup) (game bytes), mp.unformat_text(bytes), mp.game_name(name), mp.FORMATTING
 --   Numbers:  mp.whole(x) (x, or the whole number it nearly is), mp.apportion(total, dist)
---   Players:  mp.game(), mp.is_cpu(i), mp.current_player() (0..3, or nil), mp.team(i), mp.team_members(i),
+--   Players:  mp.game(), mp.is_cpu(i), mp.current_player() (0..3, or nil), mp.team(i) (mp.RED_TEAM, mp.BLUE_TEAM, or
+--             a team of their own), mp.team_members(i),
 --             mp.teammates(i), mp.is_ahead_of(i, j), mp.is_in_4th_place(i), mp.is_in_last_place(i),
 --             mp.remaining_turns(), mp.player_at(address), mp.is_board_scene([scene]), mp.is_score_scene([scene]),
 --             mp.is_mini_game_scene([scene]), mp.is_known_version()
@@ -51,19 +57,18 @@
 --             at once.
 --   Bingo:    mp.send_message(message) (a table: sent to the bingo site as JSON with server.send),
 --             mp.send_player_info(i), mp.bingo_card(c) (the card a character plays on, or nil),
---             mp.bingo_card_name(c) (the name of that card for the game's text, or nil). The game's manifest
---             has the bingo_url setting (text, default empty) and server = "bingo_url". What the site sends (the
---             server's messages, on every netplay machine at the same frame) comes through mp.server_message (this
---             package's on_message): "cards" (kept in the state: loading a save state brings back the save's)
---             and "player-override" (a bingo admin's correction of a player's character, coins, stars and
---             items, which changes the game). The game can have game.is_playable(c) (the characters a player can be;
+--             mp.bingo_card_name(c) (the name of that card for the game's text, or nil). RMG connects while
+--             connect_to_bingo is on. What the site sends (the server's messages, on every netplay machine at
+--             the same frame) comes through mp.server_message (this package's on_message): "cards" (kept in
+--             the state: loading a save state brings back the save's) and "player-override" (a bingo admin's
+--             correction of a player's character, coins, stars and items, which changes the game). The game can have game.is_playable(c) (the characters a player can be;
 --             default 0..last_character) and game.override_items(i, names) (sets a player's items from a
 --             correction's item names, or returns false, changing nothing, if they aren't valid; default: only none).
 --   Each player's turn (on its own, every frame): a save state first if save_state_before_each_player_turn is on, and
 --   the bingo page's turn message (see M.turn_frame).
 --
 -- The shared features, each a module the game's feature module requires and installs from its setup (their hooks are
--- then the game's feature's, in the manifest's order): mp_configured_characters, mp_randomize_state, mp_team_scores,
+-- then the game's feature's, in the manifest's order): mp_configured_characters, mp_team_scores,
 -- mp_team_duels, mp_team_battles, mp_team_mini_games, mp_team_control, mp_last_place_double_roll, mp_always_duel,
 -- mp_map_scroll_speed, mp_chance_time_fix, mp_random_bonus, mp_mini_game_roulette, mp_custom_spaces, mp_player_info,
 -- mp_bingo_ranking. Each has its API at its top. Where a game changes what a shared feature does, its feature module
@@ -353,13 +358,15 @@ function M.player_at(address)
   return nil
 end
 
--- A player's team: their character's team setting (0 for a character with none). A player whose character isn't one
--- (as before the game sets them) is on a team of their own.
+-- A player's team: the team their character is on (team_<character>). A player whose character is on No Team, or
+-- isn't one (as before the game sets them), is on a team of their own.
+M.RED_TEAM, M.BLUE_TEAM = 1, 2
+local TEAMS = {["Red Team"] = M.RED_TEAM, ["Blue Team"] = M.BLUE_TEAM}
+
 function M.team(i)
   local c = game.players[i].character
-  local key = c >= 0 and c <= 7 and M.CHARACTER_KEYS[c]
-  if not key then return -1 - i end
-  return config["team_" .. key:lower()] or 0
+  local name = c >= 0 and c <= 7 and M.CHARACTER_NAMES[c]
+  return name and TEAMS[config["team_" .. name:lower()]] or -1 - i
 end
 
 -- The players on a player's team (themself included), and their teammates, in order
@@ -670,9 +677,16 @@ end
 
 function M.setup()
   if game then
+    on_exec(game.RANDOM_BYTE_RETURN, M.random_byte)
     on_frame(M.turn_frame)
     on_message(M.server_message)
   end
+end
+
+-- The game's random numbers are the scripts': as its random byte routine returns, the byte it returns is a new random
+-- byte instead (which every netplay machine has the same)
+function M.random_byte()
+  if M.is_known_version() then gpr.v0 = random.int(0, 255) end
 end
 
 return M

@@ -72,8 +72,10 @@ local PlayerPanel = struct {
 
 M.PLAYER_SIZE, M.PANEL_SIZE = PlayerData.size, PlayerPanel.size
 
+-- The game's random byte routine's return (its jr ra; the delay slot's andi v0, v0, 0xFF keeps v0 a byte)
+M.RANDOM_BYTE_RETURN = 0x80018B28
+
 M.data = globals {
-  randomByteRoutine        = {0x80018B28, "u32"},
   openItemMenuRoutine      = {0x8004DE7C, "u32"},
   determineTeams           = {0x80060A1C, "u32"},
   duelRoutine              = {0x80064200, "u32"}, -- Checks the player can duel, then asks for the duel scene

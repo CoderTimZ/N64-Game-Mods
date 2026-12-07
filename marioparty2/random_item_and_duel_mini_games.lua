@@ -1,4 +1,4 @@
--- Random item and duel mini-games: Item Spaces and duels play a random
+-- Random Item and Duel Mini-Games: Item Spaces and duels play a random
 -- board's mini-game (from a queue of boards for each, which doesn't repeat one until the others came up), rather than
 -- the board's own
 local mp = require "marioparty"

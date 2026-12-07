@@ -6,23 +6,27 @@ RMG's Game Mods dialog (right-click the game, then "Game Mods..."). The ids are 
 
 | Feature | Id | Default |
 |---------|----|---------|
-| [Shot percentages](#shot-percentages) | `percentages` | on |
-| [Even meet areas](#even-meet-areas) | `expand_meet_area` | off |
+| [Shot Percentages](#shot-percentages) | `percentages` | on |
+| [Even Meet Areas](#even-meet-areas) | `expand_meet_area` | off |
 | [Improve Maple](#improve-maple) | `improve_maple` | off |
-| [Auto swing](#auto-swing) | `auto_swing` | off |
-| [Imperfect computer swings](#imperfect-computer-swings) | `imperfect_cpu_meet_area` | off |
+| [Auto Swing](#auto-swing) | `auto_swing` | off |
+| [Imperfect Computer Swings](#imperfect-computer-swings) | `imperfect_cpu_meet_area` | off |
+
+While any of the package's features is on, the game's own random numbers (its `rand()`, which the computer golfers and
+the rain use) come from Game Mods' random numbers, which every netplay player has the same, instead of the game's
+predictable sequence. This can't be turned off.
 
 The swing features below are about the swing meter's impact point: the spot the meter's last press should hit for a
 straight shot. A "step" is one position of the meter's cursor.
 
-## Shot percentages
+## Shot Percentages
 
 Id: `percentages`, on by default.
 
 Shows the meet area's and the power's percentages during a shot as the game uses them: lower in the rain, and always
 100% for putts. The power bar is drawn at the shot's actual power.
 
-## Even meet areas
+## Even Meet Areas
 
 Id: `expand_meet_area`, off by default.
 
@@ -37,7 +41,7 @@ Id: `improve_maple`, off by default.
 Makes Maple's clubs better: their distance is 8% higher, and their shot speeds (for power and normal shots) are 12.5%
 higher.
 
-## Auto swing
+## Auto Swing
 
 Id: `auto_swing`, off by default.
 
@@ -45,13 +49,13 @@ Hits the impact point automatically when a player doesn't press for it. If the s
 impact press, the shot is hit close to the perfect impact point instead: exactly on it about half the time, and within
 one step of it about 95% of the time.
 
-## Imperfect computer swings
+## Imperfect Computer Swings
 
 Id: `imperfect_cpu_meet_area`, off by default.
 
 Makes computer players' impact slightly imperfect. Their shots are hit close to the perfect impact point rather than
 exactly on it: exactly on it about two thirds of the time, and almost always within one step of it. It takes priority
-over Auto swing for computer players.
+over Auto Swing for computer players.
 
 ## ROMs rebuilt from the decomp
 

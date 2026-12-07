@@ -9,59 +9,63 @@ that the game's main code is the US version's, and stay off, with a warning in t
 
 | Feature | Id | Default |
 |---------|----|---------|
-| [Set characters](#set-characters) | `configured_characters` | off |
-| [Random game randomness](#random-game-randomness) | `randomize_state` | on |
-| [Team scores](#team-scores) | `team_scores` | off |
-| [Team mini-games](#team-mini-games) | `team_mini_games` | off |
-| [Last place rolls twice](#last-place-rolls-twice) | `last_place_double_roll` | off |
-| [Team control](#team-control) | `team_control` | off |
+| [Set Characters](#set-characters) | `configured_characters` | off |
+| [Team Scores](#team-scores) | `team_scores` | off |
+| [Team Mini-Games](#team-mini-games) | `team_mini_games` | off |
+| [Last Place Rolls Twice](#last-place-rolls-twice) | `last_place_double_roll` | off |
+| [Team Control](#team-control) | `team_control` | off |
 | [Widescreen](#widescreen) | `widescreen` | off |
-| [Sharper custom board maps](#sharper-custom-board-maps) | `sharper_custom_board_maps` | off |
-| [Reverse Mushroom choice at junctions](#reverse-mushroom-choice-at-junctions) | `reverse_junctions` | off |
-| [Turn counter](#turn-counter) | `turn_counter` | on |
-| [Duels on any turn](#duels-on-any-turn) | `always_duel` | off |
-| [Random bonus stars](#random-bonus-stars) | `random_bonus` | off |
-| [No repeated mini-games](#no-repeated-mini-games) | `prevent_repeat_mini_games` | off |
-| [Enhanced taunts](#enhanced-taunts) | `enhanced_taunts` | off |
-| [Random Chance Time order](#random-chance-time-order) | `random_chance_order` | off |
-| [Items on the final turn](#items-on-the-final-turn) | `items_on_final_turn` | off |
-| [Custom spaces](#custom-spaces) | `custom_spaces` | off |
+| [Sharper Custom Board Maps](#sharper-custom-board-maps) | `sharper_custom_board_maps` | off |
+| [Reverse Mushroom Choice at Junctions](#reverse-mushroom-choice-at-junctions) | `reverse_junctions` | off |
+| [Turn Counter](#turn-counter) | `turn_counter` | on |
+| [Duels on Any Turn](#duels-on-any-turn) | `always_duel` | off |
+| [Random Bonus Stars](#random-bonus-stars) | `random_bonus` | off |
+| [No Repeated Mini-Games](#no-repeated-mini-games) | `prevent_repeat_mini_games` | off |
+| [Enhanced Taunts](#enhanced-taunts) | `enhanced_taunts` | off |
+| [Random Chance Time Order](#random-chance-time-order) | `random_chance_order` | off |
+| [Items on the Final Turn](#items-on-the-final-turn) | `items_on_final_turn` | off |
+| [Custom Spaces](#custom-spaces) | `custom_spaces` | off |
 | [Lucky Spaces](#lucky-spaces) | `lucky_spaces` | off |
-| [Reveal hidden blocks](#reveal-hidden-blocks) | `reveal_hidden_blocks` | off |
-| [Double-coin mini-games](#double-coin-mini-games) | `double_coin_mini_games` | off |
-| [M.P.I.Q. permadeath](#mpiq-permadeath) | `mpiq_permadeath` | off |
-| [Final results stay](#final-results-stay) | `final_results_do_not_proceed` | off |
-| [Better Last Five Turns present](#better-last-five-turns-present) | `improve_last_five_turns_bonus` | off |
-| [Single-use Battle Spaces](#single-use-battle-spaces) | `single_use_battle_spaces` | off |
-| [Unlock everything](#unlock-everything) | `unlock_everything` | off |
-| [Map scroll speed](#map-scroll-speed) | `map_scroll_speed` | off |
-| [Item mini-game variety](#item-mini-game-variety) | `increase_item_game_variety` | off |
-| [Item Shop variety](#item-shop-variety) | `increase_item_shop_variety` | off |
-| [Toad's shop chance](#toads-shop-chance) | `toad_shop_chance` | off |
-| [No early Wacky Watch](#no-early-wacky-watch) | `replace_wacky_watch` | off |
-| [Start the next board](#start-the-next-board) | `auto_start_next_board` | off |
-| [Balance Super Hard computers](#balance-super-hard-computers) | `balance_super_hard_cpu` | off |
-| [Chance Time swaps](#chance-time-swaps) | `chance_swap_instead_of_transfer` | off |
-| [Chance Time outcomes](#chance-time-outcomes) | `chance_prize_replace` | off |
-| [Rank by bingo score](#rank-by-bingo-score) | `rank_players_by_bingo_score` | off |
-| [Random Item Shop stock](#random-item-shop-stock) | `random_item_shop_rank_and_phase` | off |
-| [Uniform random targets](#uniform-random-targets) | `uniform_random_targets` | off |
-| [Battle coin distribution](#battle-coin-distribution) | `battle_coin_distribution` | off |
-| [Chance Time with the same characters](#chance-time-with-the-same-characters) | `chance_time_fix` | on |
-| [Bingo player names](#bingo-player-names) | `bingo_player_names` | off |
-| [Mario Party Superstars mini-games](#mario-party-superstars-mini-games) | `superstars_mini_games` | off |
-| [Bingo player panels](#bingo-player-panels) | `player_info` | on |
+| [Reveal Hidden Blocks](#reveal-hidden-blocks) | `reveal_hidden_blocks` | off |
+| [Double-Coin Mini-Games](#double-coin-mini-games) | `double_coin_mini_games` | off |
+| [M.P.I.Q. Permadeath](#mpiq-permadeath) | `mpiq_permadeath` | off |
+| [Final Results Stay](#final-results-stay) | `final_results_do_not_proceed` | off |
+| [Better Last Five Turns Present](#better-last-five-turns-present) | `improve_last_five_turns_bonus` | off |
+| [Single-Use Battle Spaces](#single-use-battle-spaces) | `single_use_battle_spaces` | off |
+| [Unlock Everything](#unlock-everything) | `unlock_everything` | off |
+| [Map Scroll Speed](#map-scroll-speed) | `map_scroll_speed` | off |
+| [Item Mini-Game Variety](#item-mini-game-variety) | `increase_item_game_variety` | off |
+| [Item Shop Variety](#item-shop-variety) | `increase_item_shop_variety` | off |
+| [Toad's Shop Chance](#toads-shop-chance) | `toad_shop_chance` | off |
+| [No Early Wacky Watch](#no-early-wacky-watch) | `replace_wacky_watch` | off |
+| [Start the Next Board](#start-the-next-board) | `auto_start_next_board` | off |
+| [Balance Super Hard Computers](#balance-super-hard-computers) | `balance_super_hard_cpu` | off |
+| [Chance Time Swaps](#chance-time-swaps) | `chance_swap_instead_of_transfer` | off |
+| [Chance Time Outcomes](#chance-time-outcomes) | `chance_prize_replace` | off |
+| [Rank by Bingo Score](#rank-by-bingo-score) | `rank_players_by_bingo_score` | off |
+| [Random Item Shop Stock](#random-item-shop-stock) | `random_item_shop_rank_and_phase` | off |
+| [Uniform Random Targets](#uniform-random-targets) | `uniform_random_targets` | off |
+| [Battle Coin Distribution](#battle-coin-distribution) | `battle_coin_distribution` | off |
+| [Chance Time with the Same Characters](#chance-time-with-the-same-characters) | `chance_time_fix` | on |
+| [Bingo Player Names](#bingo-player-names) | `bingo_player_names` | off |
+| [Mario Party Superstars Mini-Games](#mario-party-superstars-mini-games) | `superstars_mini_games` | off |
+| [Connect to Bingo](#connect-to-bingo) | `connect_to_bingo` | off |
+| [Bingo Player Panels](#bingo-player-panels) | `player_info` | on |
 
-The package's own settings, which aren't a feature's: [Save a state before each player's
-turn](#save-a-state-before-each-players-turn), [Bingo address](#bingo-address) and [Teams](#teams).
+The package's own settings, which aren't a feature's: [Save State Every
+Turn](#save-state-every-turn) and [Teams](#teams).
 
 What the features remember during a game (like which spaces they changed, or which mini-games have been played) is
 saved and loaded with the emulator's save states (and netplay's rollback). It isn't kept anywhere else: a game continued
 from the game's own save file, rather than a save state, starts with nothing remembered.
 
+While any of the package's features is on, the game's own random numbers (dice, events, computer players) come
+from Game Mods' random numbers, which every netplay player has the same, instead of the game's predictable
+sequence. This can't be turned off.
+
 ## Package settings
 
-### Save a state before each player's turn
+### Save State Every Turn
 
 Id: `save_state_before_each_player_turn`, on or off (default off).
 
@@ -70,49 +74,36 @@ player 2's in slot 2, and so on, so each slot holds the start of that player's l
 round, so don't keep your own save states in slots 1 to 4. The selected slot changes with each turn too, so a save
 state you make yourself goes in the current player's slot unless you choose another.
 
-It's each player's own setting: in netplay, the host doesn't send it. Only the host saves states in netplay.
-
-### Bingo address
-
-Id: `bingo_url`, text (default empty: not connected).
-
-The address of a game on [Mario Party Bingo](https://mp.bingo/) to connect to. While connected, the game sends each
-player's character, coins, stars, items, panel color (blue or red, for the mini-game teams), whether they're a
-computer, and the current turn, so the bingo page can show them. If it can't connect, or the connection drops, it tries
-again every 5 seconds. It also receives the bingo cards, which some features use (see [Bingo](#bingo)), and corrections
-from the bingo game's admins, who can set a player's character, coins, stars and items.
-
-In netplay, the host's address is used, and only the host connects, for everyone. What the site sends reaches every
-player's game at the same point.
+In netplay, the host's setting is used, and only the host saves states.
 
 ### Teams
 
-Which characters play together, for the team features: players whose characters have the same number are teammates.
-The numbers themselves don't matter, and teams go by character, not by player number.
+Which characters play together, for the team features. Characters on the same team are teammates, and one on
+No Team plays alone; teams go by character, not by player number. In team mini-games, the Red Team's panels are
+red and the Blue Team's blue.
 
 | Setting | Id | Type | Default |
 |---------|----|------|---------|
-| Mario | `team_mario` | whole number, 0 to 9 | 2 |
-| Luigi | `team_luigi` | whole number, 0 to 9 | 2 |
-| Peach | `team_peach` | whole number, 0 to 9 | 1 |
-| Yoshi | `team_yoshi` | whole number, 0 to 9 | 1 |
-| Wario | `team_wario` | whole number, 0 to 9 | 1 |
-| DK | `team_dk` | whole number, 0 to 9 | 1 |
-| Waluigi | `team_waluigi` | whole number, 0 to 9 | 1 |
-| Daisy | `team_daisy` | whole number, 0 to 9 | 1 |
+| Mario | `team_mario` | choice: No Team, Blue Team, Red Team | No Team |
+| Luigi | `team_luigi` | choice, as Mario | No Team |
+| Peach | `team_peach` | choice, as Mario | No Team |
+| Yoshi | `team_yoshi` | choice, as Mario | No Team |
+| Wario | `team_wario` | choice, as Mario | No Team |
+| DK | `team_dk` | choice, as Mario | No Team |
+| Waluigi | `team_waluigi` | choice, as Mario | No Team |
+| Daisy | `team_daisy` | choice, as Mario | No Team |
 
-With the default, a game with both Mario and Luigi is Mario and Luigi against the other two. With only one of them, that
-player is alone against the other three.
+With the default, everyone plays alone, so the team features change nothing until characters are put on teams.
 
 ## Players
 
-### Set characters
+### Set Characters
 
 Id: `configured_characters`, off by default.
 
 Players with a character set here always play as that character: the game can't change it, and neither can a bingo
 admin. Two players can be the same character; Chance Time still picks two different players when they are (see [Chance
-Time with the same characters](#chance-time-with-the-same-characters)).
+Time with the Same Characters](#chance-time-with-the-same-characters)).
 
 | Setting | Id | Type | Default |
 |---------|----|------|---------|
@@ -123,14 +114,7 @@ Time with the same characters](#chance-time-with-the-same-characters)).
 
 Any leaves the player's character to the game.
 
-### Random game randomness
-
-Id: `randomize_state`, on by default.
-
-The game's own random numbers (dice, events, computer players) come from the Game Mods' random numbers, which every
-netplay player has the same, instead of the game's predictable sequence.
-
-### Enhanced taunts
+### Enhanced Taunts
 
 Id: `enhanced_taunts`, off by default.
 
@@ -152,7 +136,7 @@ buttons on its own plays their character saying:
 
 These use the [Teams](#teams) setting.
 
-### Team scores
+### Team Scores
 
 Id: `team_scores`, off by default.
 
@@ -168,7 +152,7 @@ Star record (most coins held at once); the other bonus star records stay per pla
 - **Bowser's** Coin Potluck and Bowser Revolution work as usual (each change isn't counted twice).
 - **Bingo corrections** to a player's coins or stars apply to their teammates too.
 
-### Team mini-games
+### Team Mini-Games
 
 Id: `team_mini_games`, off by default.
 
@@ -177,7 +161,7 @@ mini-game's teams) are recolored at the end of a round when they would split eve
 teams becomes team against team, and if every player is on one team, a 1 vs 3 or 2 vs 2 becomes a 4-player mini-game.
 Otherwise the panels are left alone, and the feature does nothing unless every player has a teammate.
 
-### Team control
+### Team Control
 
 Id: `team_control`, off by default.
 
@@ -189,27 +173,27 @@ over too.
 
 ## Board
 
-### Turn counter
+### Turn Counter
 
 Id: `turn_counter`, on by default.
 
 Shows the turn number ("current / total") at the top of the board, between the top players' panels. It's hidden while
 the pause menu is open.
 
-### Duels on any turn
+### Duels on Any Turn
 
 Id: `always_duel`, off by default.
 
 Lets duels happen on any turn. The game's other conditions for a duel, such as having coins to wager, still apply.
 
-### Last place rolls twice
+### Last Place Rolls Twice
 
 Id: `last_place_double_roll`, off by default.
 
 From turn 2, a player in last place (fewest stars, then fewest coins; players tied for last all get it) hits two dice
 blocks instead of one. A Golden Mushroom still gives three. Computer players get it too.
 
-### Map scroll speed
+### Map Scroll Speed
 
 Id: `map_scroll_speed`, off by default.
 
@@ -221,7 +205,7 @@ How fast the board map scrolls.
 
 The multiplier is the scroll speed as a multiple of the normal one: 2 scrolls twice as fast.
 
-### Uniform random targets
+### Uniform Random Targets
 
 Id: `uniform_random_targets`, off by default.
 
@@ -230,7 +214,7 @@ covers the Warp Block and the other items that pick a random player, and the com
 same pick. Boo's "random" option picks equally among the opponents who have something to steal. It also fixes the
 game's own mistake there: a random coin steal always took from the lowest-placed opponent with coins.
 
-### Reverse Mushroom choice at junctions
+### Reverse Mushroom Choice at Junctions
 
 Id: `reverse_junctions`, off by default.
 
@@ -241,9 +225,9 @@ way the board picks.
 
 | Setting | Id | Type | Default |
 |---------|----|------|---------|
-| When | `reverse_junctions_mode` | choice: Double reverse, Always | Double reverse |
+| When | `reverse_junctions_mode` | choice: Double Reverse, Always | Double Reverse |
 
-- **Double reverse:** a player chooses the way back whenever the way they came isn't clear, that is, unless they walked
+- **Double Reverse:** a player chooses the way back whenever the way they came isn't clear, that is, unless they walked
   forward onto the space themselves and haven't moved since. A player whose Reverse Mushroom move ended there is asked
   when they use another one, and so is a player who was put there by a board's event. A Warp Block swaps the two
   players' ways too: a player swapped onto a space the other player walked onto goes back the way that player came.
@@ -256,7 +240,7 @@ backward without a Reverse Mushroom (turned around at a closed gate) isn't asked
 forward. Computer players choose their way as the board has them choose when walking through the space. It works on the
 original boards and on boards made with PartyPlanner64, older or newer.
 
-### Start the next board
+### Start the Next Board
 
 Id: `auto_start_next_board`, off by default.
 
@@ -266,13 +250,13 @@ Cavern, Waluigi's Island, then Chilly Waters again. It starts like any new game,
 everyone has the usual starting coins and no stars or items, and the features start over too (such as Lucky Spaces and
 the mini-game order).
 
-### Final results stay
+### Final Results Stay
 
 Id: `final_results_do_not_proceed`, off by default.
 
 Keeps the final results on screen until a player presses A and Z together.
 
-### Unlock everything
+### Unlock Everything
 
 Id: `unlock_everything`, off by default.
 
@@ -281,14 +265,14 @@ feature off locks them again.
 
 ## Items
 
-### Items on the final turn
+### Items on the Final Turn
 
 Id: `items_on_final_turn`, off by default.
 
 Keeps Item Spaces and shops working on the final turn: Item Spaces, the Item Shops and Toad's shop work as they do on
 the turns before it.
 
-### Random Item Shop stock
+### Random Item Shop Stock
 
 Id: `random_item_shop_rank_and_phase`, off by default.
 
@@ -296,9 +280,9 @@ Makes the Item Shops' stock independent of the player's place and how far into t
 what an Item Bag bought there holds, depend on the stage of the game (early, middle or late) and the player's place.
 With this feature, each visit uses a random place (1st to 4th, all equally likely) and the stage of a random turn of the
 game, so each stage is as likely as the share of turns it covers. The shop's stock and its Item Bag use the same ones.
-This replaces [Item Shop variety](#item-shop-variety) when both are on.
+This replaces [Item Shop Variety](#item-shop-variety) when both are on.
 
-### Item Shop variety
+### Item Shop Variety
 
 Id: `increase_item_shop_variety`, off by default.
 
@@ -306,16 +290,16 @@ Makes the Item Shops' stock more varied. What a shop sells depends on how far in
 place. On each visit, there's a 1 in 3 chance the shop sells what it would at a neighboring stage of the game, and from
 the middle of the game on, a separate 1 in 3 chance it sells what it would for a player in a different place.
 
-[Random Item Shop stock](#random-item-shop-stock) replaces this feature when both are on.
+[Random Item Shop Stock](#random-item-shop-stock) replaces this feature when both are on.
 
-### Item mini-game variety
+### Item Mini-Game Variety
 
 Id: `increase_item_game_variety`, off by default.
 
 Makes the item mini-games offer 5 different random items. The items are any of the common items: never the Koopa Kard,
 Barter Box, Lucky Charm or Wacky Watch.
 
-### Toad's shop chance
+### Toad's Shop Chance
 
 Id: `toad_shop_chance`, off by default (the game's own chance).
 
@@ -327,7 +311,7 @@ How likely a shop is to be Toad's rather than Baby Bowser's.
 
 0 makes every shop Baby Bowser's, 1 every shop Toad's.
 
-### No early Wacky Watch
+### No Early Wacky Watch
 
 Id: `replace_wacky_watch`, off by default.
 
@@ -342,29 +326,29 @@ Wacky Watches are allowed only when this many turns or fewer remain: 5 allows th
 
 ## Chance Time
 
-### Chance Time with the same characters
+### Chance Time with the Same Characters
 
 Id: `chance_time_fix`, on by default.
 
 Chance Time picks two different players when two players are the same character. The game picks by character, so it
 could pick the wrong one, or the same player twice.
 
-### Random Chance Time order
+### Random Chance Time Order
 
 Id: `random_chance_order`, off by default.
 
 Shuffles the order of Chance Time's three blocks.
 
-### Chance Time swaps
+### Chance Time Swaps
 
 Id: `chance_swap_instead_of_transfer`, off by default.
 
 Makes Chance Time's "all coins" and "all stars" outcomes swap the two players' totals. Instead of one player giving all
 their coins or stars to the other, the two players exchange totals. The messages say so. It applies to the outcome after
-[Chance Time outcomes](#chance-time-outcomes) has replaced it, so an outcome replaced with an "all coins" or "all stars"
+[Chance Time Outcomes](#chance-time-outcomes) has replaced it, so an outcome replaced with an "all coins" or "all stars"
 one swaps too.
 
-### Chance Time outcomes
+### Chance Time Outcomes
 
 Id: `chance_prize_replace`, off by default.
 
@@ -374,19 +358,19 @@ itself (no change). For example, setting All stars to 1 star and All coins to 30
 
 | Setting (the outcome) | Id | Default |
 |-----------------------|----|---------|
-| All coins | `chance_prize_coins_all` | All coins |
-| 30 coins | `chance_prize_coins_30` | 30 coins |
-| 20 coins | `chance_prize_coins_20` | 20 coins |
-| 10 coins | `chance_prize_coins_10` | 10 coins |
-| 1 coin | `chance_prize_coins_1` | 1 coin |
-| All stars | `chance_prize_stars_all` | All stars |
-| 3 stars | `chance_prize_stars_3` | 3 stars |
-| 2 stars | `chance_prize_stars_2` | 2 stars |
-| 1 star | `chance_prize_stars_1` | 1 star |
+| All Coins | `chance_prize_coins_all` | All Coins |
+| 30 Coins | `chance_prize_coins_30` | 30 Coins |
+| 20 Coins | `chance_prize_coins_20` | 20 Coins |
+| 10 Coins | `chance_prize_coins_10` | 10 Coins |
+| 1 Coin | `chance_prize_coins_1` | 1 Coin |
+| All Stars | `chance_prize_stars_all` | All Stars |
+| 3 Stars | `chance_prize_stars_3` | 3 Stars |
+| 2 Stars | `chance_prize_stars_2` | 2 Stars |
+| 1 Star | `chance_prize_stars_1` | 1 Star |
 
 ## Bonus stars
 
-### Random bonus stars
+### Random Bonus Stars
 
 Id: `random_bonus`, off by default.
 
@@ -401,8 +385,8 @@ being picked. Keep names short (the message windows are small). Letters the game
 
 | Setting | Id | Awarded to the player who | Default |
 |---------|----|---------------------------|---------|
-| Mini-game coins | `bonus_mini_game` | collected the most coins in mini-games | Mini-Game |
-| Most coins | `bonus_coin` | held the most coins at one time | Coin |
+| Mini-Game Coins | `bonus_mini_game` | collected the most coins in mini-games | Mini-Game |
+| Most Coins | `bonus_coin` | held the most coins at one time | Coin |
 | ? Spaces | `bonus_happening` | landed on the most ? Spaces | Happening |
 | Red Spaces | `bonus_red` | landed on the most Red Spaces | Unlucky |
 | Blue Spaces | `bonus_blue` | landed on the most Blue Spaces | Blue |
@@ -416,7 +400,7 @@ being picked. Keep names short (the message windows are small). Letters the game
 
 All of them are text.
 
-### Better Last Five Turns present
+### Better Last Five Turns Present
 
 Id: `improve_last_five_turns_bonus`, off by default.
 
@@ -425,7 +409,7 @@ never Baby Bowser or Whomp.
 
 ## Spaces
 
-### Custom spaces
+### Custom Spaces
 
 Id: `custom_spaces`, off by default.
 
@@ -450,7 +434,7 @@ new ones.
 | Game Guy Spaces | `game_guy_space_ratio` | number, 0 to 1 | 0 |
 
 With all its settings at 0 (the default), it changes nothing. A setting above 0 here, or [Lucky Spaces](#lucky-spaces)
-or [Reveal hidden blocks](#reveal-hidden-blocks) on, also moves the hidden blocks (the Item, Coin and Star blocks) to
+or [Reveal Hidden Blocks](#reveal-hidden-blocks) on, also moves the hidden blocks (the Item, Coin and Star blocks) to
 random Blue Spaces that aren't Lucky Spaces.
 
 ### Lucky Spaces
@@ -474,12 +458,12 @@ whole game in the same way. Hidden blocks are never on a Lucky Space.
 | Setting | Id | Type | Default |
 |---------|----|------|---------|
 | Lucky Spaces | `lucky_space_ratio` | number, 0 to 1 | 0.25 |
-| Item chance | `lucky_space_item_chance` | number, 0 to 1 | 0.333 |
+| Item Chance | `lucky_space_item_chance` | number, 0 to 1 | 0.333 |
 
 Lucky Spaces is the fraction of the board's Blue Spaces that become Lucky Spaces. Item chance is the chance that a
 Lucky Space works as an Item Space instead of giving coins: 0 always gives coins, 1 always works as an Item Space.
 
-### Reveal hidden blocks
+### Reveal Hidden Blocks
 
 Id: `reveal_hidden_blocks`, off by default.
 
@@ -493,7 +477,7 @@ shown in gold. The blocks still work as usual.
 When this many turns or fewer remain, counting the current one, the blocks are shown: 1 on the final turn only, 5 in
 the last 5 turns.
 
-### Single-use Battle Spaces
+### Single-Use Battle Spaces
 
 Id: `single_use_battle_spaces`, off by default.
 
@@ -503,7 +487,7 @@ cancelled, and leaves the Battle Space as it is.
 
 ## Mini-games
 
-### No repeated mini-games
+### No Repeated Mini-Games
 
 Id: `prevent_repeat_mini_games`, off by default.
 
@@ -515,28 +499,28 @@ Party mode boards, not in Duel mode.
 
 | Setting | Id | Type | Default |
 |---------|----|------|---------|
-| Blocked mini-games | `blocked_mini_games` | choices: any of the mini-games below | none |
+| Blocked Mini-Games | `blocked_mini_games` | choices: any of the mini-games below | none |
 
 A blocked mini-game is never played: it can still appear on a roulette, but the roulette never stops on it. If every
 mini-game of a kind is blocked, all of that kind are played. The blocked mini-games only matter while this feature is
 on. Item, Game Guy and other special mini-games can't be blocked.
 
-| Kind | Mini-games |
+| Kind | Mini-Games |
 |------|------------|
-| 4-player | Treadmill Grill, Toadstool Titan, Aces High, Bounce 'n' Trounce, Ice Rink Risk, Chip Shot Challenge, Parasol Plummet, Messy Memory, Picture Imperfect, Mario's Puzzle Party, The Beat Goes On, M.P.I.Q., Curtain Call, Water Whirled, Frigid Bridges, Awful Tower, Cheep Cheep Chase, Pipe Cleaners, Snowball Summit, Rockin' Raceway |
+| 4-Player | Treadmill Grill, Toadstool Titan, Aces High, Bounce 'n' Trounce, Ice Rink Risk, Chip Shot Challenge, Parasol Plummet, Messy Memory, Picture Imperfect, Mario's Puzzle Party, The Beat Goes On, M.P.I.Q., Curtain Call, Water Whirled, Frigid Bridges, Awful Tower, Cheep Cheep Chase, Pipe Cleaners, Snowball Summit, Rockin' Raceway |
 | 1 vs 3 | Hand, Line and Sinker, Coconut Conk, Spotlight Swim, Boulder Ball, Crazy Cogs, Hide and Sneak, Ridiculous Relay, Thwomp Pull, River Raiders, Tidal Toss |
 | 2 vs 2 | Eatsa Pizza, Baby Bowser Broadside, Pump, Pump and Away, Hyper Hydrants, Picking Panic, Cosmic Coaster, Puddle Paddle, Etch 'n' Catch, Log Jam, Slot Synch |
 | Battle | Locked Out, All Fired Up, Stacked Deck, Three Door Monty, Merry-Go-Chomp, Slap Down, Storm Chasers, Eye Sore |
 | Duel | Vine With Me, Popgun Pick-Off, End of the Line, Bowser Toss, Baby Bowser Bonkers, Motor Rooter, Silly Screws, Crowd Cover, Tick Tock Hop, Fowl Play |
 
-### Double-coin mini-games
+### Double-Coin Mini-Games
 
 Id: `double_coin_mini_games`, off by default.
 
 Doubles the coins from the mini-game of every fifth turn. On turns 5, 10, 15 and so on, a message announces a bonus
 mini-game, and the end-of-round mini-game's coins are doubled. Battle, duel and Game Guy results aren't doubled.
 
-### Battle coin distribution
+### Battle Coin Distribution
 
 Id: `battle_coin_distribution`, off by default (the game's own: 70% to 1st, 30% to 2nd).
 
@@ -553,7 +537,7 @@ The fractions can't add up to more than 1; if they do, the log shows an error an
 left over goes where the game puts a battle's leftover coins. Players tied for a place share its coins, and a place
 nobody finished in gives its share to the place above it.
 
-### Balance Super Hard computers
+### Balance Super Hard Computers
 
 Id: `balance_super_hard_cpu`, off by default.
 
@@ -572,7 +556,7 @@ quickly it stops and how often it misses. It aims for +3, or for the human's sym
 that's -1 (then it stays off -1, so the round scores nothing). Without this, a human's computer partner never misses,
 and stops on whatever symbol the human stopped on, even -1.
 
-### M.P.I.Q. permadeath
+### M.P.I.Q. Permadeath
 
 Id: `mpiq_permadeath`, off by default.
 
@@ -581,9 +565,27 @@ player out of that question. If all four players are locked out, they're all let
 
 ## Bingo
 
-These need the [Bingo address](#bingo-address), connected to a game on [Mario Party Bingo](https://mp.bingo/).
+The other features here need [Connect to Bingo](#connect-to-bingo) on, connected to a game on
+[Mario Party Bingo](https://mp.bingo/).
 
-### Rank by bingo score
+### Connect to Bingo
+
+Id: `connect_to_bingo`, off by default.
+
+Connects to a game on [Mario Party Bingo](https://mp.bingo/). While connected, the game sends each
+player's character, coins, stars, items, panel color (blue or red, for the mini-game teams), whether they're a
+computer, and the current turn, so the bingo page can show them. If it can't connect, or the connection drops, it tries
+again every 5 seconds. It also receives the bingo cards, which some features use (see [Bingo](#bingo)), and corrections
+from the bingo game's admins, who can set a player's character, coins, stars and items.
+
+In netplay, the host's address is used, and only the host connects, for everyone. What the site sends reaches every
+player's game at the same point.
+
+| Setting | Id | Type | Default |
+|---------|----|------|---------|
+| Address | `bingo_url` | text: the bingo game's address | empty |
+
+### Rank by Bingo Score
 
 Id: `rank_players_by_bingo_score`, off by default.
 
@@ -591,14 +593,14 @@ Ranks the players in the final results by their bingo cards instead of by stars 
 squares, then most stars, then most coins. A player's card is the one for their character. Without the cards (when not
 connected to the bingo site), every player has 0 bingos and 0 squares, so the ranking is by stars and coins as usual.
 
-### Bingo player panels
+### Bingo Player Panels
 
 Id: `player_info`, on by default.
 
 Keeps the bingo page's player panels up to date: each player's character, coins, stars, items, panel color and whether
 they're a computer.
 
-### Bingo player names
+### Bingo Player Names
 
 Id: `bingo_player_names`, off by default.
 
@@ -607,13 +609,13 @@ Shows each player's bingo card name in the game instead of their character's nam
 in the character's color. A card named "CPU" shows the character's name. A name the game grays out (like a player who
 can't be chosen in a menu) stays gray.
 
-### Mario Party Superstars mini-games
+### Mario Party Superstars Mini-Games
 
 Id: `superstars_mini_games`, off by default.
 
 Plays the mini-games in Mario Party Superstars instead. The 4-player, 1 vs 3, 2 vs 2, Battle and duel roulettes show
-Mario Party Superstars mini-games, going through all of each kind before repeating, as [No repeated
-mini-games](#no-repeated-mini-games) does. Battles use the 4-player mini-games other than the coin mini-games, in the
+Mario Party Superstars mini-games, going through all of each kind before repeating, as [No Repeated
+Mini-Games](#no-repeated-mini-games) does. Battles use the 4-player mini-games other than the coin mini-games, in the
 same order as the 4-player roulette. A roulette shows at most one coin mini-game (in yellow) and one Bowser mini-game
 (in red); the duel roulette shows 3. Item, Game Guy and special mini-games stay Mario Party 3's.
 
@@ -621,21 +623,21 @@ When the roulette stops, the game tells the players which mini-game to play in M
 which side, then waits. Enter the results on the bingo page, and the game carries on with them:
 
 - **4-player, 1 vs 3 and 2 vs 2:** each player's coins, shown on the usual results screen.
-- **Battle:** each player's place; the pot is shared out as usual (or by the [Battle coin
-  distribution](#battle-coin-distribution)).
+- **Battle:** each player's place; the pot is shared out as usual (or by the [Battle Coin
+  Distribution](#battle-coin-distribution)).
 - **Duel:** the winner, or a tie.
 
 | Setting | Id | Type | Default |
 |---------|----|------|---------|
-| Blocked mini-games | `blocked_superstars_mini_games` | choices: any of the mini-games below | none |
+| Blocked Mini-Games | `blocked_superstars_mini_games` | choices: any of the mini-games below | none |
 
-Blocked mini-games work as in No repeated mini-games: a blocked one can still appear on the roulette, but the roulette
+Blocked Mini-Games work as in No Repeated Mini-Games: a blocked one can still appear on the roulette, but the roulette
 never stops on it, and if every mini-game of a kind is blocked, all of that kind are played. Coin mini-games are marked
 (coin), Bowser mini-games (Bowser).
 
-| Kind | Mini-games |
+| Kind | Mini-Games |
 |------|------------|
-| 4-player | Mushroom Mix-Up, Bombs Away, Shy Guy Says, Crazy Cutters, Tipsy Tourney, Face-Lift (Bowser), Hammer Drop (coin), Cast Aways (coin), Dizzy Dancing, Bumper Balls, Hot Rope Jump, Tread Carefully, Bumper Balloon Cars, Sneak 'n' Snore, Mecha Marathon, Slot-Car Derby, Bowser's Big Blast, Roll Call, Honeycomb Havoc, Snowball Summit, Ice-Rink Risk, Bounce 'n' Trounce, Storm Chasers, Mush Pit, Cheep Cheep Chase, Chip-Shot Challenge, Rockin' Raceway, Messy Memory, Parasol Plummet (coin), Trace Race, Booksquirm, Paths of Peril, Dinger Derby, Leaf Leap, Pushy Penguins, Coney Island, Bill Blasters, Night-Light Fright, Later Skater, Catch You Letter, Trap Ease Artist, What Goes Up..., Snow Whirled, Dark 'n' Crispy (Bowser), Pit Boss (Bowser), X-Ray Payday (coin), Monty's Revenge, The Final Countdown, Pokey Pummel, Manor of Escape, Goomba Spotting, Flash Forward, Rapid River Race |
+| 4-Player | Mushroom Mix-Up, Bombs Away, Shy Guy Says, Crazy Cutters, Tipsy Tourney, Face-Lift (Bowser), Hammer Drop (coin), Cast Aways (coin), Dizzy Dancing, Bumper Balls, Hot Rope Jump, Tread Carefully, Bumper Balloon Cars, Sneak 'n' Snore, Mecha Marathon, Slot-Car Derby, Bowser's Big Blast, Roll Call, Honeycomb Havoc, Snowball Summit, Ice-Rink Risk, Bounce 'n' Trounce, Storm Chasers, Mush Pit, Cheep Cheep Chase, Chip-Shot Challenge, Rockin' Raceway, Messy Memory, Parasol Plummet (coin), Trace Race, Booksquirm, Paths of Peril, Dinger Derby, Leaf Leap, Pushy Penguins, Coney Island, Bill Blasters, Night-Light Fright, Later Skater, Catch You Letter, Trap Ease Artist, What Goes Up..., Snow Whirled, Dark 'n' Crispy (Bowser), Pit Boss (Bowser), X-Ray Payday (coin), Monty's Revenge, The Final Countdown, Pokey Pummel, Manor of Escape, Goomba Spotting, Flash Forward, Rapid River Race |
 | 1 vs 3 | Piranha's Pursuit, Tug o' War, Archer-ival, Look Away, Quicksand Cache (coin), Tidal Toss, Boulder Ball, Coconut Conk, Spotlight Swim, Hide-and-Sneak, River Raiders (coin), GOOOOOOOAL!!, Money Belts (coin), Squared Away, Tube It or Lose It, Pogo-a-Go-Go, Tackle Takedown, Skewer Scurry |
 | 2 vs 2 | Bobsled Run, Handcar Havoc, Dungeon Dash, Speed Hockey, Balloon Burst, Cake Factory, Sky Pilots, Etch 'n' Catch, Picking Panic, Eatsa Pizza, Puddle Paddle (coin), Dungeon Duos, Revers-a-Bomb, Burnstile, Rocky Road, Cashapult (coin), Paint Misbehavin', Winner or Dinner (coin) |
 | Duel | Ticktock Hop, Vine with Me, Motor Rooter, Mass Meteor, Spin Doctor |
@@ -677,7 +679,7 @@ game runs ([`widescreen.lua`](../marioparty3/widescreen.lua) and
   never showed.
 - The night sky at the end of a game (where the results are announced) fills the wider screen.
 
-### Sharper custom board maps
+### Sharper Custom Board Maps
 
 Id: `sharper_custom_board_maps`, off by default.
 

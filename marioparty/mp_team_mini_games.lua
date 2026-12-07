@@ -1,6 +1,7 @@
 -- A 2 vs 2 mini-game's teams are the settings' teams: when the game decides the
 -- round's teams from the players' panel colors (at determine_teams), and the colors split every team, they're made
--- team against team (and with everyone on one team, all one color: a 4-player mini-game).
+-- team against team: the Red Team's panels red, the Blue Team's blue (with everyone on one team, all one color: a
+-- 4-player mini-game).
 --
 --   install(determine_teams, feature, words)  its address, from the game's feature's setup. feature, words (optional):
 --       the feature's id and the known code's words where it hooks (mp.known_code: the hook does nothing on other code)
@@ -27,10 +28,10 @@ function M.determine_teams(feature, words)
     end
     if not split then return end
   end
-  local first = mp.team(0)
+  -- (everyone is on the Red or the Blue Team here: a player on their own has no teammate to be split from)
   local cached = state_of("marioparty").cached_color
   for i = 0, 3 do
-    panels[i].color = mp.team(i) == first and BLUE or RED
+    panels[i].color = mp.team(i) == mp.BLUE_TEAM and BLUE or RED
     cached[i + 1] = panels[i].color
   end
 end

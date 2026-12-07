@@ -1,4 +1,4 @@
--- Cheaper and better items: items cost 5 coins less, players with 5 coins can
+-- Cheaper and Better Items: items cost 5 coins less, players with 5 coins can
 -- shop, and every item is for sale all game
 local NAME = ...
 local mp = require "marioparty"

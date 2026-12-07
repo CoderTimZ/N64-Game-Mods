@@ -9,7 +9,7 @@
 -- goes back the way they came (or, where their reverse move ended there, a way the board picked).
 -- Here, a reverse move from such a space runs its event first, as if the player had just come to it from the space
 -- after it, so both ways back are offered:
--- - "Double reverse": unless the player walked onto the space forward (not with a Reverse Mushroom) and hasn't moved
+-- - "Double Reverse": unless the player walked onto the space forward (not with a Reverse Mushroom) and hasn't moved
 --   since, so the way they came is the way back. A reverse move that ended there, or an event that moved them there,
 --   leaves the way back unclear, whatever previous space the game or the board's events have set. So the step that
 --   walked each player onto their space is remembered here (across turns and mini-games), and forgotten when they're

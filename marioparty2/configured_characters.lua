@@ -1,4 +1,4 @@
--- Set characters: a player with a character set in the settings is always that character (see marioparty's
+-- Set Characters: a player with a character set in the settings is always that character (see marioparty's
 -- mp_configured_characters)
 require "marioparty2"
 local shared = require "mp_configured_characters"

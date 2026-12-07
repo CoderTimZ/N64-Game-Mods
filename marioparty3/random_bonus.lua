@@ -1,4 +1,4 @@
--- Random bonus stars (marioparty's mp_random_bonus), with Mario Party 3's stats and bonus star messages
+-- Random Bonus Stars (marioparty's mp_random_bonus), with Mario Party 3's stats and bonus star messages
 local NAME = ...
 local mp = require "marioparty"
 local game = require "marioparty3"

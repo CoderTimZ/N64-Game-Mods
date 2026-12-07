@@ -3,15 +3,21 @@
 -- MD5), so any ROM named MarioParty3 is matched: the features check that the main code is the US version's (off, with a
 -- warning, on other versions: widescreen by its CRC-32, the others by the words they rely on), and the maps check the
 -- board code's words.
+
+-- Each character's team, for the Teams group
+local function team(id, name)
+  return {id = "team_" .. id, name = name, type = "choice", options = {"No Team", "Blue Team", "Red Team"},
+          default = "No Team",
+          description = "The team " .. name .. " is on (Red Team: red panels in team mini-games, " ..
+                        "Blue Team: blue)."}
+end
+local teamSettings = {team("mario", "Mario"), team("luigi", "Luigi"), team("peach", "Peach"), team("yoshi", "Yoshi"),
+                     team("wario", "Wario"), team("dk", "DK"), team("waluigi", "Waluigi"), team("daisy", "Daisy")}
+
 local function character(n)
   return {id = "character_" .. n, name = "Player " .. n, type = "choice", default = "Any",
           options = {"Any", "Mario", "Luigi", "Peach", "Yoshi", "Wario", "DK", "Waluigi", "Daisy"},
           description = "The character player " .. n .. " always plays as (Any: the one chosen in the game)."}
-end
-
-local function team(id, name, default)
-  return {id = "team_" .. id, name = name, type = "number", integer = true, min = 0, max = 9, default = default,
-          description = "Players whose characters have the same team number are teammates."}
 end
 
 local function bonusName(id, label, who, default)
@@ -26,9 +32,9 @@ local function spaceRatio(id, name)
                         " included) should be " .. name .. ": Blue Spaces become them, up to this."}
 end
 
-local PRIZES = {{"coins_all", "All coins"}, {"coins_30", "30 coins"}, {"coins_20", "20 coins"},
-                {"coins_10", "10 coins"}, {"coins_1", "1 coin"}, {"stars_all", "All stars"}, {"stars_3", "3 stars"},
-                {"stars_2", "2 stars"}, {"stars_1", "1 star"}}
+local PRIZES = {{"coins_all", "All Coins"}, {"coins_30", "30 Coins"}, {"coins_20", "20 Coins"},
+                {"coins_10", "10 Coins"}, {"coins_1", "1 Coin"}, {"stars_all", "All Stars"}, {"stars_3", "3 Stars"},
+                {"stars_2", "2 Stars"}, {"stars_1", "1 Star"}}
 local prizeNames = {}
 for k = 1, #PRIZES do prizeNames[k] = PRIZES[k][2] end
 
@@ -44,34 +50,42 @@ local function battleShare(id, place, default)
           default = default, description = "The fraction of the pot for " .. place .. " place."}
 end
 
--- The mini-games the roulettes pick from (1 vs 3, 2 vs 2, 4-player, Battle and duel)
-local miniGames = {"Hand, Line and Sinker", "Coconut Conk", "Spotlight Swim", "Boulder Ball", "Crazy Cogs",
-  "Hide and Sneak", "Ridiculous Relay", "Thwomp Pull", "River Raiders", "Tidal Toss", "Eatsa Pizza",
-  "Baby Bowser Broadside", "Pump, Pump and Away", "Hyper Hydrants", "Picking Panic", "Cosmic Coaster", "Puddle Paddle",
-  "Etch 'n' Catch", "Log Jam", "Slot Synch", "Treadmill Grill", "Toadstool Titan", "Aces High", "Bounce 'n' Trounce",
-  "Ice Rink Risk", "Locked Out", "Chip Shot Challenge", "Parasol Plummet", "Messy Memory", "Picture Imperfect",
-  "Mario's Puzzle Party", "The Beat Goes On", "M.P.I.Q.", "Curtain Call", "Water Whirled", "Frigid Bridges",
-  "Awful Tower", "Cheep Cheep Chase", "Pipe Cleaners", "Snowball Summit", "All Fired Up", "Stacked Deck",
-  "Three Door Monty", "Rockin' Raceway", "Merry-Go-Chomp", "Slap Down", "Storm Chasers", "Eye Sore", "Vine With Me",
-  "Popgun Pick-Off", "End of the Line", "Bowser Toss", "Baby Bowser Bonkers", "Motor Rooter", "Silly Screws",
-  "Crowd Cover", "Tick Tock Hop", "Fowl Play"}
+-- The mini-games the roulettes pick from, by kind, each kind's alphabetically
+local miniGames = {
+  {name = "4-Player", options = {"Aces High", "Awful Tower", "Bounce 'n' Trounce", "Cheep Cheep Chase",
+    "Chip Shot Challenge", "Curtain Call", "Frigid Bridges", "Ice Rink Risk", "M.P.I.Q.", "Mario's Puzzle Party",
+    "Messy Memory", "Parasol Plummet", "Picture Imperfect", "Pipe Cleaners", "Rockin' Raceway", "Snowball Summit",
+    "The Beat Goes On", "Toadstool Titan", "Treadmill Grill", "Water Whirled"}},
+  {name = "1 vs 3", options = {"Boulder Ball", "Coconut Conk", "Crazy Cogs", "Hand, Line and Sinker", "Hide and Sneak",
+    "Ridiculous Relay", "River Raiders", "Spotlight Swim", "Thwomp Pull", "Tidal Toss"}},
+  {name = "2 vs 2", options = {"Baby Bowser Broadside", "Cosmic Coaster", "Eatsa Pizza", "Etch 'n' Catch",
+    "Hyper Hydrants", "Log Jam", "Picking Panic", "Puddle Paddle", "Pump, Pump and Away", "Slot Synch"}},
+  {name = "Battle", options = {"All Fired Up", "Eye Sore", "Locked Out", "Merry-Go-Chomp", "Slap Down", "Stacked Deck",
+    "Storm Chasers", "Three Door Monty"}},
+  {name = "Duel", options = {"Baby Bowser Bonkers", "Bowser Toss", "Crowd Cover", "End of the Line", "Fowl Play",
+    "Motor Rooter", "Popgun Pick-Off", "Silly Screws", "Tick Tock Hop", "Vine With Me"}},
+}
 
--- The Mario Party Superstars mini-games (superstars_mini_games), by kind: 4-player, 1 vs 3, 2 vs 2, duel
-local superstarsMiniGames = {"Mushroom Mix-Up", "Bombs Away", "Shy Guy Says", "Crazy Cutters", "Tipsy Tourney",
-  "Face-Lift", "Hammer Drop", "Cast Aways", "Dizzy Dancing", "Bumper Balls", "Hot Rope Jump", "Tread Carefully",
-  "Bumper Balloon Cars", "Sneak 'n' Snore", "Mecha Marathon", "Slot-Car Derby", "Bowser's Big Blast", "Roll Call",
-  "Honeycomb Havoc", "Snowball Summit", "Ice-Rink Risk", "Bounce 'n' Trounce", "Storm Chasers", "Mush Pit",
-  "Cheep Cheep Chase", "Chip-Shot Challenge", "Rockin' Raceway", "Messy Memory", "Parasol Plummet", "Trace Race",
-  "Booksquirm", "Paths of Peril", "Dinger Derby", "Leaf Leap", "Pushy Penguins", "Coney Island", "Bill Blasters",
-  "Night-Light Fright", "Later Skater", "Catch You Letter", "Trap Ease Artist", "What Goes Up...", "Snow Whirled",
-  "Dark 'n' Crispy", "Pit Boss", "X-Ray Payday", "Monty's Revenge", "The Final Countdown", "Pokey Pummel",
-  "Manor of Escape", "Goomba Spotting", "Flash Forward", "Rapid River Race", "Piranha's Pursuit", "Tug o' War",
-  "Archer-ival", "Look Away", "Quicksand Cache", "Tidal Toss", "Boulder Ball", "Coconut Conk", "Spotlight Swim",
-  "Hide-and-Sneak", "River Raiders", "GOOOOOOOAL!!", "Money Belts", "Squared Away", "Tube It or Lose It",
-  "Pogo-a-Go-Go", "Tackle Takedown", "Skewer Scurry", "Bobsled Run", "Handcar Havoc", "Dungeon Dash", "Speed Hockey",
-  "Balloon Burst", "Cake Factory", "Sky Pilots", "Etch 'n' Catch", "Picking Panic", "Eatsa Pizza", "Puddle Paddle",
-  "Dungeon Duos", "Revers-a-Bomb", "Burnstile", "Rocky Road", "Cashapult", "Paint Misbehavin'", "Winner or Dinner",
-  "Ticktock Hop", "Vine with Me", "Motor Rooter", "Mass Meteor", "Spin Doctor"}
+-- The Mario Party Superstars mini-games (superstars_mini_games), by kind, each kind's alphabetically
+local superstarsMiniGames = {
+  {name = "4-Player", options = {"Bill Blasters", "Bombs Away", "Booksquirm", "Bounce 'n' Trounce",
+    "Bowser's Big Blast", "Bumper Balloon Cars", "Bumper Balls", "Cast Aways", "Catch You Letter", "Cheep Cheep Chase",
+    "Chip-Shot Challenge", "Coney Island", "Crazy Cutters", "Dark 'n' Crispy", "Dinger Derby", "Dizzy Dancing",
+    "Face-Lift", "Flash Forward", "Goomba Spotting", "Hammer Drop", "Honeycomb Havoc", "Hot Rope Jump", "Ice-Rink Risk",
+    "Later Skater", "Leaf Leap", "Manor of Escape", "Mecha Marathon", "Messy Memory", "Monty's Revenge", "Mush Pit",
+    "Mushroom Mix-Up", "Night-Light Fright", "Parasol Plummet", "Paths of Peril", "Pit Boss", "Pokey Pummel",
+    "Pushy Penguins", "Rapid River Race", "Rockin' Raceway", "Roll Call", "Shy Guy Says", "Slot-Car Derby",
+    "Sneak 'n' Snore", "Snow Whirled", "Snowball Summit", "Storm Chasers", "The Final Countdown", "Tipsy Tourney",
+    "Trace Race", "Trap Ease Artist", "Tread Carefully", "What Goes Up...", "X-Ray Payday"}},
+  {name = "1 vs 3", options = {"Archer-ival", "Boulder Ball", "Coconut Conk", "GOOOOOOOAL!!", "Hide-and-Sneak",
+    "Look Away", "Money Belts", "Piranha's Pursuit", "Pogo-a-Go-Go", "Quicksand Cache", "River Raiders",
+    "Skewer Scurry", "Spotlight Swim", "Squared Away", "Tackle Takedown", "Tidal Toss", "Tube It or Lose It",
+    "Tug o' War"}},
+  {name = "2 vs 2", options = {"Balloon Burst", "Bobsled Run", "Burnstile", "Cake Factory", "Cashapult", "Dungeon Dash",
+    "Dungeon Duos", "Eatsa Pizza", "Etch 'n' Catch", "Handcar Havoc", "Paint Misbehavin'", "Picking Panic",
+    "Puddle Paddle", "Revers-a-Bomb", "Rocky Road", "Sky Pilots", "Speed Hockey", "Winner or Dinner"}},
+  {name = "Duel", options = {"Mass Meteor", "Motor Rooter", "Spin Doctor", "Ticktock Hop", "Vine with Me"}},
+}
 
 return {
   name = "Mario Party 3",
@@ -84,27 +98,24 @@ return {
   requires = {"marioparty"},
   server = "bingo_url",
   features = {
-    {id = "configured_characters", name = "Set characters",
+    {id = "configured_characters", name = "Set Characters",
      description = "Players with a character set here always play as that character: the game can't change it. " ..
                    "Two players can be the same character.",
      settings = {character(1), character(2), character(3), character(4)}},
-    {id = "randomize_state", on = true, name = "Random game randomness",
-     description = "The game's own random numbers (dice, events, computer players) come from Game Mods' random " ..
-                   "numbers, which every netplay player has the same, instead of the game's predictable sequence."},
-    {id = "team_scores", name = "Team scores",
+    {id = "team_scores", name = "Team Scores",
      description = "Teammates share their coins and stars: whenever a player gains or loses some, their teammates " ..
                    "get the same total, on the board, in Chance Time, Bowser's events, the Last Five Turns event, " ..
                    "the results of mini-games, Battles and Game Guy mini-games, and the bonus stars. Teams also " ..
                    "share the Coin Star's record (most coins held at once). Duels can't be against a teammate; " ..
                    "each team pays into a Battle's pot once; Chance Time between teammates changes nothing; Boo " ..
                    "can't steal from teammates; Bowser's Coin Potluck and Bowser Revolution work as usual."},
-    {id = "team_mini_games", name = "Team mini-games",
+    {id = "team_mini_games", name = "Team Mini-Games",
      description = "2 vs 2 mini-games are team against team: when a round's panels would split every team, " ..
                    "they're recolored (with everyone on one team, a 4-player mini-game)."},
-    {id = "last_place_double_roll", name = "Last place rolls twice",
+    {id = "last_place_double_roll", name = "Last Place Rolls Twice",
      description = "From turn 2, a player in last place (fewest stars, then fewest coins; players tied for last " ..
                    "all get it) hits two dice blocks instead of one. A Golden Mushroom still gives three."},
-    {id = "team_control", name = "Team control",
+    {id = "team_control", name = "Team Control",
      description = "A player whose teammate is human and on a lower-numbered controller is played with that " ..
                    "controller (their turns, menus and mini-games), everywhere but the game setup and the final " ..
                    "results. A team of two humans doesn't work: the higher-numbered controller's player is taken " ..
@@ -115,37 +126,37 @@ return {
                    "the Expansion Pak, and works with custom boards made with PartyPlanner64. Restart the game " ..
                    "after changing it, and don't load save states made with it set the other way. An adaptation " ..
                    "of gamemasterplc's widescreen patch (CC BY 3.0)."},
-    {id = "sharper_custom_board_maps", name = "Sharper custom board maps",
+    {id = "sharper_custom_board_maps", name = "Sharper Custom Board Maps",
      description = "On boards made with PartyPlanner64, the zoomed-out map (Z on a turn) is the board's own " ..
                    "background, as it is that turn, shrunk to 640x480, instead of the 320x240 copy PartyPlanner64 " ..
                    "saves: sharper when the emulator renders above the N64's resolution. The original boards keep " ..
                    "their hand-drawn maps."},
-    {id = "reverse_junctions", name = "Reverse Mushroom choice at junctions",
+    {id = "reverse_junctions", name = "Reverse Mushroom Choice at Junctions",
      description = "A player who uses a Reverse Mushroom on a space where paths join chooses which way to go back " ..
                    "(the game only asks a player walking backward through the space). Only spaces where paths " ..
                    "join ask; a player already walking backward (turned around at a closed gate) isn't asked. " ..
                    "Computers choose as the board has them choose. Works on the original boards and on boards made " ..
                    "with PartyPlanner64.",
      settings = {
-       {id = "reverse_junctions_mode", name = "When", type = "choice", options = {"Double reverse", "Always"},
-        default = "Double reverse",
-        description = "Double reverse: the player chooses whenever the way they came isn't clear, that is, unless " ..
+       {id = "reverse_junctions_mode", name = "When", type = "choice", options = {"Double Reverse", "Always"},
+        default = "Double Reverse",
+        description = "Double Reverse: the player chooses whenever the way they came isn't clear, that is, unless " ..
                       "they walked forward onto the space themselves and haven't moved since (as PartyPlanner64's " ..
                       "newer boards ask by themselves). Always: even if they got there walking forward."}}},
-    {id = "turn_counter", on = true, name = "Turn counter",
+    {id = "turn_counter", on = true, name = "Turn Counter",
      description = "Shows the turn number (current / total) at the top of the board, between the top players' " ..
                    "panels (hidden while the pause menu is open)."},
-    {id = "always_duel", name = "Duels on any turn",
+    {id = "always_duel", name = "Duels on Any Turn",
      description = "Lets duels happen on any turn. The game's other conditions for a duel, such as having coins to " ..
                    "wager, still apply."},
-    {id = "random_bonus", name = "Random bonus stars",
+    {id = "random_bonus", name = "Random Bonus Stars",
      description = "Replaces the end-of-game bonus stars (the Mini-Game, Coin and Happening Stars) with 3 picked at " ..
                    "random from those named here, from the ones at least one player has done anything towards (if " ..
                    "fewer than 3 qualify, from all of them). The announcements name each star and what it was for. " ..
                    "With fewer than 3 named, the game's own are used. It only matters in games played with bonus " ..
                    "stars on.",
-     settings = {bonusName("mini_game", "Mini-game coins", "collected the most coins in mini-games", "Mini-Game"),
-                 bonusName("coin", "Most coins", "held the most coins at one time", "Coin"),
+     settings = {bonusName("mini_game", "Mini-Game Coins", "collected the most coins in mini-games", "Mini-Game"),
+                 bonusName("coin", "Most Coins", "held the most coins at one time", "Coin"),
                  bonusName("happening", "? Spaces", "landed on the most ? Spaces", "Happening"),
                  bonusName("red", "Red Spaces", "landed on the most Red Spaces", "Unlucky"),
                  bonusName("blue", "Blue Spaces", "landed on the most Blue Spaces", "Blue"),
@@ -157,27 +168,27 @@ return {
                  bonusName("game_guy", "Game Guy Spaces", "landed on the most Game Guy Spaces", "Gambling"),
                  bonusName("lucky", "Lucky Spaces", "landed on the most Lucky Spaces (with Lucky Spaces on)",
                            "Lucky")}},
-    {id = "prevent_repeat_mini_games", name = "No repeated mini-games",
+    {id = "prevent_repeat_mini_games", name = "No Repeated Mini-Games",
      description = "Each kind of mini-game a roulette picks (4-player, 1 vs 3, 2 vs 2, Battle and duel) goes " ..
                    "through all of its mini-games in a random order before starting again (one played recently " ..
                    "doesn't come up soon after the order starts again either). The roulette still shows several, " ..
                    "but always stops on the next one. Mini-games not unlocked yet are included. On the Party mode " ..
                    "boards, not in Duel mode.",
      settings = {
-       {id = "blocked_mini_games", name = "Blocked mini-games", type = "choices", options = miniGames, default = {},
+       {id = "blocked_mini_games", name = "Blocked Mini-Games", type = "choices", options = miniGames, default = {},
         description = "Mini-games that are never played: one can still appear on a roulette, but it never stops " ..
                       "on it. If every mini-game of a kind is blocked, all of that kind are played."}}},
-    {id = "enhanced_taunts", name = "Enhanced taunts",
+    {id = "enhanced_taunts", name = "Enhanced Taunts",
      description = "During a game, a human player pressing one of these buttons on its own plays their character " ..
                    "saying: L a taunt, D-pad Right being chosen, D-pad Left getting an item, D-pad Down winning a " ..
                    "star, D-pad Up winning a mini-game, C-Right and C-Left despair, C-Down and C-Up losing a " ..
                    "mini-game."},
-    {id = "random_chance_order", name = "Random Chance Time order",
+    {id = "random_chance_order", name = "Random Chance Time Order",
      description = "Shuffles the order of Chance Time's three blocks."},
-    {id = "items_on_final_turn", name = "Items on the final turn",
+    {id = "items_on_final_turn", name = "Items on the Final Turn",
      description = "On the final turn, Item Spaces, the Item Shops and Toad's shop work as they do on the turns " ..
                    "before it."},
-    {id = "custom_spaces", name = "Custom spaces",
+    {id = "custom_spaces", name = "Custom Spaces",
      description = "Turns some of a board's Blue Spaces into other kinds, chosen when a game starts on a board and " ..
                    "kept for the whole game (through save states). Each fraction is how much of the board should " ..
                    "be that type, counting every space a player can land on, the board's own of that type " ..
@@ -197,11 +208,11 @@ return {
      settings = {
        {id = "lucky_space_ratio", name = "Lucky Spaces", type = "number", min = 0, max = 1, step = 0.01,
         default = 0.25, description = "The fraction of the board's Blue Spaces that become Lucky Spaces."},
-       {id = "lucky_space_item_chance", name = "Item chance", type = "number", min = 0, max = 1, step = 0.001,
+       {id = "lucky_space_item_chance", name = "Item Chance", type = "number", min = 0, max = 1, step = 0.001,
         default = 0.333,
         description = "The chance that a Lucky Space works as an Item Space instead of giving coins (0: always " ..
                       "coins, 1: always an item)."}}},
-    {id = "reveal_hidden_blocks", name = "Reveal hidden blocks",
+    {id = "reveal_hidden_blocks", name = "Reveal Hidden Blocks",
      description = "Near the end of the game, the spaces with the hidden Item, Coin and Star blocks are shown in " ..
                    "gold. The blocks still work as usual. It also moves the hidden blocks to random Blue Spaces " ..
                    "(never Lucky Spaces).",
@@ -210,43 +221,43 @@ return {
         max = 50, default = 1,
         description = "When this many turns or fewer remain, counting the current one, the blocks are shown: 1 on " ..
                       "the final turn only, 5 in the last 5 turns."}}},
-    {id = "double_coin_mini_games", name = "Double-coin mini-games",
+    {id = "double_coin_mini_games", name = "Double-Coin Mini-Games",
      description = "On turns 5, 10, 15 and so on, a message announces a bonus mini-game, and the end-of-round " ..
                    "mini-game's coins are doubled. Battle, duel and Game Guy results aren't."},
-    {id = "mpiq_permadeath", name = "M.P.I.Q. permadeath",
+    {id = "mpiq_permadeath", name = "M.P.I.Q. Permadeath",
      description = "In M.P.I.Q., a player who answers wrong stays out for the rest of the mini-game. If all four " ..
                    "are out, they're all let back in."},
-    {id = "final_results_do_not_proceed", name = "Final results stay",
+    {id = "final_results_do_not_proceed", name = "Final Results Stay",
      description = "Keeps the final results on screen until a player presses A and Z together."},
-    {id = "improve_last_five_turns_bonus", name = "Better Last Five Turns present",
+    {id = "improve_last_five_turns_bonus", name = "Better Last Five Turns Present",
      description = "The Last Five Turns event's present for the predicted winner is always coins: 10, 20 or 30 " ..
                    "(20 is the most likely), never Baby Bowser or Whomp."},
-    {id = "single_use_battle_spaces", name = "Single-use Battle Spaces",
+    {id = "single_use_battle_spaces", name = "Single-Use Battle Spaces",
      description = "A Battle Space becomes a Blue Space once a battle has been played on it, for the rest of the " ..
                    "game (other changed spaces, like Lucky Spaces, never take it). A battle the roulette makes " ..
                    "worth 0 coins is cancelled, and leaves the Battle Space as it is."},
-    {id = "unlock_everything", name = "Unlock everything",
+    {id = "unlock_everything", name = "Unlock Everything",
      description = "Unlocks the mini-games, the Super Hard computer level and Waluigi's Island. The save file " ..
                    "isn't changed: turning it off locks them again."},
-    {id = "map_scroll_speed", name = "Map scroll speed",
+    {id = "map_scroll_speed", name = "Map Scroll Speed",
      description = "How fast the board map scrolls.",
      settings = {
        {id = "map_scroll_speed_multiplier", name = "Multiplier", type = "number", min = 0.1, max = 10, step = 0.1,
         default = 1, description = "The scroll speed as a multiple of the normal one: 2 scrolls twice as fast."}}},
-    {id = "increase_item_game_variety", name = "Item mini-game variety",
+    {id = "increase_item_game_variety", name = "Item Mini-Game Variety",
      description = "The item mini-games offer 5 different random common items (never the Koopa Kard, Barter Box, " ..
                    "Lucky Charm or Wacky Watch)."},
-    {id = "increase_item_shop_variety", name = "Item Shop variety",
+    {id = "increase_item_shop_variety", name = "Item Shop Variety",
      description = "What an Item Shop sells depends on how far into the game it is and the player's place. On each " ..
                    "visit, there's a 1 in 3 chance it sells what it would at a neighboring stage of the game, and " ..
                    "from the middle of the game on, a separate 1 in 3 chance it sells what it would for a player in " ..
-                   "a different place. Random Item Shop stock replaces it when both are on."},
-    {id = "toad_shop_chance", name = "Toad's shop chance",
+                   "a different place. Random Item Shop Stock replaces it when both are on."},
+    {id = "toad_shop_chance", name = "Toad's Shop Chance",
      description = "How likely a shop is to be Toad's rather than Baby Bowser's.",
      settings = {
        {id = "toad_chance", name = "Chance", type = "number", min = 0, max = 1, step = 0.01, default = 0.5,
         description = "0 makes every shop Baby Bowser's, 1 every shop Toad's."}}},
-    {id = "replace_wacky_watch", name = "No early Wacky Watch",
+    {id = "replace_wacky_watch", name = "No Early Wacky Watch",
      description = "A Wacky Watch a player gets while more than some turns remain, counting the current one, " ..
                    "becomes a Koopa Kard, Barter Box or Lucky Charm instead.",
      settings = {
@@ -254,62 +265,62 @@ return {
         max = 50, default = 5,
         description = "Wacky Watches are allowed only when this many turns or fewer remain: 5 allows them in the " ..
                       "last 5 turns."}}},
-    {id = "auto_start_next_board", name = "Start the next board",
+    {id = "auto_start_next_board", name = "Start the Next Board",
      description = "After the final results, the next board starts instead of the castle grounds, in this order: " ..
                    "Chilly Waters, Deep Bloober Sea, Spiny Desert, Woody Woods, Creepy Cavern, Waluigi's Island, " ..
                    "then Chilly Waters again. It starts like any new game, with the same players and settings: " ..
                    "everyone has the usual starting coins and no stars or items, and the features start over too " ..
                    "(such as Lucky Spaces and the mini-game order)."},
-    {id = "balance_super_hard_cpu", name = "Balance Super Hard computers",
+    {id = "balance_super_hard_cpu", name = "Balance Super Hard Computers",
      description = "Super Hard computers play a lower level in the mini-games where they're hardest to beat: Normal " ..
                    "in Toadstool Titan; Hard in Baby Bowser Broadside, Hyper Hydrants, The Beat Goes On, Cheep " ..
                    "Cheep Chase, Popgun Pick-Off, Bowser Toss and Silly Screws. A computer teamed with a human makes " ..
                    "mistakes in Log Jam, and plays at its level in Slot Synch (aiming for +3, or the human's symbol " ..
                    "unless that's -1), like one teamed with a computer."},
-    {id = "chance_swap_instead_of_transfer", name = "Chance Time swaps",
+    {id = "chance_swap_instead_of_transfer", name = "Chance Time Swaps",
      description = "Chance Time's \"all coins\" and \"all stars\" outcomes swap the two players' totals instead of " ..
                    "one giving all of theirs to the other. The messages say so. It applies to the outcome after " ..
-                   "the Chance Time outcomes' replacements."},
-    {id = "chance_prize_replace", name = "Chance Time outcomes",
+                   "the Chance Time Outcomes' replacements."},
+    {id = "chance_prize_replace", name = "Chance Time Outcomes",
      description = "Replaces Chance Time outcomes with others: each outcome becomes the one set here.",
      settings = prizeSettings},
-    {id = "rank_players_by_bingo_score", name = "Rank by bingo score",
+    {id = "rank_players_by_bingo_score", name = "Rank by Bingo Score",
      description = "Ranks the players in the final results by their bingo cards instead of by stars and coins: " ..
                    "most bingos, then most squares, then most stars, then most coins. A player's card is the one " ..
                    "for their character. Without the cards (when not connected to the bingo site), every player " ..
                    "has 0 bingos and 0 squares, so the ranking is by stars and coins as usual. Needs the bingo " ..
                    "address."},
-    {id = "random_item_shop_rank_and_phase", name = "Random Item Shop stock",
+    {id = "random_item_shop_rank_and_phase", name = "Random Item Shop Stock",
      description = "What an Item Shop sells, and what an Item Bag bought there holds, are for a random place (1st " ..
                    "to 4th, all equally likely) and the stage of a random turn of the game, so each stage is as " ..
                    "likely as the share of turns it covers, instead of the player's place and how far into the game " ..
                    "it is."},
-    {id = "uniform_random_targets", name = "Uniform random targets",
+    {id = "uniform_random_targets", name = "Uniform Random Targets",
      description = "The game's random choices of a player are equally likely for every player, instead of favoring " ..
                    "the leader: the Warp Block, the other items that pick a random player, and the computers' " ..
                    "choices that use the same pick. Boo's \"random\" option picks equally among the opponents who " ..
                    "have something to steal (the game's own always took coins from the lowest-placed opponent with " ..
                    "coins)."},
-    {id = "battle_coin_distribution", name = "Battle coin distribution",
+    {id = "battle_coin_distribution", name = "Battle Coin Distribution",
      description = "How a Battle mini-game's pot is shared out by place. Players tied for a place share its " ..
                    "coins, a place nobody finished in gives its share to the place above it, and what's left over " ..
                    "goes where the game puts a battle's leftover coins. Fractions adding up to more than 1 are an " ..
                    "error: then the game's own (0.7 and 0.3) are used.",
      settings = {battleShare("1st", "1st", 0.7), battleShare("2nd", "2nd", 0.3), battleShare("3rd", "3rd", 0),
                  battleShare("4th", "4th", 0)}},
-    {id = "chance_time_fix", on = true, name = "Chance Time with the same characters",
+    {id = "chance_time_fix", on = true, name = "Chance Time with the Same Characters",
      description = "Chance Time picks two different players when two players are the same character (it picks by " ..
                    "character, so it could pick the wrong one, or the same player twice)."},
-    {id = "bingo_player_names", name = "Bingo player names",
+    {id = "bingo_player_names", name = "Bingo Player Names",
      description = "Shows each player's bingo card name in the game instead of their character's name: wherever " ..
                    "the game names a character (in messages, menus, the duel opponent list and the mini-game help), " ..
                    "it shows the name of that character's bingo card, in the character's color. A card named " ..
                    "\"CPU\" shows the character's name. A name the game grays out (like a player who can't be " ..
                    "chosen in a menu) stays gray. Needs the bingo address."},
-    {id = "superstars_mini_games", name = "Mario Party Superstars mini-games",
+    {id = "superstars_mini_games", name = "Mario Party Superstars Mini-Games",
      description = "Plays the mini-games in Mario Party Superstars instead. The 4-player, 1 vs 3, 2 vs 2, Battle " ..
                    "and duel roulettes show Mario Party Superstars mini-games, going through all of each kind " ..
-                   "before repeating, as \"No repeated mini-games\" does (Battles use the 4-player ones but the " ..
+                   "before repeating, as \"No Repeated Mini-Games\" does (Battles use the 4-player ones but the " ..
                    "coin mini-games, in the same order as the 4-player roulette). A roulette shows at most one coin " ..
                    "mini-game (in yellow) and one Bowser mini-game (in red); the duel roulette shows 3. Item, Game " ..
                    "Guy and special mini-games stay Mario Party 3's. When the roulette stops, the game tells the " ..
@@ -319,34 +330,58 @@ return {
                    "(Battle: the pot is shared out as usual, or by the battle coin distribution), or the winner or " ..
                    "a tie (duel). Needs the bingo address.",
      settings = {
-       {id = "blocked_superstars_mini_games", name = "Blocked mini-games", type = "choices",
+       {id = "blocked_superstars_mini_games", name = "Blocked Mini-Games", type = "choices",
         options = superstarsMiniGames, default = {},
         description = "Mario Party Superstars mini-games that are never played: one can still appear on the " ..
                       "roulette, but it never stops on it. If every mini-game of a kind is blocked, all of that " ..
                       "kind are played."}}},
-    {id = "player_info", on = true, name = "Bingo player panels",
+    {id = "connect_to_bingo", name = "Connect to Bingo",
+     description = "Connects to a game on Mario Party Bingo (mp.bingo). While connected, the game sends each " ..
+                   "player's character, coins, stars, panel color (blue or red, for the mini-game teams), " ..
+                   "whether they're a computer, and the current turn, so the bingo page can show them. If it " ..
+                   "can't connect, or the connection drops, it tries again every 5 seconds. It also receives " ..
+                   "the bingo cards, which some features use, and corrections from the bingo game's admins, " ..
+                   "who can set a player's character, coins and stars. In netplay, the host's address is used, " ..
+                   "and only the host connects, for everyone: what the site sends reaches every player's game " ..
+                   "at the same point.",
+     settings = {
+       {id = "bingo_url", name = "Address", type = "text", default = "",
+        description = "The bingo game's address, as the site gives it (wss://...)."}}},
+    {id = "player_info", on = true, name = "Bingo Player Panels",
      description = "Keeps the bingo page's player panels up to date: each player's character, coins, stars, items, " ..
                    "panel color and whether they're a computer. Needs the bingo address."},
   },
   settings = {
-    {id = "save_state_before_each_player_turn", name = "Save a state before each player's turn", type = "toggle",
-     default = false, host = false,
+    {id = "save_state_before_each_player_turn", name = "Save State Every Turn", type = "toggle", default = false,
      description = "A save state at the start of every player's turn: player 1's in slot 1, player 2's in slot 2, " ..
                    "and so on (the selected slot changes with each turn too). In netplay, only the host saves."},
-    {id = "bingo_url", name = "Bingo address", type = "text", default = "",
-     description = "The address of a game on Mario Party Bingo (mp.bingo) to connect to (empty: not connected). " ..
-                   "While connected, the game sends each player's character, coins, stars, items, panel color (blue " ..
-                   "or red, for the mini-game teams), whether they're a computer, and the current turn, so the " ..
-                   "bingo page can show them. If it can't connect, or the connection drops, it tries again every 5 " ..
-                   "seconds. It also receives the bingo cards, which some features use, and corrections from the " ..
-                   "bingo game's admins, who can set a player's character, coins, stars and items. In netplay, the " ..
-                   "host's address is used, and only the host connects, for everyone: what the site sends reaches " ..
-                   "every player's game at the same point."},
-    {name = "Teams", type = "group",
-     description = "Which characters play together, for the team features. Players whose characters have the " ..
-                   "same number are teammates. The default is Mario and Luigi against everyone else.",
-     settings = {team("mario", "Mario", 2), team("luigi", "Luigi", 2), team("peach", "Peach", 1),
-                 team("yoshi", "Yoshi", 1), team("wario", "Wario", 1), team("dk", "DK", 1),
-                 team("waluigi", "Waluigi", 1), team("daisy", "Daisy", 1)}},
+    {id = "teams", name = "Teams", type = "group",
+     description = "Which characters play together, for the team features. Characters on the same team are " ..
+                   "teammates; one on No Team plays alone.",
+     settings = teamSettings},
+  },
+  sections = {
+    {name = "Players",
+     items = {"configured_characters", "team_scores", "team_mini_games", "team_control", "teams"}},
+    {name = "Rules",
+     items = {"last_place_double_roll", "always_duel", "random_bonus",
+              "improve_last_five_turns_bonus"}},
+    {name = "Board",
+     items = {"custom_spaces", "lucky_spaces", "reveal_hidden_blocks", "single_use_battle_spaces", "reverse_junctions"}},
+    {name = "Mini-Games",
+     items = {"prevent_repeat_mini_games", "double_coin_mini_games", "battle_coin_distribution", "mpiq_permadeath",
+              "balance_super_hard_cpu"}},
+    {name = "Items",
+     items = {"items_on_final_turn", "increase_item_game_variety", "increase_item_shop_variety",
+              "random_item_shop_rank_and_phase", "toad_shop_chance", "replace_wacky_watch", "uniform_random_targets"}},
+    {name = "Chance Time",
+     items = {"chance_time_fix", "random_chance_order", "chance_swap_instead_of_transfer", "chance_prize_replace"}},
+    {name = "Quality of Life",
+     items = {"widescreen", "sharper_custom_board_maps", "turn_counter", "map_scroll_speed", "enhanced_taunts",
+              "final_results_do_not_proceed", "auto_start_next_board", "unlock_everything",
+              "save_state_before_each_player_turn"}},
+    {name = "Bingo",
+     items = {"connect_to_bingo", "player_info", "bingo_player_names", "rank_players_by_bingo_score",
+              "superstars_mini_games"}},
   },
 }

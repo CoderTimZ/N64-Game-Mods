@@ -1,4 +1,4 @@
--- Custom spaces: Blue Spaces turned into other kinds, kept for the board for the whole
+-- Custom Spaces: Blue Spaces turned into other kinds, kept for the board for the whole
 -- game. Several features use them (Mario Party 2 and 3's lucky spaces too).
 --
 --   install()  once, from the setup of the game's first feature that uses them (again: nothing). A new game has none

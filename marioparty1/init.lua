@@ -57,8 +57,10 @@ local PlayerPanel = struct {
 
 M.PLAYER_SIZE, M.PANEL_SIZE = PlayerData.size, PlayerPanel.size
 
+-- The game's random byte routine's return (its jr ra; the delay slot's andi v0, v0, 0xFF keeps v0 a byte)
+M.RANDOM_BYTE_RETURN = 0x800175B8
+
 M.data = globals {
-  randomByteRoutine     = {0x800175B8, "u32"},
   determineTeams        = {0x80054FE4, "u32"}, -- Counts blue/red panels: the mini-game type, or -1
   randomState           = {0x800C2FF4, "u32"},
   miniGameRouletteSizes = {0x800C4D3C, "u8", 4}, -- By MINI_GAME_TYPE
