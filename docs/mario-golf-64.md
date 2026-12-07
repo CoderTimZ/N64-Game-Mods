@@ -1,6 +1,6 @@
 # Mario Golf 64
 
-The features of the `mario_golf_64` package (Game Mods - Mario Golf), for the US version of Mario Golf. Turn them on in
+The features of the `mariogolf64` package (Game Mods - Mario Golf), for the US version of Mario Golf. Turn them on in
 RMG's Game Mods dialog (right-click the game, then "Game Mods..."). The ids are the ones in the package's section of
 `mupen64plus.cfg`. Mario Golf has none of the Mario Party features, and its features have no settings of their own.
 

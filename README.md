@@ -8,12 +8,12 @@ them alongside the game: they watch and change the game as it runs. They don't w
 
 | Game | Package | Documentation |
 |------|---------|---------------|
-| Mario Party (US) | `mario_party_1` | [Mario Party 1](docs/mario-party-1.md) |
-| Mario Party 2 (US) | `mario_party_2` | [Mario Party 2](docs/mario-party-2.md) |
-| Mario Party 3 (US) | `mario_party_3` | [Mario Party 3](docs/mario-party-3.md) |
-| Mario Golf (US) | `mario_golf_64` | [Mario Golf 64](docs/mario-golf-64.md) |
+| Mario Party (US) | `marioparty1` | [Mario Party 1](docs/mario-party-1.md) |
+| Mario Party 2 (US) | `marioparty2` | [Mario Party 2](docs/mario-party-2.md) |
+| Mario Party 3 (US) | `marioparty3` | [Mario Party 3](docs/mario-party-3.md) |
+| Mario Golf (US) | `mariogolf64` | [Mario Golf 64](docs/mario-golf-64.md) |
 
-`mario_party` isn't a game's package: it's the code the three Mario Party packages share. `lib/` has the standard
+`marioparty` isn't a game's package: it's the code the three Mario Party packages share. `lib/` has the standard
 library modules every package can use (`rmg.json`, `rmg.random`, `rmg.math` and `rmg.test`).
 
 The Game Mods work with the US versions of the games: they rely on where things are in those versions' memory. Custom

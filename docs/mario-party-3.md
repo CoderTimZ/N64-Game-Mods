@@ -1,6 +1,6 @@
 # Mario Party 3
 
-The features of the `mario_party_3` package (Game Mods - Mario Party 3), for the US version of Mario Party 3. Turn them
+The features of the `marioparty3` package (Game Mods - Mario Party 3), for the US version of Mario Party 3. Turn them
 on in RMG's Game Mods dialog (right-click the game, then "Game Mods..."), and set their settings there. The ids are the
 ones in the package's section of `mupen64plus.cfg`.
 
@@ -660,8 +660,8 @@ with it set the other way.
 This feature is an adaptation of [gamemasterplc's widescreen patch for Mario Party
 3](https://www.youtube.com/watch?v=DME9IiB77fg), licensed under the [Creative Commons Attribution license (CC BY
 3.0)](https://creativecommons.org/licenses/by/3.0/). The patch changes the ROM; the Game Mods make its changes as the
-game runs ([`widescreen.lua`](../mario_party_3/widescreen.lua) and
-[`widescreen_tables.lua`](../mario_party_3/widescreen_tables.lua)). What's changed from the patch:
+game runs ([`widescreen.lua`](../marioparty3/widescreen.lua) and
+[`widescreen_tables.lua`](../marioparty3/widescreen_tables.lua)). What's changed from the patch:
 
 - The background images the patch widened are made from the game's own images as they're loaded (their sides extended,
   tiled or mirrored, or the image stretched or zoomed), instead of being the patch's. Most are close to the patch's;

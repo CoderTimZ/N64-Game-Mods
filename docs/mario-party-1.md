@@ -1,6 +1,6 @@
 # Mario Party 1
 
-The features of the `mario_party_1` package (Game Mods - Mario Party), for the US version of Mario Party. Turn them on
+The features of the `marioparty1` package (Game Mods - Mario Party), for the US version of Mario Party. Turn them on
 in RMG's Game Mods dialog (right-click the game, then "Game Mods..."), and set their settings there. The ids are the
 ones in the package's section of `mupen64plus.cfg`.
 
