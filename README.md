@@ -81,13 +81,20 @@ the manifest's format in `Source/RMG-GameMods/Manifest.hpp`.
 
 Each game's package has tests in its `tests` folder, which play the game in RMG and check the features in the running
 game. They run in RMG's test mode: RMG started with the `N64TEST` environment variable set (`lib/test.lua` explains
-it). `tools/run-tests.ps1` runs a package's tests in a portable RMG and prints the results:
+it). A test is short: it loads a save state of a key moment (a board's first turn, a shop...), does one thing and
+checks what the feature did. The states are made from boot, with every feature off, by recipes in the tests, the first
+time a test needs one.
+
+`tools/test-setup.ps1` makes a portable test RMG from an RMG build (its settings and ROM paths go in
+`tools/tests.local.json`), and `tools/test.ps1` runs tests in it and prints the results:
 
 ```powershell
-.\tools\run-tests.ps1 -Rmg C:\RMG-Test -Rom "C:\ROMs\Mario Golf (U) [!].z64" -Tests expand_meet_area
+.\tools\test.ps1 mp3 turn_counter            # a feature's tests
+.\tools\test.ps1 mp3                         # a game's tests
 ```
 
-The comments at the top of the script list its parameters.
+The test RMG stays open, minimized, between runs, so a run starts at once with the scripts as they are on disk. The
+comments at the top of the scripts list their parameters.
 
 ### API version
 

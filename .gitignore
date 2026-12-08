@@ -5,3 +5,6 @@
 
 # Test runs' output
 /tools/out/
+
+# This computer's test settings (tools\test-setup.ps1)
+/tools/tests.local.json
