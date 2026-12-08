@@ -25,7 +25,7 @@
 -- end) is turned forward by it, away from the ways back: they aren't asked.
 -- Computers choose the way the event has them choose.
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 
 local M = {}

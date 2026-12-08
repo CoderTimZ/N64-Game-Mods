@@ -1,6 +1,6 @@
 -- The Last Five Turns event's bonus is never Baby Bowser or Whomp, and its present is 10 to 30 coins
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 
 local M = {}

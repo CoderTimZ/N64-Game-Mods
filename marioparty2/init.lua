@@ -1,15 +1,15 @@
 -- Mario Party 2 (US): where the game keeps what the features use, the game's data, and its scenes. It
--- registers the game with the shared marioparty package (see its init.lua), whose mp_* modules have the features
+-- registers the game with the shared mp_lib package (see its init.lua), whose mp_* modules have the features
 -- every Mario Party game has.
-local mp = require "marioparty"
+local mp = require "mp_lib"
 
 local M = {}
 
-M.name = "Mario Party 2" -- (for marioparty's warnings)
+M.name = "Mario Party 2" -- (for mp_lib's warnings)
 
 -- Any ROM named MarioParty2 is matched (custom boards and other hacks): each feature that hooks or patches the game's
 -- code checks the US version's words there (mp.known_code), and is off with a warning where they aren't. This package
--- has no is_known_version (see marioparty): the features that only use the game's data stay on.
+-- has no is_known_version (see mp_lib): the features that only use the game's data stay on.
 
 -- --- Spaces ---
 
@@ -19,7 +19,7 @@ M.SPACE = {START = 0x00, BLUE = 0x01, RED = 0x02, INVIS_1 = 0x03, HAPPENING = 0x
 M.SPACE_NAMES = {}
 for name, value in pairs(M.SPACE) do M.SPACE_NAMES[value] = name end
 
--- The extra spaces' own values (marioparty's EXTRA_SPACE has DEFAULT and LOCKED): a Lucky Space, and a revealed
+-- The extra spaces' own values (mp_lib's EXTRA_SPACE has DEFAULT and LOCKED): a Lucky Space, and a revealed
 -- hidden block (drawn only; never in the extra spaces)
 M.LUCKY, M.HIDDEN = 0x12, 0x13
 
@@ -191,7 +191,7 @@ end
 
 -- The scenes around the board that change scores. The wager is taken and the pot paid out in the duel scenes (by
 -- func_8005DCC8, which adds to a player's coins), so teammates get the duel's coins there. The duelist's teammates
--- have no coins until then, so they can't be picked (see marioparty's mp_team_duels).
+-- have no coins until then, so they can't be picked (see mp_lib's mp_team_duels).
 local SCORE_SCENES = {}
 for _, s in ipairs({SCENE.CHANCE_TIME, SCENE.FINISH_BOARD, SCENE.BOWSER_EVENT, SCENE.START_BOARD,
                     SCENE.BATTLE_GAME_RESULTS, SCENE.MINI_GAME_RESULTS, SCENE.WESTERN_LAND_DUEL, SCENE.PIRATE_LAND_DUEL,
@@ -345,7 +345,7 @@ function M.items_full(i)
   return M.players[i].item ~= M.ITEM.NONE
 end
 
--- (for marioparty's send_player_info) "items" (item names) and "itemSlots" (how many a player can have)
+-- (for mp_lib's send_player_info) "items" (item names) and "itemSlots" (how many a player can have)
 function M.add_player_items(i, message)
   local names = {}
   for k, item in ipairs(M.items_of(i)) do names[k] = M.ITEM_KEYS[item] or tostring(item) end
@@ -353,7 +353,7 @@ function M.add_player_items(i, message)
   message.itemSlots = config.carry_three_items and 3 or 1
 end
 
--- (for marioparty's bingo corrections) sets a player's items from item names ("MUSHROOM"), or returns false (changing
+-- (for mp_lib's bingo corrections) sets a player's items from item names ("MUSHROOM"), or returns false (changing
 -- nothing) if one isn't an item. With carry_three_items, they're the player's three (the game's own slot stays empty:
 -- carry_three_items hands them out); without, a player has one at most.
 function M.override_items(i, names)

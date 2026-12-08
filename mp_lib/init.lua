@@ -1,8 +1,8 @@
--- Mario Party: what the Mario Party games' packages share (require "marioparty"); its shared features are this
+-- Mario Party: what the Mario Party games' packages share (require "mp_lib"); its shared features are this
 -- package's mp_* modules.
 --
 -- A game's package (marioparty1, marioparty2, marioparty3) lists this package in its manifest's requires
--- ("marioparty"), and its init.lua registers the game as it loads, with mp.register(game), where game is its own
+-- ("mp_lib"), and its init.lua registers the game as it loads, with mp.register(game), where game is its own
 -- module table (the game's addresses and data). This package's code then reads the game through it. Its fields:
 --
 --   game.data            globals{} view: currentScene, currentTurn, totalTurns, currentPlayerIndex, currentBoard,
@@ -34,7 +34,7 @@
 --   connect_to_bingo, bingo_url         (a feature and its text setting; the manifest's server = "bingo_url")
 --   character_1 .. character_4          (the configured_characters feature's, choices "Any" or CHARACTER_NAMES)
 --
--- The API (mp = require "marioparty"):
+-- The API (mp = require "mp_lib"):
 --   Data:     mp.CHARACTER (by name: MARIO = 0 ...; UNDEFINED = -1), mp.CHARACTER_NAMES[c] ("Mario"), mp.CHARACTER_KEYS[c]
 --             ("MARIO"), mp.character_named(text) (a setting's choice: its value, or -1), mp.PANEL_COLOR,
 --             mp.PANEL_COLOR_NAMES, mp.EXTRA_SPACE (DEFAULT = -2, LOCKED = -1)

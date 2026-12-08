@@ -1,7 +1,7 @@
 -- Every 5th turn's mini-game gives twice the coins: a message announces it as the
 -- turn starts, and the mini-game results read each player's coins doubled
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 
 local M = {}

@@ -1,7 +1,7 @@
--- The bingo page's player panels (marioparty's mp_player_info, plus a player's item).
--- They go to the bingo site (marioparty's send_message), with the players' items (marioparty2's
+-- The bingo page's player panels (mp_lib's mp_player_info, plus a player's item).
+-- They go to the bingo site (mp_lib's send_message), with the players' items (marioparty2's
 -- add_player_items).
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty2"
 local shared = require "mp_player_info"
 

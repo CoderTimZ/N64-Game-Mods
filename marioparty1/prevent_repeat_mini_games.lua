@@ -1,7 +1,7 @@
 -- The mini-game roulette from a queue for each type, which skips blocked mini-games and doesn't repeat one until the
--- others came up (marioparty's mp_mini_game_roulette), on Mario Party 1's roulette. The blocked mini-games are this feature's setting.
+-- others came up (mp_lib's mp_mini_game_roulette), on Mario Party 1's roulette. The blocked mini-games are this feature's setting.
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty1"
 local shared = require "mp_mini_game_roulette"
 
@@ -14,7 +14,7 @@ for _, name in ipairs(config.blocked_mini_games or {}) do
   if g then M.blocked[g] = true end
 end
 
--- The US version's code where the hooks are, where the roulette lands and where populate jumps to (see marioparty's
+-- The US version's code where the hooks are, where the roulette lands and where populate jumps to (see mp_lib's
 -- known_code)
 local WORDS = {{0x80043AC4, 0xA0226454}, {0x80043AC8, 0x1A00000F}, {0x80043060, 0x3042000F}, {0x80043064, 0x14400009},
                {0x80042DB0, 0xA243004E}, {0x80043C90, 0x0C01BAE0}}

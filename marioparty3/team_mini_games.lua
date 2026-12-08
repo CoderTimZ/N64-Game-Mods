@@ -1,4 +1,4 @@
--- 2 vs 2 mini-games are team against team (see marioparty's mp_team_mini_games)
+-- 2 vs 2 mini-games are team against team (see mp_lib's mp_team_mini_games)
 local NAME = ...
 local game = require "marioparty3"
 local shared = require "mp_team_mini_games"

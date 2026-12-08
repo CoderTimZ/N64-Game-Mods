@@ -13,7 +13,7 @@ them alongside the game: they watch and change the game as it runs. They don't w
 | Mario Party 3 (US) | `marioparty3` | [Mario Party 3](docs/mario-party-3.md) |
 | Mario Golf (US) | `mariogolf64` | [Mario Golf 64](docs/mario-golf-64.md) |
 
-`marioparty` isn't a game's package: it's the code the three Mario Party packages share. `lib/` has the standard
+`mp_lib` isn't a game's package: it's the code the three Mario Party packages share. `lib/` has the standard
 library modules every package can use (`rmg.json`, `rmg.random`, `rmg.math` and `rmg.test`).
 
 The Game Mods work with the US versions of the games: they rely on where things are in those versions' memory. Custom

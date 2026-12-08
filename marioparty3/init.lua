@@ -1,12 +1,12 @@
 -- Mario Party 3 (US): where the game keeps what the features use, the game's data, its scenes, and what its features
--- share (the board's messages, global message windows, the text helpers). It registers the game with the shared marioparty package (see
+-- share (the board's messages, global message windows, the text helpers). It registers the game with the shared mp_lib package (see
 -- its init.lua), whose mp_* modules have the features every Mario Party game has.
 --
 -- The package matches any ROM named MarioParty3 (custom boards made with PartyPlanner64 are US ROMs with a board
 -- replaced), so the features check that the main code is the US version's (M.is_us()): on other versions the scene
 -- tests are all false (M.scene() is -1), which keeps every feature's hooks from doing anything, and a warning says so
 -- when the game boots. (widescreen checks its own CRC-32 of the main code.)
-local mp = require "marioparty"
+local mp = require "mp_lib"
 
 local M = {}
 
@@ -53,7 +53,7 @@ function M.is_us()
   return true
 end
 
--- (for marioparty: the shared features do nothing on other versions)
+-- (for mp_lib: the shared features do nothing on other versions)
 M.is_known_version = M.is_us
 
 -- The US version's instruction words where the features hook its code, call it or jump to it: the main code's, and
@@ -415,7 +415,7 @@ for name, value in pairs(M.ITEM) do M.ITEM_KEYS[value] = name end
 function M.is_rare(item) return item >= M.ITEM.KOOPA_KARD and item <= M.ITEM.WACKY_WATCH end
 function M.is_common(item) return item >= M.ITEM.MUSHROOM and item < M.ITEM.KOOPA_KARD end
 
--- (for marioparty's send_player_info) "items" (item names, the game keeps them packed) and "itemSlots"
+-- (for mp_lib's send_player_info) "items" (item names, the game keeps them packed) and "itemSlots"
 function M.add_player_items(i, message)
   local names = {}
   for k = 0, 2 do
@@ -426,7 +426,7 @@ function M.add_player_items(i, message)
   message.itemSlots = 3
 end
 
--- (for marioparty's bingo corrections) sets a player's items from item names ("MUSHROOM"), in slot order, or returns
+-- (for mp_lib's bingo corrections) sets a player's items from item names ("MUSHROOM"), in slot order, or returns
 -- false (changing nothing) if one isn't an item. The game keeps them packed: the slots after them are emptied.
 function M.override_items(i, names)
   local items = {}
@@ -712,10 +712,10 @@ function M.booting()
   log.warn("Mario Party 3: this ROM's code isn't Mario Party 3 (US)'s: its Game Mods features are off")
 end
 
--- A new game: its first turn is a new turn (for marioparty's turn_frame), and nobody has landed on a Lucky Space yet
+-- A new game: its first turn is a new turn (for mp_lib's turn_frame), and nobody has landed on a Lucky Space yet
 function M.new_game(scene)
   if scene ~= SCENE.START_BOARD or not M.is_us() then return end
-  state_of("marioparty").current_player_turn = 0
+  state_of("mp_lib").current_player_turn = 0
   S.lucky_counts = {0, 0, 0, 0}
 end
 

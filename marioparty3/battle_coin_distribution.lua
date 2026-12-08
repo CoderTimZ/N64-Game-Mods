@@ -2,7 +2,7 @@
 -- none negative, adding up to at most 1 (if they add up to more, the game's own, with an error). Players tied for a
 -- place share its coins, and a place nobody finished in gives its share to the place above it. What's left over goes
 -- where the game puts a battle's leftover coins.
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 
 local M = {}

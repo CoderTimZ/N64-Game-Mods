@@ -1,7 +1,7 @@
 -- Random Item and Duel Mini-Games: Item Spaces and duels play a random
 -- board's mini-game (from a queue of boards for each, which doesn't repeat one until the others came up), rather than
 -- the board's own
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty2"
 local rrandom = require "rmg.random"
 

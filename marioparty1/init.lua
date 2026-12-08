@@ -1,6 +1,6 @@
 -- Mario Party (US): where the game keeps what the features use, the game's data, and its scenes. It registers the game with the
--- shared marioparty package (see its init.lua), whose mp_* modules have the features every Mario Party game has.
-local mp = require "marioparty"
+-- shared mp_lib package (see its init.lua), whose mp_* modules have the features every Mario Party game has.
+local mp = require "mp_lib"
 
 local M = {}
 
@@ -97,7 +97,7 @@ M.panels = array(PlayerPanel, 4, 0x800D83A8)
 M.temp_heap = {alloc = 0x8003B774, free = 0x8003B798}
 
 M.last_character = mp.CHARACTER.DK
-M.name = "Mario Party" -- (for marioparty's warnings)
+M.name = "Mario Party" -- (for mp_lib's warnings)
 
 -- A board space's view (the board's spaces, while one is loaded)
 function M.space(i)

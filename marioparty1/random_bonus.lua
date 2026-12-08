@@ -1,6 +1,6 @@
--- Random Bonus Stars (marioparty's mp_random_bonus), with Mario Party 1's stats and bonus star messages
+-- Random Bonus Stars (mp_lib's mp_random_bonus), with Mario Party 1's stats and bonus star messages
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty1"
 local shared = require "mp_random_bonus"
 
@@ -20,7 +20,7 @@ local S = state {
 }
 
 -- The US version's code where the hooks are: the message loader's and the text window's (the main code), and where
--- each bonus scene's code (overlays, one for each scene, at the same addresses) loads the stats (see marioparty's
+-- each bonus scene's code (overlays, one for each scene, at the same addresses) loads the stats (see mp_lib's
 -- known_code)
 local MAIN_WORDS = {{0x8005B7E8, 0x27BDFFE0}, {0x8005B7EC, 0xAFBF001C}, {0x8005B7FC, 0x97A40014},
                     {0x8005B800, 0x0C00EDA9}, {0x8005B824, 0x02001021}, {0x8005B828, 0x8FBF001C},

@@ -1,6 +1,6 @@
--- Duels on Any Turn (see marioparty's mp_always_duel): the game decides whether a duel happens at 0x800661AC (v0)
+-- Duels on Any Turn (see mp_lib's mp_always_duel): the game decides whether a duel happens at 0x800661AC (v0)
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 require "marioparty2"
 local shared = require "mp_always_duel"
 

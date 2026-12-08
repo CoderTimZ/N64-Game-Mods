@@ -4,7 +4,7 @@
 -- adds them in its own hooks.
 --
 --   install()  from the game's feature's setup
-local mp = require "marioparty"
+local mp = require "mp_lib"
 
 local M = {}
 
@@ -35,7 +35,7 @@ function M.coins_changed(coins, i)
 end
 
 function M.panel_color_changed(color, i)
-  local cached = state_of("marioparty").cached_color
+  local cached = state_of("mp_lib").cached_color
   if not mp.is_board_scene() or color == mp.game().panels[i].color or color == cached[i + 1] or
      color > mp.PANEL_COLOR.GREEN then
     return
@@ -55,7 +55,7 @@ function M.mini_game_scene_changed(scene)
   local g = mp.game()
   local current = g.data.currentScene
   if current == g.SCENE.MINI_GAME_RESULTS then
-    for i = 1, 4 do state_of("marioparty").cached_color[i] = mp.PANEL_COLOR.NONE end
+    for i = 1, 4 do state_of("mp_lib").cached_color[i] = mp.PANEL_COLOR.NONE end
   end
   if current == g.SCENE.MINI_GAME_RESULTS or mp.is_mini_game_scene(scene) or scene == g.SCENE.MINI_GAME_RULES then
     for i = 0, 3 do mp.send_player_info(i) end

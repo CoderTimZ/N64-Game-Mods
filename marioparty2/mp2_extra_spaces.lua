@@ -1,8 +1,8 @@
 -- The extra spaces, for the extra_spaces, lucky_spaces and reveal_hidden_blocks
 -- features (each loads this module; its setup runs with any of them on): some Blue Spaces become other kinds
--- (marioparty's mp_extra_spaces: extra_spaces' ratios) or Lucky Spaces (lucky_spaces), drawn with textures of their
+-- (mp_lib's mp_extra_spaces: extra_spaces' ratios) or Lucky Spaces (lucky_spaces), drawn with textures of their
 -- own, and the hidden blocks, kept off Lucky Spaces and drawn gold on the last turns (reveal_hidden_blocks).
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty2"
 local shared = require "mp_extra_spaces"
 

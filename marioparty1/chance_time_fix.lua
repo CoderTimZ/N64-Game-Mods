@@ -1,11 +1,11 @@
--- Chance Time picks two different players when two are the same character (see marioparty's mp_chance_time_fix)
+-- Chance Time picks two different players when two are the same character (see mp_lib's mp_chance_time_fix)
 local NAME = ...
 require "marioparty1"
 local shared = require "mp_chance_time_fix"
 
 local M = {}
 
--- The US version's Chance Time code where the hooks are (an overlay: see marioparty's known_code)
+-- The US version's Chance Time code where the hooks are (an overlay: see mp_lib's known_code)
 local WORDS = {{0x800FC830, 0xA02412E0}, {0x800FC834, 0x0803F288}, {0x800FE1A0, 0xA02412E1}, {0x800FE1A4, 0x0803F8E4}}
 
 function M.setup() shared.install(0x800FC830, 0x800FE1A0, NAME, WORDS) end

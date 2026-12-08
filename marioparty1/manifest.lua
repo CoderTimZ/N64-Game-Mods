@@ -2,7 +2,7 @@
 --
 -- It matches any ROM named MarioParty: custom boards made with PartyPlanner64 are the US ROM with a board replaced,
 -- with an MD5 and usually a header CRC of their own. The features that hook the
--- game's code check that it's the US version's where they hook (marioparty's known_code), and are off with a warning
+-- game's code check that it's the US version's where they hook (mp_lib's known_code), and are off with a warning
 -- where it isn't; the ones that only use the game's data stay on.
 
 -- Each character's team, for the Teams group
@@ -61,7 +61,7 @@ return {
     {md5 = "8BC2712139FBF0C56C8EA835802C52DC"}, -- Mario Party (U)
     {name = "MarioParty"},                      -- ROM hacks of it, as custom boards
   },
-  requires = {"marioparty"},
+  requires = {"mp_lib"},
   server = "bingo_url",
   features = {
     {id = "configured_characters", name = "Set Characters",

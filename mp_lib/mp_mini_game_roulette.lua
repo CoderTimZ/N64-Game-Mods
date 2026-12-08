@@ -9,7 +9,7 @@
 --       the roulette lands on at f.land_on (in register f.register), so it lands on that next one. Draws from the
 --       random stream of the module whose handler calls it.
 --   state_of("mp_mini_game_roulette").queues: each type's queue (rmg.random's stream), by the type's number as text
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local rrandom = require "rmg.random"
 
 local M = {}

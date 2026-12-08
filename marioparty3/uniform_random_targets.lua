@@ -4,7 +4,7 @@
 -- something to steal: the game favors the leader for stars, and for coins always picks the lowest-ranked opponent with
 -- coins.
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 
 local M = {}

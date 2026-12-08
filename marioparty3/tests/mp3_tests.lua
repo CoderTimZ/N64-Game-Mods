@@ -2,7 +2,7 @@
 -- are in mp3w_tests), plus tests of the features it didn't cover. ROM "Mario Party 3 (U) [!].z64"; each test says the
 -- settings (N64TEST_CONFIG) it's for. States the tests make are saved under names of their own (mp3-lua-*).
 local t = require "rmg.test"
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 local json = require "rmg.json"
 -- (feature modules, for their functions: they load with their features off, without their hooks)
@@ -1734,7 +1734,7 @@ local function custom_board()
   t.wait(60)
   t.screenshot("custom board, the next round")
   local off = {}
-  for feature in pairs(t.state().marioparty.unknown_code) do off[#off + 1] = feature end
+  for feature in pairs(t.state().mp_lib.unknown_code) do off[#off + 1] = feature end
   table.sort(off)
   local expected = {}
   for id in string.gmatch(arg_value("off") or "", "[^,]+") do expected[#expected + 1] = id end
@@ -1798,7 +1798,7 @@ local function bingo_messages()
 
   -- The cards
   from_site({type = "cards", cards = bingo_cards()})
-  local mp_state = state_of("marioparty")
+  local mp_state = state_of("mp_lib")
   local names = {}
   for key, name in pairs(mp_state.card_names) do names[#names + 1] = key .. " = " .. name end
   t.note("Cards: ", list(mp_state.cards, function(c)

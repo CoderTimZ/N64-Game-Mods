@@ -12,7 +12,7 @@
 -- closes them, or all at once when the board does, and their numbers are reused, so a window only counts as the counter
 -- while it still has the sprite group it was made with (window + 108).
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 
 local M = {}

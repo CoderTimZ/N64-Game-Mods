@@ -1,6 +1,6 @@
 -- Chance Time's "all coins" and "all stars" swap the two players' coins or stars
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 
 local M = {}

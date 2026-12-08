@@ -1,4 +1,4 @@
--- The player in last place hits two dice blocks (see marioparty's mp_last_place_double_roll)
+-- The player in last place hits two dice blocks (see mp_lib's mp_last_place_double_roll)
 require "marioparty3"
 local shared = require "mp_last_place_double_roll"
 

@@ -12,7 +12,7 @@
 --       stats are loaded, by scene ([scene] = {{address, word}, ...}: mp.known_code; the stats stay the game's on other
 --       code).
 --   state_of("mp_random_bonus").bonus: the bonus stars picked, in the game's order (when there are 3 or more)
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local rrandom = require "rmg.random"
 
 local M = {}

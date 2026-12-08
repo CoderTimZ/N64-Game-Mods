@@ -2,7 +2,7 @@
 -- didn't cover. The runs and their settings (N64TEST_CONFIG) are in the D tests' configs (test/mp2-config*.json); see
 -- each test.
 local t = require "rmg.test"
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty2"
 local custom = require "mp_custom_spaces"
 local json = require "rmg.json"
@@ -1138,7 +1138,7 @@ local function lucky_results_column()
     t.screenshot("detailed results, Right " .. n)
   end
   if V().hack_rom then -- (the column is off: the results screen's code isn't the US version's)
-    local warned = t.state().marioparty.unknown_code["lucky_spaces (its results column)"]
+    local warned = t.state().mp_lib.unknown_code["lucky_spaces (its results column)"]
     t.note("Test ROM: the column's warning ", warned and "given" or "not given")
     t.check(r.group == 13 and warned, "On the test ROM, the icon group is " .. tostring(r.group) ..
             " sprites (13 without the column), warned: " .. tostring(warned))
@@ -1587,7 +1587,7 @@ local function bingo_messages()
 
   -- The cards
   from_site({type = "cards", cards = bingo_cards()})
-  local mp_state = state_of("marioparty")
+  local mp_state = state_of("mp_lib")
   local names = {}
   for key, name in pairs(mp_state.card_names) do names[#names + 1] = key .. " = " .. name end
   t.note("Cards: ", list(mp_state.cards, function(c)
@@ -2023,7 +2023,7 @@ end
 local function hack_rom()
   local v = V()
   local hack = v.hack_rom
-  local warned = t.state().marioparty.unknown_code
+  local warned = t.state().mp_lib.unknown_code
   local names = {}
   for f in pairs(warned) do names[#names + 1] = f end
   table.sort(names)
@@ -2058,7 +2058,7 @@ local function hack_rom()
   local carried = #items[3] == 1 and players[2].item == ITEM.NONE
   t.note("A Boo Bell stored for P3: slot ", item_name(players[2].item), ", items ", items_text(2))
   if carried == hack then problems[#problems + 1] = carried and "carry_three_items is on" or "carry_three_items is off" end
-  if hack and not t.state().marioparty.unknown_code.carry_three_items then
+  if hack and not t.state().mp_lib.unknown_code.carry_three_items then
     problems[#problems + 1] = "no carry_three_items warning after the state loaded"
   end
   while #items[3] > 0 do table.remove(items[3]) end
@@ -2068,7 +2068,7 @@ local function hack_rom()
   t.check(target ~= nil, "No Lucky Space can be reached in one step")
   local r = land_with(function(i) force_landing(i, target) end, SP.BLUE)
   local got_item = #items[1] > 0 or players[0].item ~= ITEM.NONE
-  local items_warned = t.state().marioparty.unknown_code["lucky_spaces (its items)"] == true
+  local items_warned = t.state().mp_lib.unknown_code["lucky_spaces (its items)"] == true
   t.note("Lucky Space: ", describe_landing(r), "; P1's items ", items_text(0), "; the items' warning ",
          items_warned and "given" or "not given")
   if r.landed_on ~= target then problems[#problems + 1] = "P1 landed on " .. r.landed_on .. ", not " .. target end

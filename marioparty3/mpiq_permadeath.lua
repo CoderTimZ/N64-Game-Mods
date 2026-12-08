@@ -1,6 +1,6 @@
 -- In M.P.I.Q., a player who answers wrong can't answer again, unless all four are out
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 
 local M = {}

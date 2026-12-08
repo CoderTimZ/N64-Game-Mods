@@ -1,5 +1,5 @@
 -- A human player pressing one of some buttons by itself plays their character's voice
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 
 local M = {}

@@ -1,6 +1,6 @@
--- Some Blue Spaces become other kinds (marioparty's mp_extra_spaces, on Mario Party 1's board): the settings' ratios
+-- Some Blue Spaces become other kinds (mp_lib's mp_extra_spaces, on Mario Party 1's board): the settings' ratios
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty1"
 local shared = require "mp_extra_spaces"
 
@@ -18,7 +18,7 @@ end
 M.options = {ratios = M.ratios, is_solid = game.is_solid, BLUE = SP.BLUE, keep = {[SP.STAR] = true},
              min_type = SP.INVISIBLE, max_type = SP.BOWSER}
 
--- The US version's code where the hooks are (see marioparty's known_code)
+-- The US version's code where the hooks are (see mp_lib's known_code)
 local WORDS = {{0x8004BA04, 0x27BDFF68}, {0x8004BA08, 0xAFBF008C}, {0x8004CA28, 0x52200030}, {0x8004CA2C, 0x00162400}}
 
 function M.setup()

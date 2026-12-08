@@ -2,7 +2,7 @@
 -- messages as they're loaded), team scores before the player panels, which come last.
 -- Custom boards made with PartyPlanner64 are US ROMs with boards' overlays replaced (each with its own MD5), so any ROM
 -- named MarioParty2 is matched: the features that hook or patch the game's code check its words where they do (off,
--- with a warning, where it isn't the US version's: see marioparty's known_code); those that only use the game's data
+-- with a warning, where it isn't the US version's: see mp_lib's known_code); those that only use the game's data
 -- stay on.
 
 -- Each character's team, for the Teams group
@@ -62,7 +62,7 @@ return {
     {md5 = "04840612A35ECE222AFDB2DFBF926409"}, -- Mario Party 2 (U)
     {name = "MarioParty2"},                     -- (custom boards and other hacks: see above)
   },
-  requires = {"marioparty"},
+  requires = {"mp_lib"},
   server = "bingo_url",
   features = {
     {id = "configured_characters", name = "Set Characters",

@@ -1,5 +1,5 @@
 -- After the final results, the next board starts, with the same players and settings
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 
 local M = {}

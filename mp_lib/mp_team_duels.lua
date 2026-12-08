@@ -10,7 +10,7 @@
 --   install(duel, give_back, feature, words)  addresses (give_back: nil if none), from the game's feature's setup.
 --       feature, words (optional): the feature's id and the known code's words where it hooks (mp.known_code: the
 --       hooks do nothing on other code)
-local mp = require "marioparty"
+local mp = require "mp_lib"
 
 local M = {}
 

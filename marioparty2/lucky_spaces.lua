@@ -2,7 +2,7 @@
 -- player has room) or more coins than a Blue Space, and counts for the Lucky Star. mp2_extra_spaces makes them and draws
 -- them; the detailed results' Lucky Spaces column is lucky_results_column's.
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty2"
 local spaces = require "mp2_extra_spaces"
 local column = require "lucky_results_column"

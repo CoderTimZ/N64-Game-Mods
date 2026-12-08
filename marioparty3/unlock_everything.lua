@@ -1,5 +1,5 @@
 -- Every mini-game, the Super Hard computer level and Waluigi's Island are unlocked, without changing the save
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 
 local M = {}

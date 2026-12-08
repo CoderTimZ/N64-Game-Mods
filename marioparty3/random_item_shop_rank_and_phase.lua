@@ -2,7 +2,7 @@
 -- how far into the game it is. The phase is that of a random turn, so each
 -- phase is as likely as the turns it covers. Each visit picks once, for both.
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 
 local M = {}

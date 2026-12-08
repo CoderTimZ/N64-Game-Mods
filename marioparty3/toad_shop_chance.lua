@@ -1,6 +1,6 @@
 -- How often a shop is Toad's rather than Baby Bowser's
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 
 local M = {}

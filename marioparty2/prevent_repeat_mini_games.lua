@@ -1,7 +1,7 @@
 -- The mini-game roulette from a queue for each type, which skips blocked mini-games and doesn't repeat one until the
--- others came up (marioparty's mp_mini_game_roulette), on Mario Party 2's roulette. The blocked mini-games are this feature's setting.
+-- others came up (mp_lib's mp_mini_game_roulette), on Mario Party 2's roulette. The blocked mini-games are this feature's setting.
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty2"
 local shared = require "mp_mini_game_roulette"
 

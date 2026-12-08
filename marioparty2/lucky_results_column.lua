@@ -5,7 +5,7 @@
 -- and the game changes its text as the screen scrolls), and Toad's description of the cursor's column. With the Lucky
 -- Spaces column there are 13: from Red Spaces on, column c is the game's column c - 1. Its icon is a 14th sprite, made
 -- from the Blue Spaces icon, and its numbers share Coins' window, which is never shown with it either.
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty2"
 
 local M = {}

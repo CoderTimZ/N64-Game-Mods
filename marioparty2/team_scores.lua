@@ -1,7 +1,7 @@
--- Teammates share coins and stars (marioparty's mp_team_scores, with the board's Boo routine hooked so Boo can't steal
+-- Teammates share coins and stars (mp_lib's mp_team_scores, with the board's Boo routine hooked so Boo can't steal
 -- from the player's team), and a player can't duel a teammate (mp_team_duels). Mario Party 2 has no scenes of its own that lock or disable the syncing.
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty2"
 local shared = require "mp_team_scores"
 local duels = require "mp_team_duels"

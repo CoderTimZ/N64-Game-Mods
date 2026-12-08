@@ -1,7 +1,7 @@
--- The bingo page's player panels (marioparty's mp_player_info), sent to the bingo
--- site (marioparty's send_message).
+-- The bingo page's player panels (mp_lib's mp_player_info), sent to the bingo
+-- site (mp_lib's send_message).
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty1"
 local shared = require "mp_player_info"
 
@@ -12,7 +12,7 @@ function M.setup()
   on_exec(0x800FB158, M.final_results_sent)
 end
 
--- The US version's final results code where the hook is (an overlay: see marioparty's known_code)
+-- The US version's final results code where the hook is (an overlay: see mp_lib's known_code)
 local WORDS = {{0x800FB158, 0x0C018D54}, {0x800FB15C, 0x24040002}}
 
 -- The bingo page gets the players' stars with the bonus stars, which the final results add (in the loop ending here)

@@ -1,7 +1,7 @@
 -- An Item Shop sometimes sells another game phase's or rank's items.
 -- random_item_shop_rank_and_phase replaces it when both are on.
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 
 local M = {}

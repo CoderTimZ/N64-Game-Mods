@@ -10,7 +10,7 @@
 --       spaces keep, like STAR), min_type and max_type (the space types the board can have).
 --   get(i): space i's custom value (EXTRA_SPACE.DEFAULT if none), board(): the board they're for (-1:
 --   none yet). state_of("mp_extra_spaces").spaces[i + 1] is space i's.
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local rrandom = require "rmg.random"
 
 local M = {}

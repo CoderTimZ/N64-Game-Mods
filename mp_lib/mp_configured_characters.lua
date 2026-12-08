@@ -4,7 +4,7 @@
 -- mp_chance_time_fix).
 --
 --   install()  from the game's feature's setup
-local mp = require "marioparty"
+local mp = require "mp_lib"
 
 local M = {}
 

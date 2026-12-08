@@ -6,7 +6,7 @@
 --               change in a way syncing teammates would count twice. o.boo: the game has data.booRoutinePtr (Mario
 --               Party 2 and 3), the board's Boo routine, which is hooked while the board runs so Boo can't steal from
 --               the player's team.
-local mp = require "marioparty"
+local mp = require "mp_lib"
 
 local M = {}
 

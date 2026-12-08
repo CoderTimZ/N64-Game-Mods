@@ -1,12 +1,12 @@
--- How fast the board map scrolls (see marioparty's mp_map_scroll_speed)
+-- How fast the board map scrolls (see mp_lib's mp_map_scroll_speed)
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 require "marioparty1"
 local shared = require "mp_map_scroll_speed"
 
 local M = {}
 
--- The US version's code where the hook is (see marioparty's known_code)
+-- The US version's code where the hook is (see mp_lib's known_code)
 local WORDS = {{0x80058F5C, 0x0C012E0E}, {0x80058F60, 0x00000000}}
 
 function M.setup()

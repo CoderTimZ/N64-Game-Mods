@@ -1,7 +1,7 @@
 -- A Battle Space becomes a Blue Space once its battle is played: an extra space
 -- (mp3_extra_spaces draws the spaces as they are, and keeps it blue for the rest of the game)
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 require "mp3_extra_spaces"
 

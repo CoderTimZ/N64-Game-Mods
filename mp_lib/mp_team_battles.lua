@@ -4,7 +4,7 @@
 --
 --   install(battle, feature, words)  its address, from the game's feature's setup. feature, words (optional): the
 --       feature's id and the known code's words where it hooks (mp.known_code: the hook does nothing on other code)
-local mp = require "marioparty"
+local mp = require "mp_lib"
 
 local M = {}
 

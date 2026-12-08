@@ -2,7 +2,7 @@
 -- settings' weights
 local NAME = ...
 local game = require "marioparty1"
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local rrandom = require "rmg.random"
 
 local M = {}
@@ -16,7 +16,7 @@ M.weights = {
   [B.WARP] = config.block_weight_warp or 0, [B.NORMAL] = config.block_weight_normal or 0,
 }
 
--- The US version's code where the hook is (see marioparty's known_code)
+-- The US version's code where the hook is (see mp_lib's known_code)
 local WORDS = {{0x80040828, 0x3050001F}, {0x8004082C, 0x1600000E}}
 
 function M.setup()

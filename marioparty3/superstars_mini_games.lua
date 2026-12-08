@@ -10,7 +10,7 @@
 -- from the bingo site, on every netplay machine at the same frame). Then the rules screen and the mini-game are
 -- skipped: the results screen (or, for a duel, the board) gets the entered results.
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 local json = require "rmg.json"
 local rrandom = require "rmg.random"
@@ -103,7 +103,7 @@ local NAME_SLOT_SIZE = 64 -- Each roulette entry's name, in the buffer
 
 local PHASE = {NONE = 0, SELECTED = 1, WAITING = 2, READY = 3}
 
--- The US version's code where the hooks are and that they call (see marioparty's known_code): the main code's
+-- The US version's code where the hooks are and that they call (see mp_lib's known_code): the main code's
 -- (checked as the game boots), and the boards' shared code's (overlay 128, with the global message's: after the board
 -- scene checks)
 local MAIN_CODE = game.code(0x80035BD8, 0x8005B43C, 0x80035AA8, 0x80048128, 0x8004A994, 0x800039A4, 0x8004A950)
@@ -245,7 +245,7 @@ end
 -- for duels})
 function M.server_message(text)
   local message = json.decode(text)
-  if type(message) ~= "table" or message == json.null then return end -- (marioparty logs it)
+  if type(message) ~= "table" or message == json.null then return end -- (mp_lib logs it)
   if message.type == "cards" then
     if S.phase ~= PHASE.NONE then M.send_info() end
   elseif message.type == "superstars-results" then

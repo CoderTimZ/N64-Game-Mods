@@ -7,7 +7,7 @@
 --       check (optional): an address that has check_value when that function is loaded (another overlay can be at
 --       its address); feature, words (optional): the feature's id and the known code's words where it hooks
 --       (mp.known_code: the hooks do nothing on other code)
-local mp = require "marioparty"
+local mp = require "mp_lib"
 
 local M = {}
 

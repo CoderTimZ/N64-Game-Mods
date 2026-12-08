@@ -1,11 +1,11 @@
 -- The spaces the features change for the extra_spaces, lucky_spaces,
 -- reveal_hidden_blocks and single_use_battle_spaces features (each loads this module; its setup runs with any of them
--- on): Blue Spaces turned into other kinds (marioparty's mp_extra_spaces: extra_spaces' ratios) or Lucky Spaces
+-- on): Blue Spaces turned into other kinds (mp_lib's mp_extra_spaces: extra_spaces' ratios) or Lucky Spaces
 -- (lucky_spaces), used Battle Spaces turned blue (single_use_battle_spaces), and the hidden blocks, kept off Lucky
 -- Spaces and drawn gold on the last turns (reveal_hidden_blocks). Lucky Spaces and the revealed blocks are drawn with
 -- textures of their own; landing on a Lucky Space gives more coins than a Blue Space, or works as an Item Space.
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 local shared = require "mp_extra_spaces"
 

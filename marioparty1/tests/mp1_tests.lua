@@ -3,7 +3,7 @@
 -- each test. Fixtures the D tests made with the D plugin's state are made again here (make_custom_spaces_state,
 -- make_bonus_state) under names of their own, so run a maker before the tests that load its state.
 local t = require "rmg.test"
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty1"
 local custom = require "mp_custom_spaces"
 local json = require "rmg.json"
@@ -1773,7 +1773,7 @@ local function bingo_messages()
 
   -- The cards
   from_site({type = "cards", cards = bingo_cards()})
-  local mp_state = state_of("marioparty")
+  local mp_state = state_of("mp_lib")
   local names = {}
   for key, name in pairs(mp_state.card_names) do names[#names + 1] = key .. " = " .. name end
   t.note("Cards: ", list(mp_state.cards, function(c)
@@ -1942,7 +1942,7 @@ local US_MD5 = "8BC2712139FBF0C56C8EA835802C52DC"
 local STATE_HACK_DK_TURN_1 = "TestStates/mp1-lua-hack-dk-turn1.st"
 local STATE_HACK_DK_TURN_1_CUSTOM = "TestStates/mp1-lua-hack-dk-turn1-custom.st"
 
-local function unknown_code() return t.state().marioparty.unknown_code end
+local function unknown_code() return t.state().mp_lib.unknown_code end
 local function warned_list()
   local list = {}
   for feature in pairs(unknown_code()) do list[#list + 1] = feature end

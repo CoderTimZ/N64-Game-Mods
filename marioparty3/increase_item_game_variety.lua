@@ -1,6 +1,6 @@
 -- The item mini-games have 5 random common items
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 local rrandom = require "rmg.random"
 

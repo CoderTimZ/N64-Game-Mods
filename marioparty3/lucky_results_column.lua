@@ -5,7 +5,7 @@
 -- Spaces column there are 14: from Red Spaces on, column c is the game's column c - 1. The Lucky Spaces column's icon
 -- is a 14th sprite, made from the Blue Spaces icon.
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 
 local M = {}

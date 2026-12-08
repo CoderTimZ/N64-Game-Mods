@@ -1,6 +1,6 @@
--- Teammates share coins and stars (marioparty's mp_team_scores, with Mario Party 1's cases)
+-- Teammates share coins and stars (mp_lib's mp_team_scores, with Mario Party 1's cases)
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty1"
 local shared = require "mp_team_scores"
 
@@ -9,7 +9,7 @@ local SCENE = game.SCENE
 
 local S = state {coins_equalizing = false} -- In the Bowser Space event that sets everyone's coins to the average
 
--- The US version's code where the hooks are: the Bowser Space event's and the Boo scene's (overlays: see marioparty's
+-- The US version's code where the hooks are: the Bowser Space event's and the Boo scene's (overlays: see mp_lib's
 -- known_code). The hooks that only use the game's data (coins, stars, scenes) stay on with other code.
 local BOWSER_WORDS = {{0x800F6AF8, 0x27BDFFD8}, {0x800F6AFC, 0xAFBF0024}}
 local BOO_WORDS = {{0x800F7628, 0x8FBF0044}, {0x800F762C, 0x8FB40040}, {0x800F890C, 0x842232B8},

@@ -3,7 +3,7 @@
 --
 --   install(scroll, multiplier, feature, words)  from the game's feature's setup (a multiplier of 1 changes nothing: no
 --       hook). feature, words (optional): the feature's id and the known code's words where it hooks (mp.known_code)
-local mp = require "marioparty"
+local mp = require "mp_lib"
 
 local M = {}
 

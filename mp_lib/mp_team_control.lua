@@ -3,7 +3,7 @@
 --
 --   install(disabled)  from the game's feature's setup. disabled(): the feature's function, whether everyone has to
 --                      press buttons themselves (in some scenes).
-local mp = require "marioparty"
+local mp = require "mp_lib"
 
 local M = {}
 

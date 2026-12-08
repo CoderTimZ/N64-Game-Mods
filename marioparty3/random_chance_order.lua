@@ -1,6 +1,6 @@
 -- Chance Time's three blocks stop in a random order
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 local rrandom = require "rmg.random"
 

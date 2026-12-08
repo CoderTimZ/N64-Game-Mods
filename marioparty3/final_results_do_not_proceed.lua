@@ -1,6 +1,6 @@
 -- The final results stay until someone presses A and Z together
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 
 local M = {}

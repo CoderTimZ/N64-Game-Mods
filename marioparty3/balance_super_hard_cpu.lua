@@ -1,7 +1,7 @@
 -- Super Hard computers play some mini-games at a lower level, and computers teamed with a human play like a computer's
 -- partner
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 
 local M = {}

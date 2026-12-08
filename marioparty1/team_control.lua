@@ -1,4 +1,4 @@
--- A human's controller plays for their computer teammates (marioparty's mp_team_control), except in the game setup
+-- A human's controller plays for their computer teammates (mp_lib's mp_team_control), except in the game setup
 -- and the final results
 local game = require "marioparty1"
 local shared = require "mp_team_control"

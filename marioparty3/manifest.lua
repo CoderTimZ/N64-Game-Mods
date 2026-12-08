@@ -96,7 +96,7 @@ return {
     {md5 = "F45CA74E738C2261D7A7303463120DCF"}, -- Mario Party 3 - Shiver Blossom Shore Fix (a PartyPlanner64 board)
     {name = "MarioParty3"},                     -- (custom boards; other versions have their features off)
   },
-  requires = {"marioparty"},
+  requires = {"mp_lib"},
   server = "bingo_url",
   features = {
     {id = "configured_characters", name = "Set Characters",

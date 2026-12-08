@@ -1,4 +1,4 @@
--- Players go by their bingo cards' names (marioparty's bingo_card_name), in their characters' colors (TEXT_COLORS).
+-- Players go by their bingo cards' names (mp_lib's bingo_card_name), in their characters' colors (TEXT_COLORS).
 -- A character's name by itself, maybe in a color, is the player's: the game shows these
 -- alone and inserts them into other messages as <1>-<5>, so changing them covers player names everywhere without
 -- touching any other text. Then the message's colors (text_color) become the window's color codes.
@@ -10,12 +10,12 @@
 -- used again for other text (like the mini-game help's pages) without being made again. Then the names in the
 -- message, and in its arguments (<1>-<5>), get their colors.
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 
 local M = {}
 
--- The US version's code where the hooks are and that they call (see marioparty's known_code)
+-- The US version's code where the hooks are and that they call (see mp_lib's known_code)
 local CODE = game.code(0x8005AF8C, 0x8005B43C, 0x8006022C, 0x8005B6BC, 0x8005C060)
 
 local S = state {
@@ -289,7 +289,7 @@ function M.change_message(id, text)
   text = player_name(text)
   -- Last Five Turns: the standings. The game shows first and last place outlined, in yellow and red; with the bingo
   -- names in their own colors, they're plain like second and third place.
-  if (id == 0x4301 or id == 0x4304) and not empty(state_of("marioparty").card_names) then
+  if (id == 0x4301 or id == 0x4304) and not empty(state_of("mp_lib").card_names) then
     text = game.window_text(id == 0x4301 and "<1> is first!" or "And <1> is in last place.")
   end
   if S.message_window >= 0 then return colorize(S.message_window, text) end

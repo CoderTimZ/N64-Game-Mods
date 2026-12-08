@@ -4,7 +4,7 @@
 -- one): this picks a player with that character who isn't the other one instead, and the game uses those players after
 -- it.
 local NAME = ...
-local mp = require "marioparty"
+local mp = require "mp_lib"
 local game = require "marioparty3"
 
 local M = {}

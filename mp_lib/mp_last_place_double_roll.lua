@@ -2,7 +2,7 @@
 -- many dice blocks they hit from data.numberOfRolls.
 --
 --   install()  from the game's feature's setup
-local mp = require "marioparty"
+local mp = require "mp_lib"
 
 local M = {}
 
