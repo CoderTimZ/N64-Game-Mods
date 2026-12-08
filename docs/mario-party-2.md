@@ -25,6 +25,7 @@ isn't.
 | [Lucky Spaces](#lucky-spaces) | `lucky_spaces` | off |
 | [Reveal Hidden Blocks](#reveal-hidden-blocks) | `reveal_hidden_blocks` | off |
 | [Map Scroll Speed](#map-scroll-speed) | `map_scroll_speed` | off |
+| [No Black Bars on the Board](#no-black-bars-on-the-board) | `no_board_black_bars` | off |
 | [Rank by Bingo Score](#rank-by-bingo-score) | `rank_players_by_bingo_score` | off |
 | [Chance Time with the Same Characters](#chance-time-with-the-same-characters) | `chance_time_fix` | on |
 | [Connect to Bingo](#connect-to-bingo) | `connect_to_bingo` | off |
@@ -167,6 +168,14 @@ How fast the board map scrolls.
 | Multiplier | `map_scroll_speed_multiplier` | number, 0.1 to 10 | 1 |
 
 The multiplier is the scroll speed as a multiple of the normal one: 2 scrolls twice as fast.
+
+### No Black Bars on the Board
+
+Id: `no_board_black_bars`, off by default.
+
+The board fills the screen. The game crops its view of the board with a black border, 16 pixels wide at the sides and
+12 high at the top and bottom; this removes it. The wipes that close and open the board's view still work, reaching
+the screen's edges.
 
 ## Items
 

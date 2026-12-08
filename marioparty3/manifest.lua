@@ -247,6 +247,10 @@ return {
      settings = {
        {id = "map_scroll_speed_multiplier", name = "Multiplier", type = "number", min = 0.1, max = 10, step = 0.1,
         default = 1, description = "The scroll speed as a multiple of the normal one: 2 scrolls twice as fast."}}},
+    {id = "no_board_black_bars", name = "No Black Bars on the Board",
+     description = "The board fills the screen: the game crops its view of the board with a black border (16 " ..
+                   "pixels at the sides, 12 at the top and bottom), which this removes. The wipes that close and " ..
+                   "open the board's view work as before."},
     {id = "increase_item_game_variety", name = "Item Mini-Game Variety",
      description = "The item mini-games offer 5 different random common items (never the Koopa Kard, Barter Box, " ..
                    "Lucky Charm or Wacky Watch)."},
@@ -381,7 +385,8 @@ return {
     {name = "Chance Time",
      items = {"chance_time_fix", "random_chance_order", "chance_swap_instead_of_transfer", "chance_prize_replace"}},
     {name = "Quality of Life",
-     items = {"widescreen", "sharper_custom_board_maps", "turn_counter", "map_scroll_speed", "enhanced_taunts",
+     items = {"widescreen", "sharper_custom_board_maps", "turn_counter", "map_scroll_speed", "no_board_black_bars",
+              "enhanced_taunts",
               "final_results_do_not_proceed", "auto_start_next_board", "unlock_everything",
               "save_state_before_each_player_turn"}},
     {name = "Bingo",

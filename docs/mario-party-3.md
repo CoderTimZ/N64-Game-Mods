@@ -34,6 +34,7 @@ that the game's main code is the US version's, and stay off, with a warning in t
 | [Single-Use Battle Spaces](#single-use-battle-spaces) | `single_use_battle_spaces` | off |
 | [Unlock Everything](#unlock-everything) | `unlock_everything` | off |
 | [Map Scroll Speed](#map-scroll-speed) | `map_scroll_speed` | off |
+| [No Black Bars on the Board](#no-black-bars-on-the-board) | `no_board_black_bars` | off |
 | [Item Mini-Game Variety](#item-mini-game-variety) | `increase_item_game_variety` | off |
 | [Item Shop Variety](#item-shop-variety) | `increase_item_shop_variety` | off |
 | [Toad's Shop Chance](#toads-shop-chance) | `toad_shop_chance` | off |
@@ -208,6 +209,14 @@ How fast the board map scrolls.
 | Multiplier | `map_scroll_speed_multiplier` | number, 0.1 to 10 | 1 |
 
 The multiplier is the scroll speed as a multiple of the normal one: 2 scrolls twice as fast.
+
+### No Black Bars on the Board
+
+Id: `no_board_black_bars`, off by default.
+
+The board fills the screen. The game crops its view of the board with a black border, 16 pixels wide at the sides and
+12 high at the top and bottom; this removes it. The wipes that close and open the board's view still work, reaching
+the screen's edges.
 
 ### Uniform Random Targets
 

@@ -124,6 +124,10 @@ return {
      settings = {
        {id = "map_scroll_speed_multiplier", name = "Multiplier", type = "number", min = 0.1, max = 10, step = 0.1,
         default = 1, description = "The scroll speed as a multiple of the normal one: 2 scrolls twice as fast."}}},
+    {id = "no_board_black_bars", name = "No Black Bars on the Board",
+     description = "The board fills the screen: the game crops its view of the board with a black border (16 " ..
+                   "pixels at the sides, 12 at the top and bottom), which this removes. The wipes that close and " ..
+                   "open the board's view work as before."},
     {id = "rank_players_by_bingo_score", name = "Rank by Bingo Score",
      description = "Ranks the players on the board and at the end of the game by their bingo cards instead of " ..
                    "by stars and coins: " ..
@@ -165,7 +169,8 @@ return {
     {name = "Rules",
      items = {"block_weights", "extra_spaces", "prevent_repeat_mini_games", "random_bonus",
               "chance_time_fix"}},
-    {name = "Quality of Life", items = {"map_scroll_speed", "save_state_before_each_player_turn"}},
+    {name = "Quality of Life", items = {"map_scroll_speed", "no_board_black_bars",
+                                         "save_state_before_each_player_turn"}},
     {name = "Bingo", items = {"connect_to_bingo", "player_info", "rank_players_by_bingo_score"}},
   },
 }

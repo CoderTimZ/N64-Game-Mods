@@ -30,7 +30,8 @@ Most features are off until you turn them on, so the games play as normal. Some 
   Superstars mini-games.
 - **Spaces, bonus stars and mini-games:** turn Blue Spaces into other kinds, add Lucky Spaces (Mario Party 2 and 3),
   pick random bonus stars, and keep the mini-game roulette from repeating mini-games or choosing ones you've blocked.
-- **Board:** faster map scrolling, duels on any turn, and a double roll for the player in last place.
+- **Board:** faster map scrolling, the board without its black border, duels on any turn, and a double roll for the
+  player in last place.
 - **Mario Party 3:** widescreen (16:9), sharper maps on custom boards, a turn counter, and changes to items, Chance Time
   and mini-games.
 - **Mario Golf:** the shot's real percentages, more even meet areas, and an automatic impact press.
