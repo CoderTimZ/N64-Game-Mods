@@ -5,7 +5,11 @@
 --               whether teammates' scores stay as they are (like a Chance Time between teammates), and whether scores
 --               change in a way syncing teammates would count twice. o.boo: the game has data.booRoutinePtr (Mario
 --               Party 2 and 3), the board's Boo routine, which is hooked while the board runs so Boo can't steal from
---               the player's team.
+--               the player's team. o.counts_star(i, stars) (optional): whether a write of player i's stars counts (false:
+--               it's a bonus star the team was given already, and the stars stay).
+--   team_bonus_stars(i)  the bonus stars player i's team wins at the end of the game: each one once, however many of
+--               its players win it (teammates' most coins are kept the same, so they always tie for the Coin Star). The
+--               games give each winner their own: each game's feature gives every player their team's instead.
 local mp = require "mp_lib"
 
 local M = {}
@@ -48,6 +52,7 @@ function M.stars_written(stars, i)
   if not mp.is_score_scene() then return end
   local players = mp.game().players
   if locked() then return players[i].stars end
+  if feature.counts_star ~= nil and not feature.counts_star(i, stars) then return players[i].stars end
   if disabled() then return end
   for _, t in ipairs(mp.teammates(i)) do players[t].stars = stars end
 end
@@ -67,6 +72,47 @@ function M.turn_started(index)
     players[t].coins = players[index].coins
     players[t].stars = players[index].stars
   end
+end
+
+-- --- Bonus stars ---
+
+-- (the stats are compared as the games do: signed)
+local function signed(v) return v >= 0x80000000 and v - 0x100000000 or v end
+
+-- The bonus stars given at the end of the game (bonus star types): random_bonus's picks, or the game's own
+function M.bonus_types()
+  local picked = config.random_bonus and state_of("mp_random_bonus")
+  if picked and #picked.bonus >= 3 then return {picked.bonus[1], picked.bonus[2], picked.bonus[3]} end
+  local B = mp.game().BONUS
+  return {B.MINI_GAME, B.COIN, B.HAPPENING}
+end
+
+-- The players who win a bonus star: those with the most of its stat (each of them in a tie), nobody in a 4-way tie
+function M.bonus_winners(type)
+  local g = mp.game()
+  local best, winners = nil, {}
+  for i = 0, 3 do
+    local v = signed(g.bonus_stat(i, type))
+    if best == nil or v > best then
+      best, winners = v, {i}
+    elseif v == best then
+      winners[#winners + 1] = i
+    end
+  end
+  return #winners < 4 and winners or {}
+end
+
+function M.team_bonus_stars(i)
+  local team, count = mp.team(i), 0
+  for _, type in ipairs(M.bonus_types()) do
+    for _, w in ipairs(M.bonus_winners(type)) do
+      if mp.team(w) == team then
+        count = count + 1
+        break
+      end
+    end
+  end
+  return count
 end
 
 -- Boo can't steal from the player's own team. The board's Boo routine (where data.booRoutinePtr points, hooked while

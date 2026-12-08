@@ -78,8 +78,10 @@ With the default, everyone plays alone, so the team features change nothing unti
 Id: `configured_characters`, off by default.
 
 Players with a character set here always play as that character: the game can't change it, and neither can a bingo
-admin. Two players can be the same character; Chance Time still picks two different players when they are (see [Chance
-Time with the Same Characters](#chance-time-with-the-same-characters)).
+admin. Player 1 to 4 are the board's player panels, in turn order. The other players always play other characters, so
+a set character is only on its own panel (a player who picked it in the game's setup gets another). Two settings can
+name the same character; Chance Time still picks two different players then (see [Chance Time with the Same
+Characters](#chance-time-with-the-same-characters)).
 
 | Setting | Id | Type | Default |
 |---------|----|------|---------|
@@ -112,6 +114,8 @@ star records stay per player.
 
 - **Duels** can't be against a teammate. Coins wagered and won are shared within each team, like any other coins.
 - **Boo** can't steal from the player's teammates.
+- **Bonus stars** go to teams: a team gets each bonus star once when any of its players wins it (teammates tied for
+  one get it once), and teammates finish with the same number of stars.
 - **Bingo corrections** to a player's coins or stars apply to their teammates too.
 
 Battle Spaces don't have special team handling: each player pays into the pot from the shared wallet, so a team pays
@@ -361,8 +365,9 @@ player's game at the same point.
 
 Id: `rank_players_by_bingo_score`, off by default.
 
-Ranks the players in the final results by their bingo cards instead of by stars and coins: most bingos, then most
-squares, then most stars, then most coins. A player's card is the one for their character. Without the cards (when not
+Ranks the players by their bingo cards instead of by stars and coins, on the board and at the end of the game (the
+winner and the final results): most bingos, then most squares, then most stars, then most coins; players still tied
+are decided by the game's dice, as usual. A player's card is the one for their character. Without the cards (when not
 connected to the bingo site), every player has 0 bingos and 0 squares, so the ranking is by stars and coins as usual.
 
 ### Bingo Player Panels

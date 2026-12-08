@@ -348,7 +348,10 @@ end
 -- (for mp_lib's send_player_info) "items" (item names) and "itemSlots" (how many a player can have)
 function M.add_player_items(i, message)
   local names = {}
-  for k, item in ipairs(M.items_of(i)) do names[k] = M.ITEM_KEYS[item] or tostring(item) end
+  -- (as a correction's items: an empty slot isn't an item)
+  for _, item in ipairs(M.items_of(i)) do
+    if item ~= M.ITEM.NONE then names[#names + 1] = M.ITEM_KEYS[item] or tostring(item) end
+  end
   message.items = names
   message.itemSlots = config.carry_three_items and 3 or 1
 end

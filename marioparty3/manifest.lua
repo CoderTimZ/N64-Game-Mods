@@ -101,7 +101,8 @@ return {
   features = {
     {id = "configured_characters", name = "Set Characters",
      description = "Players with a character set here always play as that character: the game can't change it. " ..
-                   "Two players can be the same character.",
+                   "Player 1 to 4 are the board's player panels, in turn order. The other players always play " ..
+                   "other characters. Two settings can name the same character.",
      settings = {character(1), character(2), character(3), character(4)}},
     {id = "team_scores", name = "Team Scores",
      description = "Teammates share their coins and stars: whenever a player gains or loses some, their teammates " ..
@@ -287,7 +288,8 @@ return {
      description = "Replaces Chance Time outcomes with others: each outcome becomes the one set here.",
      settings = prizeSettings},
     {id = "rank_players_by_bingo_score", name = "Rank by Bingo Score",
-     description = "Ranks the players in the final results by their bingo cards instead of by stars and coins: " ..
+     description = "Ranks the players on the board and at the end of the game by their bingo cards instead of " ..
+                   "by stars and coins: " ..
                    "most bingos, then most squares, then most stars, then most coins. A player's card is the one " ..
                    "for their character. Without the cards (when not connected to the bingo site), every player " ..
                    "has 0 bingos and 0 squares, so the ranking is by stars and coins as usual. Needs Connect to " ..

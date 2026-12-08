@@ -52,18 +52,13 @@ function M.bowser_scene_changed(scene)
 end
 
 -- The final results add each player's own bonus stars to their stars, outside the scenes where teammates' scores are
--- kept the same. Each player's bonus stars are made their team's, before the board's winner is shown, so the final
--- results give every teammate the team's.
+-- kept the same. Each player's bonus stars are made their team's (each bonus star once: see mp_team_scores), before
+-- the board's winner is shown, so the final results give every teammate the team's.
 function M.team_bonus_stars(scene)
   if scene ~= SCENE.BOARD_WINNER or game.data.currentScene == SCENE.BOARD_WINNER then return end
-  local bonus = game.data.bonusStars
   local team = {}
-  for i = 0, 3 do
-    local sum = 0
-    for _, t in ipairs(mp.team_members(i)) do sum = sum + bonus[t] end
-    team[i] = sum & 0xFFFF
-  end
-  for i = 0, 3 do bonus[i] = team[i] end
+  for i = 0, 3 do team[i] = shared.team_bonus_stars(i) end
+  for i = 0, 3 do game.data.bonusStars[i] = team[i] end
 end
 
 -- In the Boo scene: whether player i is a teammate of the player Boo steals for
