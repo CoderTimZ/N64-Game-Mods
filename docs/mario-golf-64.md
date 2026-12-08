@@ -7,7 +7,7 @@ RMG's Game Mods dialog (right-click the game, then "Game Mods..."). The ids are 
 | Feature | Id | Default |
 |---------|----|---------|
 | [Shot Percentages](#shot-percentages) | `percentages` | on |
-| [Even Meet Areas](#even-meet-areas) | `expand_meet_area` | off |
+| [Expand Meet Area](#expand-meet-area) | `expand_meet_area` | off |
 | [Improve Maple](#improve-maple) | `improve_maple` | off |
 | [Auto Swing](#auto-swing) | `auto_swing` | off |
 | [Imperfect Computer Swings](#imperfect-computer-swings) | `imperfect_cpu_meet_area` | off |
@@ -26,7 +26,7 @@ Id: `percentages`, on by default.
 Shows the meet area's and the power's percentages during a shot as the game uses them: lower in the rain, and always
 100% for putts. The power bar is drawn at the shot's actual power.
 
-## Even Meet Areas
+## Expand Meet Area
 
 Id: `expand_meet_area`, off by default.
 

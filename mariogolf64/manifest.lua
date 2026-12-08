@@ -11,7 +11,7 @@ return {
     {id = "percentages", on = true, name = "Shot Percentages",
      description = "Shows the meet area's and the power's percentages as the game uses them (lower in the rain; " ..
                    "putts always 100%), and the power bar at the shot's actual power."},
-    {id = "expand_meet_area", name = "Even Meet Areas",
+    {id = "expand_meet_area", name = "Expand Meet Area",
      description = "Brings every club's meet area (the swing meter's sweet spot) halfway towards the same size, " ..
                    "halving the differences between characters."},
     {id = "improve_maple", name = "Improve Maple",
