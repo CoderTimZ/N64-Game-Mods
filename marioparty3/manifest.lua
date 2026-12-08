@@ -188,7 +188,7 @@ return {
     {id = "items_on_final_turn", name = "Items on the Final Turn",
      description = "On the final turn, Item Spaces, the Item Shops and Toad's shop work as they do on the turns " ..
                    "before it."},
-    {id = "custom_spaces", name = "Custom Spaces",
+    {id = "extra_spaces", name = "Extra Spaces",
      description = "Turns some of a board's Blue Spaces into other kinds, chosen when a game starts on a board and " ..
                    "kept for the whole game (through save states). Each fraction is how much of the board should " ..
                    "be that type, counting every space a player can land on, the board's own of that type " ..
@@ -203,7 +203,7 @@ return {
                    "the map. Landing on one works as an Item Space (Toad's or Baby Bowser's, equally likely), or " ..
                    "gives 7, 10, 12, 15 or 20 coins (12, 15 or 20 when a Blue Space gives 6). They count for the " ..
                    "Lucky Star instead of the Blue Star, and the detailed final results (Start) have a Lucky Spaces " ..
-                   "column. They're chosen with the custom spaces, from the Blue Spaces left, and the hidden blocks " ..
+                   "column. They're chosen with the extra spaces, from the Blue Spaces left, and the hidden blocks " ..
                    "are never on one.",
      settings = {
        {id = "lucky_space_ratio", name = "Lucky Spaces", type = "number", min = 0, max = 1, step = 0.01,
@@ -367,7 +367,7 @@ return {
      items = {"last_place_double_roll", "always_duel", "random_bonus",
               "improve_last_five_turns_bonus"}},
     {name = "Board",
-     items = {"custom_spaces", "lucky_spaces", "reveal_hidden_blocks", "single_use_battle_spaces", "reverse_junctions"}},
+     items = {"extra_spaces", "lucky_spaces", "reveal_hidden_blocks", "single_use_battle_spaces", "reverse_junctions"}},
     {name = "Mini-Games",
      items = {"prevent_repeat_mini_games", "double_coin_mini_games", "battle_coin_distribution", "mpiq_permadeath",
               "balance_super_hard_cpu"}},

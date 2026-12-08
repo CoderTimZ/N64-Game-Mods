@@ -1,10 +1,10 @@
--- The custom spaces, for the custom_spaces, lucky_spaces and reveal_hidden_blocks
+-- The extra spaces, for the extra_spaces, lucky_spaces and reveal_hidden_blocks
 -- features (each loads this module; its setup runs with any of them on): some Blue Spaces become other kinds
--- (marioparty's mp_custom_spaces: custom_spaces' ratios) or Lucky Spaces (lucky_spaces), drawn with textures of their
+-- (marioparty's mp_extra_spaces: extra_spaces' ratios) or Lucky Spaces (lucky_spaces), drawn with textures of their
 -- own, and the hidden blocks, kept off Lucky Spaces and drawn gold on the last turns (reveal_hidden_blocks).
 local mp = require "marioparty"
 local game = require "marioparty2"
-local shared = require "mp_custom_spaces"
+local shared = require "mp_extra_spaces"
 
 local M = {}
 local SP, LUCKY, HIDDEN = game.SPACE, game.LUCKY, game.HIDDEN
@@ -12,7 +12,7 @@ local SP, LUCKY, HIDDEN = game.SPACE, game.LUCKY, game.HIDDEN
 -- The settings: the ratios, in increasing order of space type, the Lucky Spaces' ratio,
 -- and the turns the hidden blocks are shown on
 M.ratios = {}
-if config.custom_spaces then
+if config.extra_spaces then
   for _, r in ipairs({{SP.RED, "red"}, {SP.HAPPENING, "happening"}, {SP.CHANCE, "chance"}, {SP.ITEM, "item"},
                       {SP.BANK, "bank"}, {SP.BATTLE, "battle"}, {SP.BOWSER, "bowser"}}) do
     local ratio = config[r[2] .. "_space_ratio"] or 0
@@ -22,7 +22,7 @@ end
 M.lucky_ratio = config.lucky_spaces and (config.lucky_space_ratio or 0) or 0
 M.reveal_turns = config.reveal_hidden_blocks and (config.reveal_hidden_blocks_on_remaining_turns or 0) or 0
 
--- Whether the game has custom spaces (then the hidden blocks are kept off Lucky Spaces too)
+-- Whether the game has extra spaces (then the hidden blocks are kept off Lucky Spaces too)
 M.active = #M.ratios > 0 or M.lucky_ratio > 0 or M.reveal_turns > 0
 
 M.options = {ratios = M.ratios, lucky_ratio = M.lucky_ratio, LUCKY = LUCKY, is_solid = game.is_solid, BLUE = SP.BLUE,
@@ -39,7 +39,7 @@ M.CODE = {{0x80077AA8, 0x00008021}, {0x800540B0, 0x27BDFFD8}, {0x80054460, 0x8C8
           {0x80054474, 0xC4540000}, {0x800546B4, 0x92220001}, {0x80054810, 0x1440FF0F}, {0x800542FC, 0x27BDFF48},
           {0x80040E74, 0x27BDFFE8}, {0x80040E98, 0x27BDFFE8}}
 local FEATURES = {}
-for _, f in ipairs({"custom_spaces", "lucky_spaces", "reveal_hidden_blocks"}) do
+for _, f in ipairs({"extra_spaces", "lucky_spaces", "reveal_hidden_blocks"}) do
   if config[f] then FEATURES[#FEATURES + 1] = f end
 end
 
@@ -51,7 +51,7 @@ function M.known_code()
 end
 
 local S = state {
-  -- The custom spaces' textures, in the board's temporary heap (0: none). They're made with the heap, and their
+  -- The extra spaces' textures, in the board's temporary heap (0: none). They're made with the heap, and their
   -- addresses are state, which save states have (as they have the heap). A save state that has none (made without
   -- these features) gets them when the spaces are next drawn.
   lucky_texture = 0,
@@ -78,7 +78,7 @@ end
 
 -- Whether space i is a Lucky Space
 function M.is_lucky(i)
-  return i >= 0 and state_of("mp_custom_spaces").spaces[i + 1] == LUCKY
+  return i >= 0 and state_of("mp_extra_spaces").spaces[i + 1] == LUCKY
 end
 
 -- Finish making the temp heap
@@ -184,7 +184,7 @@ function M.space_type()
   local i = gpr.s2
   if revealed(i) then
     gpr.v0 = HIDDEN
-  elseif state_of("mp_custom_spaces").spaces[i + 1] == LUCKY then
+  elseif state_of("mp_extra_spaces").spaces[i + 1] == LUCKY then
     gpr.v0 = LUCKY
   end
 end

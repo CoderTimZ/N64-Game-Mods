@@ -1,10 +1,10 @@
 -- Lucky Spaces: landing on one gives a random item (lucky_space_item_chance, if the
--- player has room) or more coins than a Blue Space, and counts for the Lucky Star. mp2_custom_spaces makes them and draws
+-- player has room) or more coins than a Blue Space, and counts for the Lucky Star. mp2_extra_spaces makes them and draws
 -- them; the detailed results' Lucky Spaces column is lucky_results_column's.
 local NAME = ...
 local mp = require "marioparty"
 local game = require "marioparty2"
-local spaces = require "mp2_custom_spaces"
+local spaces = require "mp2_extra_spaces"
 local column = require "lucky_results_column"
 local rrandom = require "rmg.random"
 
@@ -35,7 +35,7 @@ local ITEM_SHOP_ROUTINE = {
   0x10620169, 0x2404FFFF, 0x2405FFFF, 0x0C01775A,
 }
 
--- The US version's words where it hooks (see mp.known_code), with mp2_custom_spaces' (which draws the spaces)
+-- The US version's words where it hooks (see mp.known_code), with mp2_extra_spaces' (which draws the spaces)
 local CODE = {{0x80065AA4, 0xA242002E}, {0x800557C8, 0x8C510020}, {0x80066318, 0x0C01328D}, {0x800662F0, 0x144000AF},
               {0x800557F0, 0x1040002C}, table.unpack(spaces.CODE)}
 -- ... and the item shop routine's, where it hooks and jumps (offsets in the routine)

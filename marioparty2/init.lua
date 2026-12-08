@@ -19,8 +19,8 @@ M.SPACE = {START = 0x00, BLUE = 0x01, RED = 0x02, INVIS_1 = 0x03, HAPPENING = 0x
 M.SPACE_NAMES = {}
 for name, value in pairs(M.SPACE) do M.SPACE_NAMES[value] = name end
 
--- The custom spaces' own values (marioparty's CUSTOM_SPACE has DEFAULT and LOCKED): a Lucky Space, and a revealed
--- hidden block (drawn only; never in the custom spaces)
+-- The extra spaces' own values (marioparty's EXTRA_SPACE has DEFAULT and LOCKED): a Lucky Space, and a revealed
+-- hidden block (drawn only; never in the extra spaces)
 M.LUCKY, M.HIDDEN = 0x12, 0x13
 
 local Space = struct {

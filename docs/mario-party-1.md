@@ -16,7 +16,7 @@ the game's code checks that it's the US version's code, and stays off, with a wa
 | [Dice Block Weights](#dice-block-weights) | `block_weights` | on |
 | [No Repeated Mini-Games](#no-repeated-mini-games) | `prevent_repeat_mini_games` | off |
 | [Random Bonus Stars](#random-bonus-stars) | `random_bonus` | off |
-| [Custom Spaces](#custom-spaces) | `custom_spaces` | off |
+| [Extra Spaces](#extra-spaces) | `extra_spaces` | off |
 | [Map Scroll Speed](#map-scroll-speed) | `map_scroll_speed` | off |
 | [Rank by Bingo Score](#rank-by-bingo-score) | `rank_players_by_bingo_score` | off |
 | [Chance Time with the Same Characters](#chance-time-with-the-same-characters) | `chance_time_fix` | on |
@@ -194,9 +194,9 @@ All of them are text.
 
 ## Spaces
 
-### Custom Spaces
+### Extra Spaces
 
-Id: `custom_spaces`, off by default.
+Id: `extra_spaces`, off by default.
 
 Turns some of a board's Blue Spaces into other kinds of space. Each setting is how much of the board should be that
 type, counting every space a player can land on, including the board's own spaces of that type. For example, 0.15 Red

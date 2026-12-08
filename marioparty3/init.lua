@@ -140,7 +140,7 @@ M.SPACE = {START = 0x00, BLUE = 0x01, RED = 0x02, INVISIBLE = 0x03, HAPPENING = 
            BANK = 0x07, INVIS_2 = 0x08, BATTLE = 0x09, UNKNOWN_1 = 0x0A, UNKNOWN_2 = 0x0B, BOWSER = 0x0C,
            ARROW = 0x0D, STAR = 0x0E, GAME_GUY = 0x0F}
 
--- The custom spaces' own types (after the game's): a Lucky Space, and a revealed hidden block (drawn gold)
+-- The extra spaces' own types (after the game's): a Lucky Space, and a revealed hidden block (drawn gold)
 M.LUCKY = 0x10
 M.HIDDEN = 0x11
 

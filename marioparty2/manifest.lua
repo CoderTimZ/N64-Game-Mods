@@ -134,7 +134,7 @@ return {
                  bonusName("bank", "Bank Spaces", "landed on the most Bank Spaces", "Banking"),
                  bonusName("lucky", "Lucky Spaces", "landed on the most Lucky Spaces (with Lucky Spaces on)",
                            "Lucky")}},
-    {id = "custom_spaces", name = "Custom Spaces",
+    {id = "extra_spaces", name = "Extra Spaces",
      description = "Turns some of a board's Blue Spaces into other kinds, chosen when a game starts on a board and " ..
                    "kept for the whole game (through save states). They count as that type (a changed ? Space " ..
                    "probably has no happening, since each board's happenings belong to particular spaces). Star " ..
@@ -149,7 +149,7 @@ return {
                    "items are likely changes in each third of the game) or coins: 7, 10, 12, 15 or 20, or 12, 15 " ..
                    "or 20 in the last 5 turns. It doesn't count as a Blue Space for the Blue bonus star, and counts " ..
                    "for the Lucky one instead. The detailed results (Start, at the final results) get a Lucky " ..
-                   "Spaces column. They're chosen with the custom spaces, from the Blue Spaces those leave, and stay " ..
+                   "Spaces column. They're chosen with the extra spaces, from the Blue Spaces those leave, and stay " ..
                    "for the whole game. The hidden blocks are kept off them.",
      settings = {
        {id = "lucky_space_ratio", name = "Lucky Spaces", type = "number", min = 0, max = 1, step = 0.01,
@@ -212,7 +212,7 @@ return {
     {name = "Rules",
      items = {"last_place_double_roll", "always_duel", "carry_three_items",
               "cheaper_and_better_items", "random_bonus", "chance_time_fix"}},
-    {name = "Board", items = {"custom_spaces", "lucky_spaces", "reveal_hidden_blocks"}},
+    {name = "Board", items = {"extra_spaces", "lucky_spaces", "reveal_hidden_blocks"}},
     {name = "Mini-Games", items = {"prevent_repeat_mini_games", "random_item_and_duel_mini_games"}},
     {name = "Quality of Life", items = {"map_scroll_speed", "save_state_before_each_player_turn"}},
     {name = "Bingo", items = {"connect_to_bingo", "player_info", "rank_players_by_bingo_score"}},

@@ -1,13 +1,13 @@
--- The spaces the features change for the custom_spaces, lucky_spaces,
+-- The spaces the features change for the extra_spaces, lucky_spaces,
 -- reveal_hidden_blocks and single_use_battle_spaces features (each loads this module; its setup runs with any of them
--- on): Blue Spaces turned into other kinds (marioparty's mp_custom_spaces: custom_spaces' ratios) or Lucky Spaces
+-- on): Blue Spaces turned into other kinds (marioparty's mp_extra_spaces: extra_spaces' ratios) or Lucky Spaces
 -- (lucky_spaces), used Battle Spaces turned blue (single_use_battle_spaces), and the hidden blocks, kept off Lucky
 -- Spaces and drawn gold on the last turns (reveal_hidden_blocks). Lucky Spaces and the revealed blocks are drawn with
 -- textures of their own; landing on a Lucky Space gives more coins than a Blue Space, or works as an Item Space.
 local NAME = ...
 local mp = require "marioparty"
 local game = require "marioparty3"
-local shared = require "mp_custom_spaces"
+local shared = require "mp_extra_spaces"
 
 local M = {}
 local SP, LUCKY, HIDDEN = game.SPACE, game.LUCKY, game.HIDDEN
@@ -23,7 +23,7 @@ local function board() return game.is_board_scene() and mp.known_code(NAME, BOAR
 -- The settings: the ratios, in increasing order of space type, the Lucky Spaces' ratio
 -- and item chance, and the turns the hidden blocks are shown on
 M.ratios = {}
-if config.custom_spaces then
+if config.extra_spaces then
   for _, r in ipairs({{SP.RED, "red"}, {SP.HAPPENING, "happening"}, {SP.CHANCE, "chance"}, {SP.ITEM, "item"},
                       {SP.BANK, "bank"}, {SP.BATTLE, "battle"}, {SP.BOWSER, "bowser"}, {SP.GAME_GUY, "game_guy"}}) do
     local ratio = config[r[2] .. "_space_ratio"] or 0
@@ -34,7 +34,7 @@ M.lucky_ratio = config.lucky_spaces and (config.lucky_space_ratio or 0) or 0
 M.item_chance = config.lucky_space_item_chance or 0.333
 M.reveal_turns = config.reveal_hidden_blocks and (config.reveal_hidden_blocks_on_remaining_turns or 0) or 0
 
--- Whether the game has custom spaces (then Lucky Spaces work, and the hidden blocks are moved off
+-- Whether the game has extra spaces (then Lucky Spaces work, and the hidden blocks are moved off
 -- them), and whether the spaces are drawn by their types as they are now (also with single_use_battle_spaces)
 M.custom = #M.ratios > 0 or M.lucky_ratio > 0 or M.reveal_turns > 0
 M.drawn = M.custom or config.single_use_battle_spaces == true
@@ -77,11 +77,11 @@ function M.setup()
   end
 end
 
--- Space i's custom value (CUSTOM_SPACE.DEFAULT if none)
+-- Space i's custom value (EXTRA_SPACE.DEFAULT if none)
 function M.get(i) return shared.get(i) end
 
 local function is_lucky(i)
-  return state_of("mp_custom_spaces").spaces[i + 1] == LUCKY
+  return state_of("mp_extra_spaces").spaces[i + 1] == LUCKY
 end
 
 -- --- Drawing ---
@@ -112,7 +112,7 @@ function M.draw_spaces()
   gpr.a0 = (list ~= nil and list[n + 1]) or 0xFF
 end
 
--- The space render function: the custom spaces the board doesn't have yet are picked, and the hidden blocks moved
+-- The space render function: the extra spaces the board doesn't have yet are picked, and the hidden blocks moved
 -- off the spaces they can't be on
 function M.render_spaces()
   if not board() then return end

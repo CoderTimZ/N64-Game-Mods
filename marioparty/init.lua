@@ -37,7 +37,7 @@
 -- The API (mp = require "marioparty"):
 --   Data:     mp.CHARACTER (by name: MARIO = 0 ...; UNDEFINED = -1), mp.CHARACTER_NAMES[c] ("Mario"), mp.CHARACTER_KEYS[c]
 --             ("MARIO"), mp.character_named(text) (a setting's choice: its value, or -1), mp.PANEL_COLOR,
---             mp.PANEL_COLOR_NAMES, mp.CUSTOM_SPACE (DEFAULT = -2, LOCKED = -1)
+--             mp.PANEL_COLOR_NAMES, mp.EXTRA_SPACE (DEFAULT = -2, LOCKED = -1)
 --   Text:     mp.format_text(markup) (game bytes), mp.unformat_text(bytes), mp.game_name(name), mp.FORMATTING
 --   Numbers:  mp.whole(x) (x, or the whole number it nearly is), mp.apportion(total, dist)
 --   Players:  mp.game(), mp.is_cpu(i), mp.current_player() (0..3, or nil), mp.team(i) (mp.RED_TEAM, mp.BLUE_TEAM, or
@@ -70,7 +70,7 @@
 -- The shared features, each a module the game's feature module requires and installs from its setup (their hooks are
 -- then the game's feature's, in the manifest's order): mp_configured_characters, mp_team_scores,
 -- mp_team_duels, mp_team_battles, mp_team_mini_games, mp_team_control, mp_last_place_double_roll, mp_always_duel,
--- mp_map_scroll_speed, mp_chance_time_fix, mp_random_bonus, mp_mini_game_roulette, mp_custom_spaces, mp_player_info,
+-- mp_map_scroll_speed, mp_chance_time_fix, mp_random_bonus, mp_mini_game_roulette, mp_extra_spaces, mp_player_info,
 -- mp_bingo_ranking. Each has its API at its top. Where a game changes what a shared feature does, its feature module
 -- passes its own functions to install (team scores' locked and disabled, say).
 local json = require "rmg.json"
@@ -94,9 +94,9 @@ end
 M.PANEL_COLOR = {NONE = 0, BLUE = 1, RED = 2, GREEN = 4}
 M.PANEL_COLOR_NAMES = {[0] = "NONE", "BLUE", "RED", [4] = "GREEN"}
 
--- The custom spaces' own values (mp_custom_spaces): a space left to the game (the board's own type, or a Blue Space
+-- The extra spaces' own values (mp_extra_spaces): a space left to the game (the board's own type, or a Blue Space
 -- not picked yet), and a Blue Space that stays blue
-M.CUSTOM_SPACE = {DEFAULT = -2, LOCKED = -1}
+M.EXTRA_SPACE = {DEFAULT = -2, LOCKED = -1}
 
 -- --- Numbers ---
 

@@ -24,7 +24,7 @@ that the game's main code is the US version's, and stay off, with a warning in t
 | [Enhanced Taunts](#enhanced-taunts) | `enhanced_taunts` | off |
 | [Random Chance Time Order](#random-chance-time-order) | `random_chance_order` | off |
 | [Items on the Final Turn](#items-on-the-final-turn) | `items_on_final_turn` | off |
-| [Custom Spaces](#custom-spaces) | `custom_spaces` | off |
+| [Extra Spaces](#extra-spaces) | `extra_spaces` | off |
 | [Lucky Spaces](#lucky-spaces) | `lucky_spaces` | off |
 | [Reveal Hidden Blocks](#reveal-hidden-blocks) | `reveal_hidden_blocks` | off |
 | [Double-Coin Mini-Games](#double-coin-mini-games) | `double_coin_mini_games` | off |
@@ -409,9 +409,9 @@ never Baby Bowser or Whomp.
 
 ## Spaces
 
-### Custom Spaces
+### Extra Spaces
 
-Id: `custom_spaces`, off by default.
+Id: `extra_spaces`, off by default.
 
 Turns some of a board's Blue Spaces into other kinds of space. Each setting is how much of the board should be that
 type, counting every space a player can land on, including the board's own spaces of that type. For example, 0.1 Item
@@ -452,7 +452,7 @@ Landing on a Lucky Space doesn't count as a Blue Space for the Blue bonus star, 
 instead. At the end of the game, the detailed results (Start, at the final results) have a Lucky Spaces column after
 Blue Spaces, with how many Lucky Spaces each player landed on.
 
-Lucky Spaces are chosen with the [custom spaces](#custom-spaces), from the Blue Spaces those leave, and stay for the
+Lucky Spaces are chosen with the [extra spaces](#extra-spaces), from the Blue Spaces those leave, and stay for the
 whole game in the same way. Hidden blocks are never on a Lucky Space.
 
 | Setting | Id | Type | Default |

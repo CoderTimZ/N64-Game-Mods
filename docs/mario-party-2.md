@@ -21,7 +21,7 @@ isn't.
 | [Cheaper and Better Items](#cheaper-and-better-items) | `cheaper_and_better_items` | off |
 | [Random Item and Duel Mini-Games](#random-item-and-duel-mini-games) | `random_item_and_duel_mini_games` | off |
 | [Random Bonus Stars](#random-bonus-stars) | `random_bonus` | off |
-| [Custom Spaces](#custom-spaces) | `custom_spaces` | off |
+| [Extra Spaces](#extra-spaces) | `extra_spaces` | off |
 | [Lucky Spaces](#lucky-spaces) | `lucky_spaces` | off |
 | [Reveal Hidden Blocks](#reveal-hidden-blocks) | `reveal_hidden_blocks` | off |
 | [Map Scroll Speed](#map-scroll-speed) | `map_scroll_speed` | off |
@@ -222,9 +222,9 @@ All of them are text.
 
 ## Spaces
 
-### Custom Spaces
+### Extra Spaces
 
-Id: `custom_spaces`, off by default.
+Id: `extra_spaces`, off by default.
 
 Turns some of a board's Blue Spaces into other kinds of space. Each setting is how much of the board should be that
 type, counting every space a player can land on, including the board's own spaces of that type. For example, 0.1 Item
@@ -262,7 +262,7 @@ Landing on a Lucky Space doesn't count as a Blue Space for the Blue bonus star, 
 instead. At the end of the game, the detailed results (Start, at the final results) have a Lucky Spaces column after
 Blue Spaces, with how many Lucky Spaces each player landed on.
 
-Lucky Spaces are chosen with the [custom spaces](#custom-spaces), from the Blue Spaces those leave, and stay for the
+Lucky Spaces are chosen with the [extra spaces](#extra-spaces), from the Blue Spaces those leave, and stay for the
 whole game in the same way. The hidden blocks are kept off them.
 
 | Setting | Id | Type | Default |

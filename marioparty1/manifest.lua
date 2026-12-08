@@ -109,7 +109,7 @@ return {
                  bonusName("chance", "! Spaces", "landed on the most ! Spaces", "Chance"),
                  bonusName("mushroom", "Mushroom Spaces", "landed on the most Mushroom Spaces", "Mushroom"),
                  bonusName("bowser", "Bowser Spaces", "landed on the most Bowser Spaces", "Bowser")}},
-    {id = "custom_spaces", name = "Custom Spaces",
+    {id = "extra_spaces", name = "Extra Spaces",
      description = "Turns some of a board's Blue Spaces into other kinds, chosen when a game starts on a board and " ..
                    "kept for the whole game (through save states). They work like the board's own: they count for " ..
                    "that type's bonus star and color the player's panel; a changed ! Space starts Chance Time; a " ..
@@ -160,7 +160,7 @@ return {
     {name = "Players",
      items = {"configured_characters", "team_scores", "team_mini_games", "team_control", "teams"}},
     {name = "Rules",
-     items = {"block_weights", "custom_spaces", "prevent_repeat_mini_games", "random_bonus",
+     items = {"block_weights", "extra_spaces", "prevent_repeat_mini_games", "random_bonus",
               "chance_time_fix"}},
     {name = "Quality of Life", items = {"map_scroll_speed", "save_state_before_each_player_turn"}},
     {name = "Bingo", items = {"connect_to_bingo", "player_info", "rank_players_by_bingo_score"}},

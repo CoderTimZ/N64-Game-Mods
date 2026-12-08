@@ -1,21 +1,21 @@
--- Custom Spaces: Blue Spaces turned into other kinds, kept for the board for the whole
+-- Extra Spaces: Blue Spaces turned into other kinds, kept for the board for the whole
 -- game. Several features use them (Mario Party 2 and 3's lucky spaces too).
 --
 --   install()  once, from the setup of the game's first feature that uses them (again: nothing). A new game has none
 --       yet: when the game starts a board, they're cleared.
---   assign(o)  picks the custom spaces the board doesn't have yet and sets the board's spaces to them. Call it
+--   assign(o)  picks the extra spaces the board doesn't have yet and sets the board's spaces to them. Call it
 --       from the game's space render function. o: ratios (a list of {type, ratio}, in increasing order of type: how
 --       much of the board's solid spaces should be each type), lucky_ratio and LUCKY (the share of the Blue Spaces
 --       that are lucky, and the custom value for them; or nil), is_solid(type), BLUE, keep (a set of types the board's
 --       spaces keep, like STAR), min_type and max_type (the space types the board can have).
---   get(i): space i's custom value (CUSTOM_SPACE.DEFAULT if none), board(): the board they're for (-1:
---   none yet). state_of("mp_custom_spaces").spaces[i + 1] is space i's.
+--   get(i): space i's custom value (EXTRA_SPACE.DEFAULT if none), board(): the board they're for (-1:
+--   none yet). state_of("mp_extra_spaces").spaces[i + 1] is space i's.
 local mp = require "marioparty"
 local rrandom = require "rmg.random"
 
 local M = {}
 
-local DEFAULT, LOCKED = mp.CUSTOM_SPACE.DEFAULT, mp.CUSTOM_SPACE.LOCKED
+local DEFAULT, LOCKED = mp.EXTRA_SPACE.DEFAULT, mp.EXTRA_SPACE.LOCKED
 
 local S = state {
   spaces = {}, -- Each space's custom value (space i at i + 1)
