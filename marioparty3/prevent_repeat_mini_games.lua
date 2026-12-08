@@ -22,7 +22,7 @@ local ROULETTE_SIZES = 0x80100E18 -- Each roulette's number of mini-games (u8), 
 
 -- (superstars_mini_games' enabled())
 local function superstars_on()
-  return config.superstars_mini_games == true and (config.bingo_url or "") ~= ""
+  return config.superstars_mini_games == true and mp.bingo_on()
 end
 
 function M.setup()

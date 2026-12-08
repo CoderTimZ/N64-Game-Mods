@@ -1,6 +1,6 @@
 -- Mario Party Superstars mini-games instead of Mario Party 3's: the 4-player, 1 vs 3,
 -- 2 vs 2, Battle and duel roulettes show Mario Party Superstars mini-games, which the players play in Superstars and
--- enter the results of on the bingo page. It needs the bingo address.
+-- enter the results of on the bingo page. It needs Connect to Bingo.
 --
 -- A roulette (prevent_repeat_mini_games' populate, which this calls first) gets Superstars mini-games, from a queue for
 -- each kind as prevent_repeat_mini_games' (blocked_superstars_mini_games are skipped), with MP3 mini-games of the type
@@ -109,9 +109,9 @@ local PHASE = {NONE = 0, SELECTED = 1, WAITING = 2, READY = 3}
 local MAIN_CODE = game.code(0x80035BD8, 0x8005B43C, 0x80035AA8, 0x80048128, 0x8004A994, 0x800039A4, 0x8004A950)
 local BOARD_CODE = game.code_of(game.code(0x800DFBA8, 0x800E11C0, 0x800F5644, 0x800EE2DC), game.GLOBAL_MESSAGE_CODE)
 
--- Whether the feature is on: superstars_mini_games with the bingo address (prevent_repeat_mini_games asks)
+-- Whether the feature is on: superstars_mini_games with Connect to Bingo (prevent_repeat_mini_games asks)
 function M.enabled()
-  return config.superstars_mini_games == true and (config.bingo_url or "") ~= ""
+  return config.superstars_mini_games == true and mp.bingo_on()
 end
 
 local S = state {
@@ -131,7 +131,7 @@ local S = state {
 
 function M.setup()
   if not M.enabled() then
-    log.warn("Mario Party 3: Superstars mini-games need the bingo address; they're off")
+    log.warn("Mario Party 3: Superstars mini-games need Connect to Bingo, with its address; they're off")
     return
   end
   mp.check_code_at_boot(NAME, MAIN_CODE)

@@ -177,8 +177,8 @@ return {
      description = "Ranks the players in the final results by their bingo cards instead of by stars and coins: " ..
                    "most bingos, then most squares, then most stars, then most coins. A player's card is the one " ..
                    "for their character. Without the cards (when not connected to the bingo site), every player " ..
-                   "has 0 bingos and 0 squares, so the ranking is by stars and coins as usual. Needs the bingo " ..
-                   "address."},
+                   "has 0 bingos and 0 squares, so the ranking is by stars and coins as usual. Needs Connect to " ..
+                   "Bingo."},
     {id = "chance_time_fix", on = true, name = "Chance Time with the Same Characters",
      description = "Chance Time picks two different players when two players are the same character (it picks by " ..
                    "character, so it could pick the wrong one, or the same player twice)."},
@@ -196,7 +196,7 @@ return {
         description = "The bingo game's address, as the site shows it."}}},
     {id = "player_info", on = true, name = "Bingo Player Panels",
      description = "Keeps the bingo page's player panels up to date: each player's character, coins, stars, items, " ..
-                   "panel color and whether they're a computer. Needs the bingo address."},
+                   "panel color and whether they're a computer. Needs Connect to Bingo."},
   },
   settings = {
     {id = "save_state_before_each_player_turn", name = "Save State Every Turn", type = "toggle", default = false,

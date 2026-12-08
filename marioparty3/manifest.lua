@@ -290,8 +290,8 @@ return {
      description = "Ranks the players in the final results by their bingo cards instead of by stars and coins: " ..
                    "most bingos, then most squares, then most stars, then most coins. A player's card is the one " ..
                    "for their character. Without the cards (when not connected to the bingo site), every player " ..
-                   "has 0 bingos and 0 squares, so the ranking is by stars and coins as usual. Needs the bingo " ..
-                   "address."},
+                   "has 0 bingos and 0 squares, so the ranking is by stars and coins as usual. Needs Connect to " ..
+                   "Bingo."},
     {id = "random_item_shop_rank_and_phase", name = "Random Item Shop Stock",
      description = "What an Item Shop sells, and what an Item Bag bought there holds, are for a random place (1st " ..
                    "to 4th, all equally likely) and the stage of a random turn of the game, so each stage is as " ..
@@ -318,7 +318,7 @@ return {
                    "the game names a character (in messages, menus, the duel opponent list and the mini-game help), " ..
                    "it shows the name of that character's bingo card, in the character's color. A card named " ..
                    "\"CPU\" shows the character's name. A name the game grays out (like a player who can't be " ..
-                   "chosen in a menu) stays gray. Needs the bingo address."},
+                   "chosen in a menu) stays gray. Needs Connect to Bingo."},
     {id = "superstars_mini_games", name = "Mario Party Superstars Mini-Games",
      description = "Plays the mini-games in Mario Party Superstars instead. The 4-player, 1 vs 3, 2 vs 2, Battle " ..
                    "and duel roulettes show Mario Party Superstars mini-games, going through all of each kind " ..
@@ -330,7 +330,7 @@ return {
                    "waits. Enter the results on the bingo page, and the game carries on with them: each player's " ..
                    "coins (4-player, 1 vs 3 and 2 vs 2, shown on the usual results screen), each player's place " ..
                    "(Battle: the pot is shared out as usual, or by the battle coin distribution), or the winner or " ..
-                   "a tie (duel). Needs the bingo address.",
+                   "a tie (duel). Needs Connect to Bingo.",
      settings = {
        {id = "blocked_superstars_mini_games", name = "Blocked Mini-Games", type = "choices",
         options = superstarsMiniGames, default = {},
@@ -351,7 +351,7 @@ return {
         description = "The bingo game's address, as the site shows it."}}},
     {id = "player_info", on = true, name = "Bingo Player Panels",
      description = "Keeps the bingo page's player panels up to date: each player's character, coins, stars, items, " ..
-                   "panel color and whether they're a computer. Needs the bingo address."},
+                   "panel color and whether they're a computer. Needs Connect to Bingo."},
   },
   settings = {
     {id = "save_state_before_each_player_turn", name = "Save State Every Turn", type = "toggle", default = false,

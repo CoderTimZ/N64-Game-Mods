@@ -55,7 +55,8 @@
 --             state loads). mp.check_code_at_boot(feature, words), from a feature's setup: the same check as the game
 --             boots (at its entry point, 0x80000400: the main code is in memory then), so main code's warning comes
 --             at once.
---   Bingo:    mp.send_message(message) (a table: sent to the bingo site as JSON with server.send),
+--   Bingo:    mp.bingo_on() (connect_to_bingo on, with an address: the other bingo features do nothing without it),
+--             mp.send_message(message) (a table: sent to the bingo site as JSON with server.send),
 --             mp.send_player_info(i), mp.bingo_card(c) (the card a character plays on, or nil),
 --             mp.bingo_card_name(c) (the name of that card for the game's text, or nil). RMG connects while
 --             connect_to_bingo is on. What the site sends (the server's messages, on every netplay machine at
@@ -469,6 +470,12 @@ end
 
 -- --- The bingo site ---
 
+-- Whether Connect to Bingo is on, with an address. The bingo features need it: without it they do nothing (no cards,
+-- no Superstars mini-games), even with cards kept in a save state from a connected game.
+function M.bingo_on()
+  return config.connect_to_bingo == true and (config.bingo_url or "") ~= ""
+end
+
 -- A message for the bingo page (a table, sent as JSON). In netplay only the host
 -- sends it, once its frame is final; while there's no connection, it's dropped (the site sends its cards when the
 -- scripts connect).
@@ -493,8 +500,9 @@ function M.send_player_info(i)
 end
 
 -- The card a character (its number) plays on: the first with it (a table: name, formatted_name, bingos, squares,
--- characters), or nil (none, or no cards yet)
+-- characters), or nil (none, no cards yet, or bingo_on() is false)
 function M.bingo_card(c)
+  if not M.bingo_on() then return nil end
   for _, card in ipairs(S.cards) do
     for _, k in ipairs(card.characters) do
       if k == c then return card end
@@ -503,8 +511,10 @@ function M.bingo_card(c)
   return nil
 end
 
--- The name of a character's card, as markup for format_text (game_name() of its formatted name), or nil
+-- The name of a character's card, as markup for format_text (game_name() of its formatted name), or nil (as
+-- bingo_card)
 function M.bingo_card_name(c)
+  if not M.bingo_on() then return nil end
   local key = c ~= -1 and M.CHARACTER_KEYS[c]
   return key and S.card_names[key] or nil
 end
