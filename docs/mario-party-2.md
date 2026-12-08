@@ -238,13 +238,13 @@ particular spaces.
 
 | Setting | Id | Type | Default |
 |---------|----|------|---------|
-| Red Spaces | `red_space_ratio` | number, 0 to 1 | 0 |
-| ? Spaces | `happening_space_ratio` | number, 0 to 1 | 0 |
-| ! Spaces | `chance_space_ratio` | number, 0 to 1 | 0 |
-| Item Spaces | `item_space_ratio` | number, 0 to 1 | 0 |
-| Bank Spaces | `bank_space_ratio` | number, 0 to 1 | 0 |
-| Battle Spaces | `battle_space_ratio` | number, 0 to 1 | 0 |
-| Bowser Spaces | `bowser_space_ratio` | number, 0 to 1 | 0 |
+| Red Spaces | `red_space_ratio` | percentage, 0% to 100% | 0% |
+| ? Spaces | `happening_space_ratio` | percentage, 0% to 100% | 0% |
+| ! Spaces | `chance_space_ratio` | percentage, 0% to 100% | 0% |
+| Item Spaces | `item_space_ratio` | percentage, 0% to 100% | 0% |
+| Bank Spaces | `bank_space_ratio` | percentage, 0% to 100% | 0% |
+| Battle Spaces | `battle_space_ratio` | percentage, 0% to 100% | 0% |
+| Bowser Spaces | `bowser_space_ratio` | percentage, 0% to 100% | 0% |
 
 ### Lucky Spaces
 
@@ -267,8 +267,8 @@ whole game in the same way. The hidden blocks are kept off them.
 
 | Setting | Id | Type | Default |
 |---------|----|------|---------|
-| Lucky Spaces | `lucky_space_ratio` | number, 0 to 1 | 0.25 |
-| Item Chance | `lucky_space_item_chance` | number, 0 to 1 | 0.5 |
+| Lucky Spaces | `lucky_space_ratio` | percentage, 0% to 100% | 25% |
+| Item Chance | `lucky_space_item_chance` | percentage, 0% to 100% | 50% |
 
 Lucky Spaces is the fraction of the board's Blue Spaces that become Lucky Spaces: 0.25 is a quarter. Item chance is
 the chance that a Lucky Space gives an item instead of coins: 0 always gives coins, 1 always an item (when the player

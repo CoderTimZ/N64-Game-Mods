@@ -213,12 +213,12 @@ since each board's happenings belong to particular spaces.
 
 | Setting | Id | Type | Default |
 |---------|----|------|---------|
-| Red Spaces | `red_space_ratio` | number, 0 to 1 | 0 |
-| Mini-Game Spaces | `mini_game_space_ratio` | number, 0 to 1 | 0 |
-| ? Spaces | `happening_space_ratio` | number, 0 to 1 | 0 |
-| ! Spaces | `chance_space_ratio` | number, 0 to 1 | 0 |
-| Mushroom Spaces | `mushroom_space_ratio` | number, 0 to 1 | 0 |
-| Bowser Spaces | `bowser_space_ratio` | number, 0 to 1 | 0 |
+| Red Spaces | `red_space_ratio` | percentage, 0% to 100% | 0% |
+| Mini-Game Spaces | `mini_game_space_ratio` | percentage, 0% to 100% | 0% |
+| ? Spaces | `happening_space_ratio` | percentage, 0% to 100% | 0% |
+| ! Spaces | `chance_space_ratio` | percentage, 0% to 100% | 0% |
+| Mushroom Spaces | `mushroom_space_ratio` | percentage, 0% to 100% | 0% |
+| Bowser Spaces | `bowser_space_ratio` | percentage, 0% to 100% | 0% |
 
 ## Mini-games
 

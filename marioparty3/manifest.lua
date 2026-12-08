@@ -27,7 +27,8 @@ local function bonusName(id, label, who, default)
 end
 
 local function spaceRatio(id, name)
-  return {id = id .. "_space_ratio", name = name, type = "number", min = 0, max = 1, step = 0.01, default = 0,
+  return {id = id .. "_space_ratio", name = name, type = "number", min = 0, max = 1, percent = true,
+          step = 0.01, default = 0,
           description = "How much of the board's spaces (all a player can land on, the board's own " .. name ..
                         " included) should be " .. name .. ": Blue Spaces become them, up to this."}
 end
@@ -46,8 +47,8 @@ local prizeSettings = {}
 for k = 1, #PRIZES do prizeSettings[k] = prize(PRIZES[k]) end
 
 local function battleShare(id, place, default)
-  return {id = "battle_coins_" .. id, name = place, type = "number", min = 0, max = 1, step = 0.01,
-          default = default, description = "The fraction of the pot for " .. place .. " place."}
+  return {id = "battle_coins_" .. id, name = place, type = "number", min = 0, max = 1, percent = true, step = 0.01,
+          default = default, description = "The share of the pot for " .. place .. " place."}
 end
 
 -- The mini-games the roulettes pick from, by kind, each kind's alphabetically
@@ -184,7 +185,8 @@ return {
                    "star, D-pad Up winning a mini-game, C-Right and C-Left despair, C-Down and C-Up losing a " ..
                    "mini-game."},
     {id = "random_chance_order", name = "Random Chance Time Order",
-     description = "Shuffles the order of Chance Time's three blocks."},
+     description = "Chance Time's three blocks stop in a random order with every order equally likely (the game " ..
+                   "favors some orders)."},
     {id = "items_on_final_turn", name = "Items on the Final Turn",
      description = "On the final turn, Item Spaces, the Item Shops and Toad's shop work as they do on the turns " ..
                    "before it."},
@@ -206,12 +208,12 @@ return {
                    "column. They're chosen with the extra spaces, from the Blue Spaces left, and the hidden blocks " ..
                    "are never on one.",
      settings = {
-       {id = "lucky_space_ratio", name = "Lucky Spaces", type = "number", min = 0, max = 1, step = 0.01,
+       {id = "lucky_space_ratio", name = "Lucky Spaces", type = "number", min = 0, max = 1, percent = true, step = 0.01,
         default = 0.25, description = "The fraction of the board's Blue Spaces that become Lucky Spaces."},
-       {id = "lucky_space_item_chance", name = "Item Chance", type = "number", min = 0, max = 1, step = 0.001,
-        default = 0.333,
-        description = "The chance that a Lucky Space works as an Item Space instead of giving coins (0: always " ..
-                      "coins, 1: always an item)."}}},
+       {id = "lucky_space_item_chance", name = "Item Chance", type = "number", min = 0, max = 1, percent = true,
+        step = 0.001, default = 0.333,
+        description = "The chance that a Lucky Space works as an Item Space instead of giving coins (0%: always " ..
+                      "coins, 100%: always an item)."}}},
     {id = "reveal_hidden_blocks", name = "Reveal Hidden Blocks",
      description = "Near the end of the game, the spaces with the hidden Item, Coin and Star blocks are shown in " ..
                    "gold. The blocks still work as usual. It also moves the hidden blocks to random Blue Spaces " ..
@@ -255,8 +257,8 @@ return {
     {id = "toad_shop_chance", name = "Toad's Shop Chance",
      description = "How likely a shop is to be Toad's rather than Baby Bowser's.",
      settings = {
-       {id = "toad_chance", name = "Chance", type = "number", min = 0, max = 1, step = 0.01, default = 0.5,
-        description = "0 makes every shop Baby Bowser's, 1 every shop Toad's."}}},
+       {id = "toad_chance", name = "Chance", type = "number", min = 0, max = 1, percent = true, step = 0.01,
+        default = 0.5, description = "0% makes every shop Baby Bowser's, 100% every shop Toad's."}}},
     {id = "replace_wacky_watch", name = "No Early Wacky Watch",
      description = "A Wacky Watch a player gets while more than some turns remain, counting the current one, " ..
                    "becomes a Koopa Kard, Barter Box or Lucky Charm instead.",
@@ -346,7 +348,7 @@ return {
                    "at the same point.",
      settings = {
        {id = "bingo_url", name = "Address", type = "text", default = "",
-        description = "The bingo game's address, as the site gives it (wss://...)."}}},
+        description = "The bingo game's address, as the site shows it."}}},
     {id = "player_info", on = true, name = "Bingo Player Panels",
      description = "Keeps the bingo page's player panels up to date: each player's character, coins, stars, items, " ..
                    "panel color and whether they're a computer. Needs the bingo address."},

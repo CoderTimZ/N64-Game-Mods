@@ -307,7 +307,7 @@ How likely a shop is to be Toad's rather than Baby Bowser's.
 
 | Setting | Id | Type | Default |
 |---------|----|------|---------|
-| Chance | `toad_chance` | number, 0 to 1 | 0.5 |
+| Chance | `toad_chance` | percentage, 0% to 100% | 50% |
 
 0 makes every shop Baby Bowser's, 1 every shop Toad's.
 
@@ -337,7 +337,8 @@ could pick the wrong one, or the same player twice.
 
 Id: `random_chance_order`, off by default.
 
-Shuffles the order of Chance Time's three blocks.
+Chance Time's three blocks stop in a random order, with every order equally likely. The game's own order is random
+too, but it favors some orders over others.
 
 ### Chance Time Swaps
 
@@ -424,14 +425,14 @@ new ones.
 
 | Setting | Id | Type | Default |
 |---------|----|------|---------|
-| Red Spaces | `red_space_ratio` | number, 0 to 1 | 0 |
-| ? Spaces | `happening_space_ratio` | number, 0 to 1 | 0 |
-| ! Spaces | `chance_space_ratio` | number, 0 to 1 | 0 |
-| Item Spaces | `item_space_ratio` | number, 0 to 1 | 0 |
-| Bank Spaces | `bank_space_ratio` | number, 0 to 1 | 0 |
-| Battle Spaces | `battle_space_ratio` | number, 0 to 1 | 0 |
-| Bowser Spaces | `bowser_space_ratio` | number, 0 to 1 | 0 |
-| Game Guy Spaces | `game_guy_space_ratio` | number, 0 to 1 | 0 |
+| Red Spaces | `red_space_ratio` | percentage, 0% to 100% | 0% |
+| ? Spaces | `happening_space_ratio` | percentage, 0% to 100% | 0% |
+| ! Spaces | `chance_space_ratio` | percentage, 0% to 100% | 0% |
+| Item Spaces | `item_space_ratio` | percentage, 0% to 100% | 0% |
+| Bank Spaces | `bank_space_ratio` | percentage, 0% to 100% | 0% |
+| Battle Spaces | `battle_space_ratio` | percentage, 0% to 100% | 0% |
+| Bowser Spaces | `bowser_space_ratio` | percentage, 0% to 100% | 0% |
+| Game Guy Spaces | `game_guy_space_ratio` | percentage, 0% to 100% | 0% |
 
 With all its settings at 0 (the default), it changes nothing. A setting above 0 here, or [Lucky Spaces](#lucky-spaces)
 or [Reveal Hidden Blocks](#reveal-hidden-blocks) on, also moves the hidden blocks (the Item, Coin and Star blocks) to
@@ -457,8 +458,8 @@ whole game in the same way. Hidden blocks are never on a Lucky Space.
 
 | Setting | Id | Type | Default |
 |---------|----|------|---------|
-| Lucky Spaces | `lucky_space_ratio` | number, 0 to 1 | 0.25 |
-| Item Chance | `lucky_space_item_chance` | number, 0 to 1 | 0.333 |
+| Lucky Spaces | `lucky_space_ratio` | percentage, 0% to 100% | 25% |
+| Item Chance | `lucky_space_item_chance` | percentage, 0% to 100% | 33.3% |
 
 Lucky Spaces is the fraction of the board's Blue Spaces that become Lucky Spaces. Item chance is the chance that a
 Lucky Space works as an Item Space instead of giving coins: 0 always gives coins, 1 always works as an Item Space.
@@ -528,10 +529,10 @@ How a Battle mini-game's pot is shared out by place. Each setting is the fractio
 
 | Setting | Id | Type | Default |
 |---------|----|------|---------|
-| 1st | `battle_coins_1st` | number, 0 to 1 | 0.7 |
-| 2nd | `battle_coins_2nd` | number, 0 to 1 | 0.3 |
-| 3rd | `battle_coins_3rd` | number, 0 to 1 | 0 |
-| 4th | `battle_coins_4th` | number, 0 to 1 | 0 |
+| 1st | `battle_coins_1st` | percentage, 0% to 100% | 70% |
+| 2nd | `battle_coins_2nd` | percentage, 0% to 100% | 30% |
+| 3rd | `battle_coins_3rd` | percentage, 0% to 100% | 0% |
+| 4th | `battle_coins_4th` | percentage, 0% to 100% | 0% |
 
 The fractions can't add up to more than 1; if they do, the log shows an error and the game's own are used. Anything
 left over goes where the game puts a battle's leftover coins. Players tied for a place share its coins, and a place

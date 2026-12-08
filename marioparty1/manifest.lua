@@ -34,7 +34,8 @@ local function bonusName(id, label, who, default)
 end
 
 local function spaceRatio(id, name)
-  return {id = id .. "_space_ratio", name = name, type = "number", min = 0, max = 1, step = 0.01, default = 0,
+  return {id = id .. "_space_ratio", name = name, type = "number", min = 0, max = 1, percent = true,
+          step = 0.01, default = 0,
           description = "How much of the board's spaces (all a player can land on, the board's own " .. name ..
                         " included) should be " .. name .. ": Blue Spaces become them, up to this."}
 end
@@ -142,7 +143,7 @@ return {
                    "at the same point.",
      settings = {
        {id = "bingo_url", name = "Address", type = "text", default = "",
-        description = "The bingo game's address, as the site gives it (wss://...)."}}},
+        description = "The bingo game's address, as the site shows it."}}},
     {id = "player_info", on = true, name = "Bingo Player Panels",
      description = "Keeps the bingo page's player panels up to date: each player's character, coins, stars, panel " ..
                    "color and whether they're a computer. Needs the bingo address."},
