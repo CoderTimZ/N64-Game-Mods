@@ -254,11 +254,6 @@ return {
     {id = "increase_item_game_variety", name = "Item Minigame Variety",
      description = "The item minigames offer 5 different random common items (never the Koopa Kard, Barter Box, " ..
                    "Lucky Charm or Wacky Watch)."},
-    {id = "increase_item_shop_variety", name = "Item Shop Variety",
-     description = "What an Item Shop sells depends on how far into the game it is and the player's place. On each " ..
-                   "visit, there's a 1 in 3 chance it sells what it would at a neighboring stage of the game, and " ..
-                   "from the middle of the game on, a separate 1 in 3 chance it sells what it would for a player in " ..
-                   "a different place. Random Item Shop Stock replaces it when both are on."},
     {id = "toad_shop_chance", name = "Toad's Shop Chance",
      description = "How likely a shop is to be Toad's rather than Baby Bowser's.",
      settings = {
@@ -380,8 +375,8 @@ return {
      items = {"prevent_repeat_minigames", "double_coin_minigames", "battle_coin_distribution", "mpiq_permadeath",
               "balance_super_hard_cpu"}},
     {name = "Items",
-     items = {"items_on_final_turn", "increase_item_game_variety", "increase_item_shop_variety",
-              "random_item_shop_rank_and_phase", "toad_shop_chance", "replace_wacky_watch", "uniform_random_targets"}},
+     items = {"items_on_final_turn", "increase_item_game_variety", "random_item_shop_rank_and_phase",
+              "toad_shop_chance", "replace_wacky_watch", "uniform_random_targets"}},
     {name = "Chance Time",
      items = {"chance_time_fix", "random_chance_order", "chance_swap_instead_of_transfer", "chance_prize_replace"}},
     {name = "Quality of Life",

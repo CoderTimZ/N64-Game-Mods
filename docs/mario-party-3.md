@@ -36,7 +36,6 @@ that the game's main code is the US version's, and stay off, with a warning in t
 | [Map Scroll Speed](#map-scroll-speed) | `map_scroll_speed` | off |
 | [No Black Bars on the Board](#no-black-bars-on-the-board) | `no_board_black_bars` | off |
 | [Item Minigame Variety](#item-minigame-variety) | `increase_item_game_variety` | off |
-| [Item Shop Variety](#item-shop-variety) | `increase_item_shop_variety` | off |
 | [Toad's Shop Chance](#toads-shop-chance) | `toad_shop_chance` | off |
 | [No Early Wacky Watch](#no-early-wacky-watch) | `replace_wacky_watch` | off |
 | [Start the Next Board](#start-the-next-board) | `auto_start_next_board` | off |
@@ -293,17 +292,6 @@ Makes the Item Shops' stock independent of the player's place and how far into t
 what an Item Bag bought there holds, depend on the stage of the game (early, middle or late) and the player's place.
 With this feature, each visit uses a random place (1st to 4th, all equally likely) and the stage of a random turn of the
 game, so each stage is as likely as the share of turns it covers. The shop's stock and its Item Bag use the same ones.
-This replaces [Item Shop Variety](#item-shop-variety) when both are on.
-
-### Item Shop Variety
-
-Id: `increase_item_shop_variety`, off by default.
-
-Makes the Item Shops' stock more varied. What a shop sells depends on how far into the game it is and the player's
-place. On each visit, there's a 1 in 3 chance the shop sells what it would at a neighboring stage of the game, and from
-the middle of the game on, a separate 1 in 3 chance it sells what it would for a player in a different place.
-
-[Random Item Shop Stock](#random-item-shop-stock) replaces this feature when both are on.
 
 ### Item Minigame Variety
 

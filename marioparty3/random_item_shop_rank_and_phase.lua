@@ -15,7 +15,7 @@ function M.setup()
   on_exec(0x800EEA50, M.shop_items)
 end
 
--- (as in increase_item_shop_variety)
+-- The Item Shop reads the turn as it opens: a new visit
 function M.shop_opening(turn)
   if not game.is_board_scene() or mem.u32(emu.pc() + 32) ~= 0x0C03B164 then return end -- Not the Item Shop
   S.phase = -1
