@@ -14,8 +14,8 @@
 --   game.RANDOM_BYTE_RETURN  the jr ra of the game's random byte routine (every random number the game uses comes
 --                        from it): what it returns is always the scripts' random byte, which every netplay machine has
 --                        the same (the game's own seed in RDRAM is left as the game has it)
---   game.SCENE           the game's scenes by name (START_BOARD, CHANCE_TIME, MINI_GAME_RULES, MINI_GAME_RESULTS, ...)
---   game.is_board_scene(scene), game.is_score_scene(scene), game.is_mini_game_scene(scene)
+--   game.SCENE           the game's scenes by name (START_BOARD, CHANCE_TIME, MINIGAME_RULES, MINIGAME_RESULTS, ...)
+--   game.is_board_scene(scene), game.is_score_scene(scene), game.is_minigame_scene(scene)
 --   game.last_character  the last character a player can be (DK in Mario Party 1 and 2, DAISY in 3)
 --   game.temp_heap       {alloc = address, free = address} of the game's temporary heap functions, or nil
 --   game.add_player_items(i, message)  (optional) adds a player's items to their bingo message
@@ -44,7 +44,7 @@
 --             a team of their own), mp.team_members(i),
 --             mp.teammates(i), mp.is_ahead_of(i, j), mp.is_in_4th_place(i), mp.is_in_last_place(i),
 --             mp.remaining_turns(), mp.player_at(address), mp.is_board_scene([scene]), mp.is_score_scene([scene]),
---             mp.is_mini_game_scene([scene]), mp.is_known_version()
+--             mp.is_minigame_scene([scene]), mp.is_known_version()
 --   Calls:    mp.malloc_temp(size), mp.free_temp(address) (call_game: from exec hooks)
 --   Code:     mp.known_code(feature, words): whether the code in memory is the known version's where a feature
 --             hooks it or jumps to: words is a list of {address, word}, the known version's instruction words there
@@ -70,8 +70,8 @@
 --
 -- The shared features, each a module the game's feature module requires and installs from its setup (their hooks are
 -- then the game's feature's, in the manifest's order): mp_configured_characters, mp_team_scores,
--- mp_team_duels, mp_team_battles, mp_team_mini_games, mp_team_control, mp_last_place_double_roll, mp_always_duel,
--- mp_map_scroll_speed, mp_chance_time_fix, mp_random_bonus, mp_mini_game_roulette, mp_extra_spaces, mp_player_info,
+-- mp_team_duels, mp_team_battles, mp_team_minigames, mp_team_control, mp_last_place_double_roll, mp_always_duel,
+-- mp_map_scroll_speed, mp_chance_time_fix, mp_random_bonus, mp_minigame_roulette, mp_extra_spaces, mp_player_info,
 -- mp_bingo_ranking. Each has its API at its top. Where a game changes what a shared feature does, its feature module
 -- passes its own functions to install (team scores' locked and disabled, say).
 local json = require "rmg.json"
@@ -338,7 +338,7 @@ end
 
 function M.is_board_scene(scene) return game.is_board_scene(scene or game.data.currentScene) end
 function M.is_score_scene(scene) return game.is_score_scene(scene or game.data.currentScene) end
-function M.is_mini_game_scene(scene) return game.is_mini_game_scene(scene or game.data.currentScene) end
+function M.is_minigame_scene(scene) return game.is_minigame_scene(scene or game.data.currentScene) end
 
 function M.is_cpu(i) return game.players[i].flags & 1 ~= 0 end
 
@@ -471,7 +471,7 @@ end
 -- --- The bingo site ---
 
 -- Whether Connect to Bingo is on, with an address. The bingo features need it: without it they do nothing (no cards,
--- no Superstars mini-games), even with cards kept in a save state from a connected game.
+-- no Superstars minigames), even with cards kept in a save state from a connected game.
 function M.bingo_on()
   return config.connect_to_bingo == true and (config.bingo_url or "") ~= ""
 end

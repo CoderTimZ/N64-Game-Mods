@@ -10,8 +10,8 @@ M.states = {
   -- M.P.I.Q.'s first question, as its answers show (message 0x533C, about 1250 frames in; the first answer comes about
   -- 290 frames later): the round's roulette landed on it
   {name = "mp3/mpiq/question", from = "mp3/chilly/round_end", version = 3, make = function()
-    h.force_mini_game(h.SCENE.MPIQ)
-    h.start_mini_game(h.SCENE.MPIQ)
+    h.force_minigame(h.SCENE.MPIQ)
+    h.start_minigame(h.SCENE.MPIQ)
     t.wait_until(h.condition("msg=0x533C"), "the first question's answers", 1800)
   end},
 }

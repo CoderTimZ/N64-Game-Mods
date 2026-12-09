@@ -6,9 +6,9 @@ local M = {}
 
 -- --- The game's data ---
 
-M.SPACE = {INVISIBLE = 0, BLUE = 1, RED = 2, MINI_GAME = 3, HAPPENING = 4, STAR = 5, CHANCE = 6, START = 7,
+M.SPACE = {INVISIBLE = 0, BLUE = 1, RED = 2, MINIGAME = 3, HAPPENING = 4, STAR = 5, CHANCE = 6, START = 7,
            MUSHROOM = 8, BOWSER = 9}
-M.SPACE_NAMES = {[0] = "INVISIBLE", "BLUE", "RED", "MINI_GAME", "HAPPENING", "STAR", "CHANCE", "START", "MUSHROOM",
+M.SPACE_NAMES = {[0] = "INVISIBLE", "BLUE", "RED", "MINIGAME", "HAPPENING", "STAR", "CHANCE", "START", "MUSHROOM",
                  "BOWSER"}
 
 local Space = struct {
@@ -18,19 +18,19 @@ local Space = struct {
 
 function M.is_solid(type)
   local SPACE = M.SPACE
-  return type == SPACE.BLUE or type == SPACE.RED or type == SPACE.MINI_GAME or type == SPACE.HAPPENING or
+  return type == SPACE.BLUE or type == SPACE.RED or type == SPACE.MINIGAME or type == SPACE.HAPPENING or
          type == SPACE.CHANCE or type == SPACE.MUSHROOM or type == SPACE.BOWSER
 end
 
 local PlayerData = struct {
-  group              = {0x00, "u8"},  -- Which side of a mini-game or Chance Time the player is on
+  group              = {0x00, "u8"},  -- Which side of a minigame or Chance Time the player is on
   cpuDifficulty1     = {0x01, "u8"},
   cpuDifficulty2     = {0x02, "u8"},
   controller         = {0x03, "u8"},
   character          = {0x04, "s8"},
   flags              = {0x07, "u8"},
   coins              = {0x08, "u16"},
-  miniGameCoinsToAdd = {0x0A, "s16"}, -- After the mini-game
+  minigameCoinsToAdd = {0x0A, "s16"}, -- After the minigame
   stars              = {0x0C, "u16"},
   currentChainIndex  = {0x0E, "u16"},
   currentSpaceIndex  = {0x10, "u16"},
@@ -38,12 +38,12 @@ local PlayerData = struct {
   nextSpaceIndex     = {0x14, "u16"},
   poisoned           = {0x16, "u8"},
   color              = {0x17, "u8"},  -- (PANEL_COLOR)
-  miniGameCoins      = {0x24, "s16"}, -- Won (or lost) in mini-games, for the Game Star
+  minigameCoins      = {0x24, "s16"}, -- Won (or lost) in minigames, for the Game Star
   maxCoins           = {0x26, "u16"},
   happeningSpaces    = {0x28, "u8"},
   redSpaces          = {0x29, "u8"},
   blueSpaces         = {0x2A, "u8"},
-  miniGameSpaces     = {0x2B, "u8"},
+  minigameSpaces     = {0x2B, "u8"},
   chanceSpaces       = {0x2C, "u8"},
   mushroomSpaces     = {0x2D, "u8"},
   bowserSpaces       = {0x2E, "u8"},
@@ -61,10 +61,10 @@ M.PLAYER_SIZE, M.PANEL_SIZE = PlayerData.size, PlayerPanel.size
 M.RANDOM_BYTE_RETURN = 0x800175B8
 
 M.data = globals {
-  determineTeams        = {0x80054FE4, "u32"}, -- Counts blue/red panels: the mini-game type, or -1
+  determineTeams        = {0x80054FE4, "u32"}, -- Counts blue/red panels: the minigame type, or -1
   randomState           = {0x800C2FF4, "u32"},
-  miniGameRouletteSizes = {0x800C4D3C, "u8", 4}, -- By MINI_GAME_TYPE
-  miniGameRoulette      = {0x800D6454, "u8", 5},
+  minigameRouletteSizes = {0x800C4D3C, "u8", 4}, -- By MINIGAME_TYPE
+  minigameRoulette      = {0x800D6454, "u8", 5},
   spaceCount            = {0x800D8100, "u16"},
   spaces                = {0x800D8108, "u32"}, -- (Space*)
   -- What the board does once the current space's events are done (func_800587BC(overlay, entrance, fade, sound) asks
@@ -108,8 +108,8 @@ end
 
 M.SCENE = {
   MEMORY_MATCH = 0, -- Also the scene number before the game sets one, at boot
-  CHANCE_TIME = 1, SLOT_MACHINE = 2, BURIED_TREASURE = 3, TREASURE_DIVERS = 4, SHELL_GAME = 5, UNUSED_MINI_GAME_0 = 6,
-  HOT_BOB_OMB = 7, UNUSED_MINI_GAME_1 = 8, PIPE_MAZE = 9, GHOST_GUESS = 10, MUSICAL_MUSHROOM = 11, PEDAL_POWER = 12,
+  CHANCE_TIME = 1, SLOT_MACHINE = 2, BURIED_TREASURE = 3, TREASURE_DIVERS = 4, SHELL_GAME = 5, UNUSED_MINIGAME_0 = 6,
+  HOT_BOB_OMB = 7, UNUSED_MINIGAME_1 = 8, PIPE_MAZE = 9, GHOST_GUESS = 10, MUSICAL_MUSHROOM = 11, PEDAL_POWER = 12,
   CRAZY_CUTTER = 13, FACE_LIFT = 14, WHACK_A_PLANT = 15, BASH_N_CASH = 16, BOWL_OVER = 17, GROUND_POUND = 18,
   BALLOON_BURST = 19, COIN_BLOCK_BLITZ = 20, COIN_BLOCK_BASH = 21, SKATEBOARD_SCAMPER = 22, BOX_MOUNTAIN_MAYHEM = 23,
   PLATFORM_PERIL = 24, TEETERING_TOWERS = 25, MUSHROOM_MIX_UP = 26, HAMMER_DROP = 27, GRAB_BAG = 28, BOBSLED_RUN = 29,
@@ -139,13 +139,13 @@ M.SCENE = {
   BOWSER_VISIT_ETERNAL_STAR = 93, STAR_ETERNAL_STAR = 94, KOOPA = 95,
   SPECIAL_BONUS = 96, -- "You get a special bonus": 20 Coins
   OPENING = 97, START_BOARD = 98, STAFF_CREDITS = 99, FINAL_RESULTS = 100, BOO = 101, LOGOS = 102, LOGOS_2 = 103,
-  SAVE_DATA_CORRUPTED = 104, MUSHROOM_VILLAGE = 105, GAME_SETUP = 106, MINI_GAME_HOUSE = 107, MUSHROOM_SHOP = 108,
-  MUSHROOM_BANK = 109, OPTIONS_HOUSE = 110, MINI_GAME_RULES = 111, TESTING_ROOM = 112, MINI_GAME_ISLAND = 113,
-  MINI_GAME_ISLAND_2 = 114, MINI_GAME_ISLAND_FINISH = 119, MINI_GAME_ISLAND_START = 120, DEBUG_RANDOM_PLAY = 122,
-  MINI_GAME_STADIUM_GAME_RESULTS = 123, MINI_GAME_RESULTS = 124,
-  MINI_GAME_ISLAND_MISS = 125, -- Losing a Mini-Game Island game
-  DEBUG_SEQUENTIAL_PLAY = 126, MINI_GAME_STADIUM_START = 127, MINI_GAME_STADIUM_RESULTS = 128, TITLE_SCREEN = 129,
-  MINI_GAME_STADIUM_START_2 = 130, DEBUG_MINI_GAME_MENU = 131,
+  SAVE_DATA_CORRUPTED = 104, MUSHROOM_VILLAGE = 105, GAME_SETUP = 106, MINIGAME_HOUSE = 107, MUSHROOM_SHOP = 108,
+  MUSHROOM_BANK = 109, OPTIONS_HOUSE = 110, MINIGAME_RULES = 111, TESTING_ROOM = 112, MINIGAME_ISLAND = 113,
+  MINIGAME_ISLAND_2 = 114, MINIGAME_ISLAND_FINISH = 119, MINIGAME_ISLAND_START = 120, DEBUG_RANDOM_PLAY = 122,
+  MINIGAME_STADIUM_GAME_RESULTS = 123, MINIGAME_RESULTS = 124,
+  MINIGAME_ISLAND_MISS = 125, -- Losing a Minigame Island game
+  DEBUG_SEQUENTIAL_PLAY = 126, MINIGAME_STADIUM_START = 127, MINIGAME_STADIUM_RESULTS = 128, TITLE_SCREEN = 129,
+  MINIGAME_STADIUM_START_2 = 130, DEBUG_MINIGAME_MENU = 131,
 }
 M.SCENE_NAMES = {}
 for name, value in pairs(M.SCENE) do M.SCENE_NAMES[value] = name end
@@ -169,7 +169,7 @@ for _, s in ipairs({SCENE.FINISH_BOARD, SCENE.FINISH_BOARD_NO_STARS, SCENE.CALLE
                     SCENE.SHORTCUT_MAGMA_MOUNTAIN, SCENE.BOWSER_VISIT_MAGMA_MOUNTAIN, SCENE.BOWSER_VISIT_ETERNAL_STAR,
                     SCENE.STAR_ETERNAL_STAR, SCENE.SPECIAL_BONUS, SCENE.TOAD, SCENE.BOWSER, SCENE.BOB_OMB,
                     SCENE.SHY_GUY, SCENE.KOOPA, SCENE.BOO, SCENE.START_BOARD, SCENE.CHANCE_TIME,
-                    SCENE.MINI_GAME_RESULTS}) do
+                    SCENE.MINIGAME_RESULTS}) do
   SCORE_SCENES[s] = true
 end
 
@@ -182,7 +182,7 @@ function M.is_score_scene(scene)
   return SCORE_SCENES[scene] == true or M.is_board_scene(scene)
 end
 
-function M.is_mini_game_scene(scene)
+function M.is_minigame_scene(scene)
   scene = scene or M.data.currentScene
   return scene == SCENE.MEMORY_MATCH or (SCENE.SLOT_MACHINE <= scene and scene <= SCENE.BUMPER_BALL_MAZE)
 end
@@ -194,16 +194,16 @@ function M.is_bonus_scene()
   return scene == SCENE.FINISH_BOARD or scene == SCENE.FINISH_BOARD_NO_STARS
 end
 
--- --- Mini-games ---
+-- --- Minigames ---
 
--- The game's mini-game types (its roulette's categories, in its own order)
-M.MINI_GAME_TYPE = {FOUR_PLAYER = 0, ONE_V_THREE = 1, TWO_V_TWO = 2, ONE_PLAYER = 3} -- (ONE_PLAYER: Mini-Game Spaces)
-M.MINI_GAME_TYPE_NAMES = {[0] = "FOUR_PLAYER", "ONE_V_THREE", "TWO_V_TWO", "ONE_PLAYER"}
+-- The game's minigame types (its roulette's categories, in its own order)
+M.MINIGAME_TYPE = {FOUR_PLAYER = 0, ONE_V_THREE = 1, TWO_V_TWO = 2, ONE_PLAYER = 3} -- (ONE_PLAYER: Minigame Spaces)
+M.MINIGAME_TYPE_NAMES = {[0] = "FOUR_PLAYER", "ONE_V_THREE", "TWO_V_TWO", "ONE_PLAYER"}
 
--- The mini-games the board roulettes can show (their lists are at 0x800CAD38), by the roulette's numbers, in their
--- order. These aren't the scene numbers. A mini-game's name is message 804 + its number. {number, key, name, type}
+-- The minigames the board roulettes can show (their lists are at 0x800CAD38), by the roulette's numbers, in their
+-- order. These aren't the scene numbers. A minigame's name is message 804 + its number. {number, key, name, type}
 local F, O, T, P = 0, 1, 2, 3
-M.MINI_GAMES = {
+M.MINIGAMES = {
   {1, "MEMORY_MATCH", "Memory Match", P}, {3, "SLOT_MACHINE", "Slot Machine", P},
   {4, "BURIED_TREASURE", "Buried Treasure", F}, {5, "TREASURE_DIVERS", "Treasure Divers", F},
   {6, "SHELL_GAME", "Shell Game", P}, {8, "HOT_BOB_OMB", "Hot Bob-omb", F}, {10, "PIPE_MAZE", "Pipe Maze", O},
@@ -227,21 +227,21 @@ M.MINI_GAMES = {
   {53, "PADDLE_BATTLE", "Paddle Battle", O}, {55, "COIN_SHOWER_FLOWER", "Coin Shower Flower", O},
   {56, "HAMMER_DROP", "Hammer Drop", F},
 }
-M.MINI_GAME = {}       -- key -> number
-M.MINI_GAME_KEYS = {}  -- number -> key
-M.MINI_GAME_TYPES = {} -- number -> type
-M.MINI_GAME_NAMED = {} -- name (the settings') -> number
-for _, g in ipairs(M.MINI_GAMES) do
-  M.MINI_GAME[g[2]] = g[1]
-  M.MINI_GAME_KEYS[g[1]] = g[2]
-  M.MINI_GAME_TYPES[g[1]] = g[4]
-  M.MINI_GAME_NAMED[g[3]] = g[1]
+M.MINIGAME = {}       -- key -> number
+M.MINIGAME_KEYS = {}  -- number -> key
+M.MINIGAME_TYPES = {} -- number -> type
+M.MINIGAME_NAMED = {} -- name (the settings') -> number
+for _, g in ipairs(M.MINIGAMES) do
+  M.MINIGAME[g[2]] = g[1]
+  M.MINIGAME_KEYS[g[1]] = g[2]
+  M.MINIGAME_TYPES[g[1]] = g[4]
+  M.MINIGAME_NAMED[g[3]] = g[1]
 end
 
--- The mini-games of a type, in the game's order
-function M.mini_games_of(type)
+-- The minigames of a type, in the game's order
+function M.minigames_of(type)
   local games = {}
-  for _, g in ipairs(M.MINI_GAMES) do
+  for _, g in ipairs(M.MINIGAMES) do
     if g[4] == type then games[#games + 1] = g[1] end
   end
   return games
@@ -249,23 +249,23 @@ end
 
 -- --- Bonus stars ---
 
-M.BONUS = {MINI_GAME = 0, COIN = 1, HAPPENING = 2, RED = 3, BLUE = 4, MINI_GAME_SPACE = 5, CHANCE = 6, MUSHROOM = 7,
+M.BONUS = {MINIGAME = 0, COIN = 1, HAPPENING = 2, RED = 3, BLUE = 4, MINIGAME_SPACE = 5, CHANCE = 6, MUSHROOM = 7,
            BOWSER = 8}
-M.BONUS_KEYS = {[0] = "MINI_GAME", "COIN", "HAPPENING", "RED", "BLUE", "MINI_GAME_SPACE", "CHANCE", "MUSHROOM",
+M.BONUS_KEYS = {[0] = "MINIGAME", "COIN", "HAPPENING", "RED", "BLUE", "MINIGAME_SPACE", "CHANCE", "MUSHROOM",
                 "BOWSER"}
 
--- A player's stat for a bonus star (the most of it wins). The Game Star's is the mini-game coins, signed as the game
+-- A player's stat for a bonus star (the most of it wins). The Game Star's is the minigame coins, signed as the game
 -- compares them, as a 32-bit number (a negative total is a big number here, and "above
 -- zero" when the random bonus stars are picked).
 function M.bonus_stat(i, type)
   local p = M.players[i]
   local B = M.BONUS
-  if type == B.MINI_GAME then return p.miniGameCoins & 0xFFFFFFFF end
+  if type == B.MINIGAME then return p.minigameCoins & 0xFFFFFFFF end
   if type == B.COIN then return p.maxCoins end
   if type == B.HAPPENING then return p.happeningSpaces end
   if type == B.RED then return p.redSpaces end
   if type == B.BLUE then return p.blueSpaces end
-  if type == B.MINI_GAME_SPACE then return p.miniGameSpaces end
+  if type == B.MINIGAME_SPACE then return p.minigameSpaces end
   if type == B.CHANCE then return p.chanceSpaces end
   if type == B.MUSHROOM then return p.mushroomSpaces end
   if type == B.BOWSER then return p.bowserSpaces end

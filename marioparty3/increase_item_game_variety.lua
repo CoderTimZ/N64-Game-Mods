@@ -1,11 +1,11 @@
--- The item mini-games have 5 random common items
+-- The item minigames have 5 random common items
 local NAME = ...
 local mp = require "mp_lib"
 local game = require "marioparty3"
 local rrandom = require "rmg.random"
 
 local M = {}
-local MINI_GAME_RULES = game.SCENE.MINI_GAME_RULES
+local MINIGAME_RULES = game.SCENE.MINIGAME_RULES
 local CODE = game.code(0x80106CE8, 0x80106E90)
 
 function M.setup()
@@ -17,24 +17,24 @@ end
 local function populate_help_screen()
   local d = game.data
   local items = {}
-  for i = 0, 4 do items[#items + 1] = d.itemMiniGameItems[i] end
+  for i = 0, 4 do items[#items + 1] = d.itemMinigameItems[i] end
   table.sort(items, function(a, b) return (game.ITEM_KEYS[a] or "") < (game.ITEM_KEYS[b] or "") end)
-  for i, item in ipairs(items) do d.itemMiniGameHelpScreenItems[3 * (i - 1) % 5] = item end
+  for i, item in ipairs(items) do d.itemMinigameHelpScreenItems[3 * (i - 1) % 5] = item end
 end
 
 function M.choose_items()
-  if game.scene() ~= MINI_GAME_RULES or not mp.known_code(NAME, CODE) then return end
+  if game.scene() ~= MINIGAME_RULES or not mp.known_code(NAME, CODE) then return end
   local common = {}
   for item = game.ITEM.MUSHROOM, game.ITEM.WACKY_WATCH do
     if game.is_common(item) then common[#common + 1] = item end
   end
   rrandom.shuffle(common)
-  for i = 1, 5 do game.data.itemMiniGameItems[i - 1] = common[i] end
+  for i = 1, 5 do game.data.itemMinigameItems[i - 1] = common[i] end
   populate_help_screen()
 end
 
 function M.help_screen()
-  if game.scene() == MINI_GAME_RULES and mp.known_code(NAME, CODE) then populate_help_screen() end
+  if game.scene() == MINIGAME_RULES and mp.known_code(NAME, CODE) then populate_help_screen() end
 end
 
 return M

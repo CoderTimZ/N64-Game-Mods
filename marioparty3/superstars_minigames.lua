@@ -1,27 +1,27 @@
--- Mario Party Superstars mini-games instead of Mario Party 3's: the 4-player, 1 vs 3,
--- 2 vs 2, Battle and duel roulettes show Mario Party Superstars mini-games, which the players play in Superstars and
+-- Mario Party Superstars minigames instead of Mario Party 3's: the 4-player, 1 vs 3,
+-- 2 vs 2, Battle and duel roulettes show Mario Party Superstars minigames, which the players play in Superstars and
 -- enter the results of on the bingo page. It needs Connect to Bingo.
 --
--- A roulette (prevent_repeat_mini_games' populate, which this calls first) gets Superstars mini-games, from a queue for
--- each kind as prevent_repeat_mini_games' (blocked_superstars_mini_games are skipped), with MP3 mini-games of the type
+-- A roulette (prevent_repeat_minigames' populate, which this calls first) gets Superstars minigames, from a queue for
+-- each kind as prevent_repeat_minigames' (blocked_superstars_minigames are skipped), with MP3 minigames of the type
 -- as placeholders whose names are replaced. When the roulette lands, the bingo page gets a "superstars" message, and
--- when it closes the game tells the players which mini-game to play and who's on which side, and waits (as if a human
+-- when it closes the game tells the players which minigame to play and who's on which side, and waits (as if a human
 -- played, even when only computers do: nobody can close the message) until the results come ("superstars-results"
--- from the bingo site, on every netplay machine at the same frame). Then the rules screen and the mini-game are
+-- from the bingo site, on every netplay machine at the same frame). Then the rules screen and the minigame are
 -- skipped: the results screen (or, for a duel, the board) gets the entered results.
 local NAME = ...
 local mp = require "mp_lib"
 local game = require "marioparty3"
 local json = require "rmg.json"
 local rrandom = require "rmg.random"
-local roulette = require "prevent_repeat_mini_games"
+local roulette = require "prevent_repeat_minigames"
 
 local M = {}
 
-local SCENE, T = game.SCENE, game.MINI_GAME_TYPE
+local SCENE, T = game.SCENE, game.MINIGAME_TYPE
 
--- The Mario Party Superstars mini-games, by number: key, name, and whether it's a coin
--- mini-game or played against Bowser. 1-53 are 4-player (the Battle roulette's too), 54-71 1 vs 3, 72-89 2 vs 2,
+-- The Mario Party Superstars minigames, by number: key, name, and whether it's a coin
+-- minigame or played against Bowser. 1-53 are 4-player (the Battle roulette's too), 54-71 1 vs 3, 72-89 2 vs 2,
 -- 90-94 duels.
 M.GAMES = {
   {"MUSHROOM_MIX_UP", "Mushroom Mix-Up"}, {"BOMBS_AWAY", "Bombs Away"}, {"SHY_GUY_SAYS", "Shy Guy Says"},
@@ -66,7 +66,7 @@ M.GAMES = {
 M.NAMED = {} -- The setting's names -> number
 for n, g in ipairs(M.GAMES) do M.NAMED[g[2]] = n end
 
--- A Superstars mini-game's type: Superstars puts the battle mini-games in its 4-player list
+-- A Superstars minigame's type: Superstars puts the battle minigames in its 4-player list
 local function type_of(g)
   if g >= 1 and g <= 53 then return T.FOUR_PLAYER end
   if g >= 54 and g <= 71 then return T.ONE_V_THREE end
@@ -77,7 +77,7 @@ end
 -- The list (and queue) for a roulette's type: the Battle roulette's is the 4-player one
 local function queue_key(type) return type == T.BATTLE and T.FOUR_PLAYER or type end
 
--- The Superstars mini-games for a roulette's type, in number order (none for item, Game Guy and special mini-games)
+-- The Superstars minigames for a roulette's type, in number order (none for item, Game Guy and special minigames)
 local function games_for(type)
   local games = {}
   for n = 1, #M.GAMES do
@@ -90,12 +90,12 @@ local function is_coin(g) return M.GAMES[g].coin == true end
 local function is_bowser(g) return M.GAMES[g].bowser == true end
 local function name_of(g) return M.GAMES[g] and M.GAMES[g][2] or "" end
 
--- Coin mini-games make no sense as battles, so battles skip the 4-player coin mini-games
+-- Coin minigames make no sense as battles, so battles skip the 4-player coin minigames
 local function allowed(g, type) return type ~= T.BATTLE or not is_coin(g) end
 
 -- The blocked ones, from the setting
 M.blocked = {}
-for _, name in ipairs(config.blocked_superstars_mini_games or {}) do
+for _, name in ipairs(config.blocked_superstars_minigames or {}) do
   if M.NAMED[name] then M.blocked[M.NAMED[name]] = true end
 end
 
@@ -109,21 +109,21 @@ local PHASE = {NONE = 0, SELECTED = 1, WAITING = 2, READY = 3}
 local MAIN_CODE = game.code(0x80035BD8, 0x8005B43C, 0x80035AA8, 0x80048128, 0x8004A994, 0x800039A4, 0x8004A950)
 local BOARD_CODE = game.code_of(game.code(0x800DFBA8, 0x800E11C0, 0x800F5644, 0x800EE2DC), game.GLOBAL_MESSAGE_CODE)
 
--- Whether the feature is on: superstars_mini_games with Connect to Bingo (prevent_repeat_mini_games asks)
+-- Whether the feature is on: superstars_minigames with Connect to Bingo (prevent_repeat_minigames asks)
 function M.enabled()
-  return config.superstars_mini_games == true and mp.bingo_on()
+  return config.superstars_minigames == true and mp.bingo_on()
 end
 
 local S = state {
   phase = PHASE.NONE,
-  roulette = {},   -- The placeholder MP3 mini-game -> the Superstars mini-game shown in its roulette entry
-  game = 0,        -- The Superstars mini-game selected (0: none)
+  roulette = {},   -- The placeholder MP3 minigame -> the Superstars minigame shown in its roulette entry
+  game = 0,        -- The Superstars minigame selected (0: none)
   type = T.ONE_V_THREE, -- The MP3 roulette's type it was selected on
   duelists = {},   -- The players (0..3) in a duel
   name_buffer = 0, -- The board's temporary heap buffer with the roulette's names (0: none)
   queues = {},     -- By type (as text): a shuffle stream (rmg.random's)
   landing = 0,     -- The roulette's entry the game lands on next (see populate_roulette)
-  -- The results entered on the bingo page (if has_results), for the mini-game selected. The site sends them once:
+  -- The results entered on the bingo page (if has_results), for the minigame selected. The site sends them once:
   -- loading a save state from before they came has none (on_state_loaded tells the page, so they can be entered again)
   results = {game = "", coins = {}, ranks = {}, winner = -1},
   has_results = false,
@@ -131,12 +131,12 @@ local S = state {
 
 function M.setup()
   if not M.enabled() then
-    log.warn("Mario Party 3: Superstars mini-games need Connect to Bingo, with its address; they're off")
+    log.warn("Mario Party 3: Superstars minigames need Connect to Bingo, with its address; they're off")
     return
   end
   mp.check_code_at_boot(NAME, MAIN_CODE)
-  -- (prevent_repeat_mini_games' roulette fills the roulettes: this feature turns it on too)
-  if not config.prevent_repeat_mini_games then roulette.install() end
+  -- (prevent_repeat_minigames' roulette fills the roulettes: this feature turns it on too)
+  if not config.prevent_repeat_minigames then roulette.install() end
   on_write(game.data, "currentScene", M.new_game)
   on_write(game.data, "currentScene", M.scene_changed)
   on_exec_done(0x800DFBA8, M.roulette_made)
@@ -163,14 +163,14 @@ end
 
 -- --- The bingo page ---
 
--- The "superstars" message: the mini-game being played (or none), its category (the roulette's type), whether it's a
--- coin or Bowser mini-game, the players (with whether they play in it) and whether the results came
+-- The "superstars" message: the minigame being played (or none), its category (the roulette's type), whether it's a
+-- coin or Bowser minigame, the players (with whether they play in it) and whether the results came
 function M.send_info()
-  local message = {type = "superstars", game = "", category = game.MINI_GAME_TYPE_NAMES[T.ONE_V_THREE], coin = false,
+  local message = {type = "superstars", game = "", category = game.MINIGAME_TYPE_NAMES[T.ONE_V_THREE], coin = false,
                    bowser = false, players = {}, submitted = false}
   if S.phase ~= PHASE.NONE then
     message.game = name_of(S.game)
-    message.category = game.MINI_GAME_TYPE_NAMES[S.type]
+    message.category = game.MINIGAME_TYPE_NAMES[S.type]
     message.coin = is_coin(S.game)
     message.bowser = is_bowser(S.game)
     message.submitted = have_results()
@@ -197,7 +197,7 @@ function M.reset()
   if was_active then M.send_info() end
 end
 
--- After a save state is loaded: the bingo page gets the loaded mini-game and whether it has results
+-- After a save state is loaded: the bingo page gets the loaded minigame and whether it has results
 function M.on_state_loaded()
   if M.enabled() then M.send_info() end
 end
@@ -215,7 +215,7 @@ local function integers(message, key)
   return list
 end
 
--- Whether the results fit the mini-game's type
+-- Whether the results fit the minigame's type
 local function valid_results(r, type, duelists)
   if type == T.BATTLE then
     if #r.ranks ~= 4 then return false end
@@ -239,7 +239,7 @@ local function valid_results(r, type, duelists)
   return false
 end
 
--- What the bingo site sends: the cards (sent when the scripts connect again: the bingo page gets the mini-game being
+-- What the bingo site sends: the cards (sent when the scripts connect again: the bingo page gets the minigame being
 -- played again) and the results ({"type": "superstars-results", "game": its name, "coins": [4 players' coins] for
 -- 4-player, 1 vs 3 and 2 vs 2, "ranks": [4 players' places, 1-4] for Battles, "winner": the player 1-4 or 0 for a tie,
 -- for duels})
@@ -260,7 +260,7 @@ function M.server_message(text)
     end)
     if not ok then return log.error("Mario Party 3: the server's superstars-results message isn't valid: " .. r) end
     if S.phase == PHASE.NONE or r.game ~= name_of(S.game) then
-      return log.warn("Ignoring Superstars results for " .. r.game .. " (current mini-game: " .. name_of(S.game) .. ")")
+      return log.warn("Ignoring Superstars results for " .. r.game .. " (current minigame: " .. name_of(S.game) .. ")")
     end
     if not valid_results(r, S.type, S.duelists) then
       return log.warn("Ignoring invalid Superstars results: " .. text)
@@ -297,8 +297,8 @@ function M.roulette_made()
   mem.set_u32(0x801020C4, mem.u32(0x801020B4))      -- Entry rectangles
 end
 
--- Fills the roulette with count Superstars mini-games for its type (prevent_repeat_mini_games' populate calls it, from
--- the game's roulette: draws from this module's random numbers), with MP3 mini-games of the type as placeholders.
+-- Fills the roulette with count Superstars minigames for its type (prevent_repeat_minigames' populate calls it, from
+-- the game's roulette: draws from this module's random numbers), with MP3 minigames of the type as placeholders.
 -- Returns false if the roulette should be filled as usual instead.
 function M.populate_roulette(type, count)
   S.roulette = {}
@@ -306,7 +306,7 @@ function M.populate_roulette(type, count)
   if #all == 0 or count == 0 or count > 5 then return false end
 
   local placeholders = {}
-  for _, g in ipairs(game.mini_games_of(type)) do
+  for _, g in ipairs(game.minigames_of(type)) do
     if #placeholders < count then placeholders[#placeholders + 1] = g end
   end
   if #placeholders < count then return false end
@@ -319,7 +319,7 @@ function M.populate_roulette(type, count)
   local chosen = {}
   for _, g in ipairs(choices) do chosen[g] = true end
 
-  -- The queue has every (unblocked) mini-game of the list. Battles skip its coin mini-games, which stay in the queue
+  -- The queue has every (unblocked) minigame of the list. Battles skip its coin minigames, which stay in the queue
   -- for the 4-player roulettes.
   local key = tostring(queue_key(type))
   if rrandom.stream_empty(S.queues[key]) then S.queues[key] = rrandom.stream(choices) end
@@ -335,7 +335,7 @@ function M.populate_roulette(type, count)
   rrandom.shuffle(rest)
   for _, g in ipairs(rest) do others[#others + 1] = g end
 
-  -- At most one coin mini-game and one Bowser mini-game in a roulette
+  -- At most one coin minigame and one Bowser minigame in a roulette
   local names = {pick}
   local function fits(g)
     for _, o in ipairs(names) do
@@ -355,14 +355,14 @@ function M.populate_roulette(type, count)
   rrandom.shuffle(names)
 
   for k, g in ipairs(names) do
-    game.data.miniGameRoulette[k - 1] = placeholders[k]
+    game.data.minigameRoulette[k - 1] = placeholders[k]
     S.roulette[placeholders[k]] = g
   end
 
   if S.name_buffer ~= 0 then
     for k, g in ipairs(names) do
-      -- A plain label: no <END>, which would make the window show a "press A" arrow. Coin mini-games are yellow,
-      -- Bowser mini-games red.
+      -- A plain label: no <END>, which would make the window show a "press A" arrow. Coin minigames are yellow,
+      -- Bowser minigames red.
       local label = is_coin(g) and "<YELLOW>" .. name_of(g) .. "<RESET>" or
                     is_bowser(g) and "<RED>" .. name_of(g) .. "<RESET>" or name_of(g)
       local text = mp.format_text(label .. "<NUL><NUL>")
@@ -370,7 +370,7 @@ function M.populate_roulette(type, count)
       mem.write_bytes(S.name_buffer + (k - 1) * NAME_SLOT_SIZE, text)
     end
   else
-    log.warn("No buffer for Superstars mini-game names; the roulette will show MP3 mini-game names")
+    log.warn("No buffer for Superstars minigame names; the roulette will show MP3 minigame names")
   end
 
   for k, g in ipairs(names) do
@@ -390,7 +390,7 @@ function M.land()
   gpr.v0 = S.landing
 end
 
--- GWMgUnlockCheck: every roulette entry is shown, even if its placeholder MP3 mini-game is still locked
+-- GWMgUnlockCheck: every roulette entry is shown, even if its placeholder MP3 minigame is still locked
 function M.unlock_checking()
   if empty(S.roulette) or not on_party_board() then return end
   on_exec_once(gpr.ra, M.unlocked)
@@ -398,15 +398,15 @@ end
 
 function M.unlocked() gpr.v0 = 1 end
 
--- func_8005B43C (set window message): the MP3 mini-game's name becomes the Superstars mini-game's
+-- func_8005B43C (set window message): the MP3 minigame's name becomes the Superstars minigame's
 function M.name_shown()
   if empty(S.roulette) or S.name_buffer == 0 or not on_party_board() then return end
   local id = gpr.a1
-  if id < 0x4700 or id >= 0x4748 then return end -- (the mini-games' names)
+  if id < 0x4700 or id >= 0x4748 then return end -- (the minigames' names)
   local g = id - 0x4700 + 1
   if S.roulette[g] == nil then return end
   for i = 0, 4 do
-    if game.data.miniGameRoulette[i] == g then
+    if game.data.minigameRoulette[i] == g then
       gpr.a1 = S.name_buffer + i * NAME_SLOT_SIZE
       return
     end
@@ -419,7 +419,7 @@ function M.duel_roulette()
   S.duelists = {gpr.a0, gpr.a1}
 end
 
--- GWMgNoSet: the roulette has landed on a mini-game
+-- GWMgNoSet: the roulette has landed on a minigame
 function M.landed()
   if empty(S.roulette) or not on_party_board() then return end
   local selected = S.roulette[game.s8(gpr.a0)]
@@ -427,7 +427,7 @@ function M.landed()
     S.game = selected
     S.has_results = false
     S.phase = PHASE.SELECTED
-    log.info("Superstars mini-game: " .. name_of(S.game) .. " (" .. game.MINI_GAME_TYPE_NAMES[S.type] .. ")")
+    log.info("Superstars minigame: " .. name_of(S.game) .. " (" .. game.MINIGAME_TYPE_NAMES[S.type] .. ")")
     M.send_info()
   end
   S.roulette = {}
@@ -438,14 +438,14 @@ end
 
 -- MBVsSprKill: the roulette process (regular, battle and duel) calls it after the roulette closes. The "play it in
 -- Superstars" message is shown from that process, which keeps the board waiting on it. (It can't wait for the wipe to
--- the mini-game instead: the wipe is drawn over the message.)
+-- the minigame instead: the wipe is drawn over the message.)
 function M.roulette_closed()
   if S.phase ~= PHASE.SELECTED or not on_party_board() then return end
   M.show_message()
 end
 
--- The music fades out as the board does before a mini-game (func_800F93A4), so it doesn't play during the Superstars
--- mini-game. Battles and duels play their music on a second track (D_800C9930).
+-- The music fades out as the board does before a minigame (func_800F93A4), so it doesn't play during the Superstars
+-- minigame. Battles and duels play their music on a second track (D_800C9930).
 local function fade_out_board_music()
   local FRAMES = 60
   call_game(0x8004A994, {FRAMES}) -- HuAudSeqFadeOut: fades the main track
@@ -461,7 +461,7 @@ local function fade_out_board_music()
   end
 end
 
--- The players of the Superstars mini-game, laid out by team for the message window, each line centered:
+-- The players of the Superstars minigame, laid out by team for the message window, each line centered:
 --   4-player and Battle: two pairs   2 vs 2: team / vs. / team   1 vs 3: solo / vs. / two of the team / the third
 --   duel: A / vs. / B
 -- Widths come from the game's font table; the padding is 4- and 10-pixel spaces, so it's within 1-2 pixels.
@@ -508,7 +508,7 @@ end
 function M.show_message()
   S.phase = PHASE.WAITING
   fade_out_board_music()
-  -- Coin mini-games are yellow and Bowser mini-games red, as on the roulette
+  -- Coin minigames are yellow and Bowser minigames red, as on the roulette
   local color = is_coin(S.game) and "<YELLOW>" or is_bowser(S.game) and "<RED>" or "<CYAN>"
   local intro = {"Let's play <OUTLINE>" .. color .. name_of(S.game) .. "<NO_OUTLINE><RESET>",
                  "in <OUTLINE><YELLOW>Mario Party Superstars<NO_OUTLINE><RESET>!"}
@@ -528,7 +528,7 @@ function M.message_closed()
     S.phase = PHASE.READY
   else
     -- (input is blocked until the results come, so this shouldn't happen)
-    log.warn("The Superstars message closed without results; playing the MP3 mini-game instead")
+    log.warn("The Superstars message closed without results; playing the MP3 minigame instead")
     M.reset()
   end
 end
@@ -554,7 +554,7 @@ end
 
 -- --- The results ---
 
--- Writes the entered results where the mini-game would have, and returns the overlay to go to next (the results
+-- Writes the entered results where the minigame would have, and returns the overlay to go to next (the results
 -- screen, or the board for duels), or nil
 local function apply_results()
   local r = S.results
@@ -578,28 +578,28 @@ local function apply_results()
       players[i].gameCoinsExtra = 0
       players[i].gameCoinsMain = math.max(0, math.min(999, r.coins[i + 1]))
     end
-    return SCENE.MINI_GAME_RESULTS
+    return SCENE.MINIGAME_RESULTS
   end
-  return nil -- (Superstars mini-games are never for the other types)
+  return nil -- (Superstars minigames are never for the other types)
 end
 
--- omOvlCallEx: the rules screen and the mini-game are skipped, going straight to the results
+-- omOvlCallEx: the rules screen and the minigame are skipped, going straight to the results
 function M.overlay_called()
-  if gpr.a0 ~= SCENE.MINI_GAME_RULES or S.phase == PHASE.NONE or not main_code() then return end
+  if gpr.a0 ~= SCENE.MINIGAME_RULES or S.phase == PHASE.NONE or not main_code() then return end
   if S.phase == PHASE.READY and have_results() then
     local next = apply_results()
     if next then
       gpr.a0 = next
       if game.is_board_scene(next) then
         -- Duels have no results screen: the board pays the winner itself (MBKettouResultExec). Back to the board, as
-        -- MBOvlCallExec does once a mini-game returns.
+        -- MBOvlCallExec does once a minigame returns.
         gpr.a1 = 2
         gpr.a2 = 0x192
         mem.set_u16(0x800D4196, 0) -- D_800D4190_main.stat
       end
     end
   else
-    log.warn("No Superstars results were entered for " .. name_of(S.game) .. "; playing the MP3 mini-game instead")
+    log.warn("No Superstars results were entered for " .. name_of(S.game) .. "; playing the MP3 minigame instead")
   end
   M.reset()
 end

@@ -7,7 +7,7 @@
 -- start of its struct): color code n is entry n, and entry n + 7 its darker edge. Codes 0x02-0x07 are the ones text
 -- can change to, so a color the palette doesn't have replaces one of those that the text doesn't use. Each message
 -- gets its colors anew: setting a window's message first undoes the colors from its previous one, since windows are
--- used again for other text (like the mini-game help's pages) without being made again. Then the names in the
+-- used again for other text (like the minigame help's pages) without being made again. Then the names in the
 -- message, and in its arguments (<1>-<5>), get their colors.
 local NAME = ...
 local mp = require "mp_lib"

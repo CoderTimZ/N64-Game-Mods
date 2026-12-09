@@ -19,7 +19,7 @@ local function leave_results()
   t.release(0)
 end
 
-local STATS = {"coins", "stars", "miniGameCoins", "maxCoins", "happeningSpaces", "redSpaces", "blueSpaces",
+local STATS = {"coins", "stars", "minigameCoins", "maxCoins", "happeningSpaces", "redSpaces", "blueSpaces",
                "chanceSpaces", "bowserSpaces", "battleSpaces", "itemSpaces", "bankSpaces", "gameGuySpaces"}
 
 M.tests = {

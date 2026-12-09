@@ -52,7 +52,7 @@ local PlayerData = struct {
   nextSpace       = {0x16, "u16"},
   item            = {0x19, "s8"},  -- (ITEM; NONE = -1)
   color           = {0x1B, "u8"},  -- (PANEL_COLOR)
-  miniGameCoins   = {0x28, "u16"},
+  minigameCoins   = {0x28, "u16"},
   maxCoins        = {0x2A, "u16"},
   happeningSpaces = {0x2C, "u8"},
   redSpaces       = {0x2D, "u8"},
@@ -83,7 +83,7 @@ M.data = globals {
   randomState              = {0x800C99B4, "u32"},
   itemPrices               = {0x800CC000, "u8", 10},
   numberOfRolls            = {0x800DF645, "u8"},
-  miniGameRoulette         = {0x800DF6C0, "u8", 5},
+  minigameRoulette         = {0x800DF6C0, "u8", 5},
   booRoutinePtr            = {0x800DF718, "u32"},
   plunderChestRoutinePtr   = {0x800DF724, "u32"},
   mapX                     = {0x800E18A8, "f32"},
@@ -174,9 +174,9 @@ M.SCENE = {
   LAST_FIVE_TURNS = 64, PIRATE_LAND_BOARD = 65, PIRATE_LAND_DUEL = 66, HORROR_LAND_BOARD = 67, HORROR_LAND_DUEL = 68,
   SPACE_LAND_BOARD = 69, SPACE_LAND_DUEL = 70, MYSTERY_LAND_BOARD = 71, MYSTERY_LAND_DUEL = 72,
   BOWSER_LAND_BOARD = 73, BOWSER_LAND_DUEL = 74, RULES_LAND = 77, FINAL_RESULTS = 81, FINISH_BOARD = 82,
-  BOWSER_EVENT = 83, START_BOARD = 85, OPENING_CREDITS = 87, GAME_SETUP = 88, MAIN_MENU = 91, MINI_GAME_LAND = 92,
-  MINI_GAME_PARK = 93, MINI_GAME_RULES_2 = 95, MINI_GAME_RULES = 96, TITLE_SCREEN = 98, FINAL_MINI_GAME_COASTER = 109,
-  MINI_GAME_COASTER = 110, BATTLE_GAME_RESULTS = 111, MINI_GAME_RESULTS = 112, MESSAGE_TEST = 113, CREDITS = 114,
+  BOWSER_EVENT = 83, START_BOARD = 85, OPENING_CREDITS = 87, GAME_SETUP = 88, MAIN_MENU = 91, MINIGAME_LAND = 92,
+  MINIGAME_PARK = 93, MINIGAME_RULES_2 = 95, MINIGAME_RULES = 96, TITLE_SCREEN = 98, FINAL_MINIGAME_COASTER = 109,
+  MINIGAME_COASTER = 110, BATTLE_GAME_RESULTS = 111, MINIGAME_RESULTS = 112, MESSAGE_TEST = 113, CREDITS = 114,
 }
 M.SCENE_NAMES = {}
 for name, value in pairs(M.SCENE) do M.SCENE_NAMES[value] = name end
@@ -194,7 +194,7 @@ end
 -- have no coins until then, so they can't be picked (see mp_lib's mp_team_duels).
 local SCORE_SCENES = {}
 for _, s in ipairs({SCENE.CHANCE_TIME, SCENE.FINISH_BOARD, SCENE.BOWSER_EVENT, SCENE.START_BOARD,
-                    SCENE.BATTLE_GAME_RESULTS, SCENE.MINI_GAME_RESULTS, SCENE.WESTERN_LAND_DUEL, SCENE.PIRATE_LAND_DUEL,
+                    SCENE.BATTLE_GAME_RESULTS, SCENE.MINIGAME_RESULTS, SCENE.WESTERN_LAND_DUEL, SCENE.PIRATE_LAND_DUEL,
                     SCENE.HORROR_LAND_DUEL, SCENE.SPACE_LAND_DUEL, SCENE.MYSTERY_LAND_DUEL, SCENE.BOWSER_LAND_DUEL}) do
   SCORE_SCENES[s] = true
 end
@@ -212,21 +212,21 @@ function M.is_score_scene(scene)
   return SCORE_SCENES[scene] == true or M.is_board_scene(scene)
 end
 
-function M.is_mini_game_scene(scene)
+function M.is_minigame_scene(scene)
   scene = scene or M.data.currentScene
   return SCENE.BOWSER_SLOTS <= scene and scene <= SCENE.DEEP_SEA_SALVAGE
 end
 
--- --- Mini-games ---
+-- --- Minigames ---
 
--- The kinds of mini-games
-M.MINI_GAME_TYPE = {ONE_V_THREE = 0, TWO_V_TWO = 1, FOUR_PLAYER = 2, BATTLE = 3, DUEL = 4, ITEM = 5, SPECIAL = 6}
-M.MINI_GAME_TYPE_NAMES = {[0] = "ONE_V_THREE", "TWO_V_TWO", "FOUR_PLAYER", "BATTLE", "DUEL", "ITEM", "SPECIAL"}
+-- The kinds of minigames
+M.MINIGAME_TYPE = {ONE_V_THREE = 0, TWO_V_TWO = 1, FOUR_PLAYER = 2, BATTLE = 3, DUEL = 4, ITEM = 5, SPECIAL = 6}
+M.MINIGAME_TYPE_NAMES = {[0] = "ONE_V_THREE", "TWO_V_TWO", "FOUR_PLAYER", "BATTLE", "DUEL", "ITEM", "SPECIAL"}
 
--- The mini-games (by the numbers the roulette and the unlock flags use, in their order): {number, key, name, type}
-local T = M.MINI_GAME_TYPE
+-- The minigames (by the numbers the roulette and the unlock flags use, in their order): {number, key, name, type}
+local T = M.MINIGAME_TYPE
 local O, W, F, B, D, I, X = T.ONE_V_THREE, T.TWO_V_TWO, T.FOUR_PLAYER, T.BATTLE, T.DUEL, T.ITEM, T.SPECIAL
-M.MINI_GAMES = {
+M.MINIGAMES = {
   {1, "BOWSER_SLOTS", "Bowser Slots", I}, {2, "ROLL_OUT_THE_BARRELS", "Roll Out the Barrels", I},
   {3, "COFFIN_CONGESTION", "Coffin Congestion", I}, {4, "HAMMER_SLAMMER", "Hammer Slammer", I},
   {5, "GIVE_ME_A_BRAKE", "Give Me a Brake!", I}, {6, "MALLET_GO_ROUND", "Mallet-Go-Round", I},
@@ -259,45 +259,45 @@ M.MINI_GAMES = {
   {69, "DIZZY_DANCING", "Dizzy Dancing", F}, {70, "TILE_DRIVER", "Tile Driver", F},
   {71, "QUICKSAND_CACHE", "Quicksand Cache", O}, {72, "DEEP_SEA_SALVAGE", "Deep Sea Salvage", F},
 }
-M.MINI_GAME = {}       -- key -> number
-M.MINI_GAME_KEYS = {}  -- number -> key
-M.MINI_GAME_NAMES = {} -- number -> name (the settings')
-M.MINI_GAME_NAMED = {} -- name (the settings') -> number
+M.MINIGAME = {}       -- key -> number
+M.MINIGAME_KEYS = {}  -- number -> key
+M.MINIGAME_NAMES = {} -- number -> name (the settings')
+M.MINIGAME_NAMED = {} -- name (the settings') -> number
 local TYPES = {}
-for _, g in ipairs(M.MINI_GAMES) do
-  M.MINI_GAME[g[2]] = g[1]
-  M.MINI_GAME_KEYS[g[1]] = g[2]
-  M.MINI_GAME_NAMES[g[1]] = g[3]
-  M.MINI_GAME_NAMED[g[3]] = g[1]
+for _, g in ipairs(M.MINIGAMES) do
+  M.MINIGAME[g[2]] = g[1]
+  M.MINIGAME_KEYS[g[1]] = g[2]
+  M.MINIGAME_NAMES[g[1]] = g[3]
+  M.MINIGAME_NAMED[g[3]] = g[1]
   TYPES[g[1]] = g[4]
 end
 
--- A mini-game's type (SPECIAL for a number that isn't one)
-function M.mini_game_type(game)
+-- A minigame's type (SPECIAL for a number that isn't one)
+function M.minigame_type(game)
   return TYPES[game] or T.SPECIAL
 end
 
--- The mini-games of a type, in the game's order
-function M.mini_games_of(type)
+-- The minigames of a type, in the game's order
+function M.minigames_of(type)
   local games = {}
-  for _, g in ipairs(M.MINI_GAMES) do
+  for _, g in ipairs(M.MINIGAMES) do
     if g[4] == type then games[#games + 1] = g[1] end
   end
   return games
 end
 
--- Each board's duel and Item Space mini-games, by board (the game's tables at 0x800CCD54 and 0x800CCCFC)
-local G = M.MINI_GAME
-M.DUEL_MINI_GAMES = {[0] = G.QUICK_DRAW_CORKS, G.SABER_SLASHES, G.MUSHROOM_BREW, G.TIME_BOMB, G.PSYCHIC_SAFARI,
+-- Each board's duel and Item Space minigames, by board (the game's tables at 0x800CCD54 and 0x800CCCFC)
+local G = M.MINIGAME
+M.DUEL_MINIGAMES = {[0] = G.QUICK_DRAW_CORKS, G.SABER_SLASHES, G.MUSHROOM_BREW, G.TIME_BOMB, G.PSYCHIC_SAFARI,
                      G.ROCK_PAPER_MARIO}
-M.ITEM_MINI_GAMES = {[0] = G.GIVE_ME_A_BRAKE, G.ROLL_OUT_THE_BARRELS, G.COFFIN_CONGESTION, G.HAMMER_SLAMMER,
+M.ITEM_MINIGAMES = {[0] = G.GIVE_ME_A_BRAKE, G.ROLL_OUT_THE_BARRELS, G.COFFIN_CONGESTION, G.HAMMER_SLAMMER,
                      G.MALLET_GO_ROUND, G.BOWSER_SLOTS}
 
 -- --- Bonus stars ---
 
-M.BONUS = {MINI_GAME = 0, COIN = 1, HAPPENING = 2, RED = 3, BLUE = 4, CHANCE = 5, BOWSER = 6, BATTLE = 7, ITEM = 8,
+M.BONUS = {MINIGAME = 0, COIN = 1, HAPPENING = 2, RED = 3, BLUE = 4, CHANCE = 5, BOWSER = 6, BATTLE = 7, ITEM = 8,
            BANK = 9, LUCKY = 10}
-M.BONUS_KEYS = {[0] = "MINI_GAME", "COIN", "HAPPENING", "RED", "BLUE", "CHANCE", "BOWSER", "BATTLE", "ITEM", "BANK",
+M.BONUS_KEYS = {[0] = "MINIGAME", "COIN", "HAPPENING", "RED", "BLUE", "CHANCE", "BOWSER", "BATTLE", "ITEM", "BANK",
                 "LUCKY"}
 
 -- A player's Lucky Space count (lucky_spaces': 0 without it)
@@ -310,7 +310,7 @@ end
 function M.bonus_stat(i, type)
   local p = M.players[i]
   local BT = M.BONUS
-  if type == BT.MINI_GAME then return p.miniGameCoins end
+  if type == BT.MINIGAME then return p.minigameCoins end
   if type == BT.COIN then return p.maxCoins end
   if type == BT.HAPPENING then return p.happeningSpaces end
   if type == BT.RED then return p.redSpaces end

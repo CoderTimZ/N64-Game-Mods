@@ -58,20 +58,20 @@ M.tests = {
     t.eq(first_item(), game.ITEM.NONE, "P1's item")
   end},
 
-  -- The final turn: P1 lands on an Item Space, which gives an item or starts an Item Mini-Game (the game's random pick)
+  -- The final turn: P1 lands on an Item Space, which gives an item or starts an Item Minigame (the game's random pick)
   {name = "items_on_final_turn.item_space", config = {items_on_final_turn = true},
    state = "mp3/items_on_final_turn/item_space", seconds = 20, run = function()
     data.currentTurn = data.totalTurns
     local messages = h.watch_messages()
     t.wait_until(function()
-      return first_item() ~= game.ITEM.NONE or h.mp.is_mini_game_scene() or data.currentPlayerIndex ~= 0
-    end, "an item, a mini-game or P2's turn", 60 * 30)
-    t.check(first_item() ~= game.ITEM.NONE or h.mp.is_mini_game_scene(), "no item and no Item Mini-Game")
+      return first_item() ~= game.ITEM.NONE or h.mp.is_minigame_scene() or data.currentPlayerIndex ~= 0
+    end, "an item, a minigame or P2's turn", 60 * 30)
+    t.check(first_item() ~= game.ITEM.NONE or h.mp.is_minigame_scene(), "no item and no Item Minigame")
     for _, m in ipairs(messages) do t.check(m.id ~= 0x3C01, "the Item Space said it's the final turn") end
     t.note(first_item() ~= game.ITEM.NONE and "Item: " .. game.ITEM_KEYS[first_item()]
-           or "Mini-game: " .. h.scene_name(data.currentScene))
+           or "Minigame: " .. h.scene_name(data.currentScene))
     t.wait(60)
-    t.screenshot("the item or Item Mini-Game")
+    t.screenshot("the item or Item Minigame")
   end},
 
   {name = "items_on_final_turn.item_space_off", state = "mp3/items_on_final_turn/item_space", run = function()

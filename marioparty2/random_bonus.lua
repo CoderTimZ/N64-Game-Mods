@@ -83,13 +83,13 @@ function M.message_text()
   S.replacement = nil
 end
 
-local COLORS = {[B.MINI_GAME] = "CYAN", [B.COIN] = "YELLOW", [B.HAPPENING] = "GREEN", [B.RED] = "RED",
+local COLORS = {[B.MINIGAME] = "CYAN", [B.COIN] = "YELLOW", [B.HAPPENING] = "GREEN", [B.RED] = "RED",
                 [B.BLUE] = "BLUE", [B.CHANCE] = "GREEN", [B.BOWSER] = "RED", [B.BATTLE] = "GREEN",
                 [B.ITEM] = "GREEN", [B.BANK] = "YELLOW", [B.LUCKY] = "BLUE"}
 
 -- What the winner did, after "the player who "
 local DESCRIPTIONS = {
-  [B.MINI_GAME] = "collected the\nmost <YELLOW>Coins<RESET> in Mini-Games",
+  [B.MINIGAME] = "collected the\nmost <YELLOW>Coins<RESET> in Mini-Games",
   [B.COIN] = "held the\nmost <YELLOW>Coins<RESET> at one time",
   [B.HAPPENING] = "landed on\nthe most <GREEN>? Spaces<RESET>",
   [B.RED] = "landed on\nthe most <RED>Red Spaces<RESET>",

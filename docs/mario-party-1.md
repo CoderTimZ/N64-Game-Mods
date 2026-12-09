@@ -11,10 +11,10 @@ the game's code checks that it's the US version's code, and stays off, with a wa
 |---------|----|---------|
 | [Set Characters](#set-characters) | `configured_characters` | off |
 | [Team Scores](#team-scores) | `team_scores` | off |
-| [Team Mini-Games](#team-mini-games) | `team_mini_games` | off |
+| [Team Minigames](#team-minigames) | `team_minigames` | off |
 | [Team Control](#team-control) | `team_control` | off |
 | [Dice Block Weights](#dice-block-weights) | `block_weights` | on |
-| [No Repeated Mini-Games](#no-repeated-mini-games) | `prevent_repeat_mini_games` | off |
+| [No Repeated Minigames](#no-repeated-minigames) | `prevent_repeat_minigames` | off |
 | [Random Bonus Stars](#random-bonus-stars) | `random_bonus` | off |
 | [Extra Spaces](#extra-spaces) | `extra_spaces` | off |
 | [Map Scroll Speed](#map-scroll-speed) | `map_scroll_speed` | off |
@@ -27,7 +27,7 @@ the game's code checks that it's the US version's code, and stays off, with a wa
 The package's own settings, which aren't a feature's: [Save State Every
 Turn](#save-state-every-turn) and [Teams](#teams).
 
-What the features remember during a game (like which spaces they changed, or which mini-games have been played) is
+What the features remember during a game (like which spaces they changed, or which minigames have been played) is
 saved and loaded with the emulator's save states (and netplay's rollback). It isn't kept anywhere else: a game continued
 from the game's own save file, rather than a save state, starts with nothing remembered.
 
@@ -51,7 +51,7 @@ In netplay, the host's setting is used, and only the host saves states.
 ### Teams
 
 Which characters play together, for the team features. Characters on the same team are teammates, and one on
-No Team plays alone; teams go by character, not by player number. In team mini-games, the Red Team's panels are
+No Team plays alone; teams go by character, not by player number. In team minigames, the Red Team's panels are
 red and the Blue Team's blue.
 
 | Setting | Id | Type | Default |
@@ -102,7 +102,7 @@ These use the [Teams](#teams) setting.
 Id: `team_scores`, off by default.
 
 Teammates share their coins and stars. Whenever a player gains or loses coins or stars, their teammates get the same
-total, so each team has one shared wallet. This covers the board, board events, Chance Time, Bowser, Boo, mini-game
+total, so each team has one shared wallet. This covers the board, board events, Chance Time, Bowser, Boo, minigame
 results and the bonus stars:
 
 - **Chance Time** between teammates changes nothing. Between players of different teams, both teams' players get the
@@ -114,16 +114,16 @@ results and the bonus stars:
   one get it once), and teammates finish with the same number of stars.
 - **Bingo corrections** to a player's coins or stars apply to their teammates too.
 
-The Coin Star record (most coins held at once) is shared too. The other bonus star records, such as mini-game coins and
+The Coin Star record (most coins held at once) is shared too. The other bonus star records, such as minigame coins and
 the spaces each player has landed on, stay per player.
 
-### Team Mini-Games
+### Team Minigames
 
-Id: `team_mini_games`, off by default.
+Id: `team_minigames`, off by default.
 
-Makes the 2 vs 2 mini-games team against team. The panels (the colored boxes next to each player, which decide the
-mini-game's teams) are recolored at the end of a round when they would split every team up: a 2 vs 2 that splits both
-teams becomes team against team, and if every player is on one team, a 1 vs 3 or 2 vs 2 becomes a 4-player mini-game.
+Makes the 2 vs 2 minigames team against team. The panels (the colored boxes next to each player, which decide the
+minigame's teams) are recolored at the end of a round when they would split every team up: a 2 vs 2 that splits both
+teams becomes team against team, and if every player is on one team, a 1 vs 3 or 2 vs 2 becomes a 4-player minigame.
 Otherwise the panels are left alone, and the feature does nothing unless every player has a teammate.
 
 ### Team Control
@@ -132,7 +132,7 @@ Id: `team_control`, off by default.
 
 Lets a human play their computer teammates' turns with their own controller. A player whose teammate is human and on a
 lower-numbered controller is controlled by that teammate's controller, everywhere but the game setup and the final
-results: their turns, and their character in mini-games. So in a game of one human and one computer per team, each
+results: their turns, and their character in minigames. So in a game of one human and one computer per team, each
 human plays for both of their team's characters. A team of two humans doesn't work: the higher-numbered controller's
 player is taken over too.
 
@@ -192,12 +192,12 @@ outside plain ASCII are shown as `?`, and some punctuation doesn't show as typed
 
 | Setting | Id | Awarded to the player who | Default |
 |---------|----|---------------------------|---------|
-| Mini-Game Coins | `bonus_mini_game` | collected the most coins in mini-games | Game |
+| Minigame Coins | `bonus_minigame` | collected the most coins in minigames | Game |
 | Most Coins | `bonus_coin` | held the most coins at one time | Coin |
 | ? Spaces | `bonus_happening` | landed on the most ? Spaces | Happening |
 | Red Spaces | `bonus_red` | landed on the most Red Spaces | Unlucky |
 | Blue Spaces | `bonus_blue` | landed on the most Blue Spaces | Blue |
-| Mini-Game Spaces | `bonus_mini_game_space` | landed on the most Mini-Game Spaces | Game Space |
+| Minigame Spaces | `bonus_minigame_space` | landed on the most Minigame Spaces | Game Space |
 | ! Spaces | `bonus_chance` | landed on the most ! Spaces | Chance |
 | Mushroom Spaces | `bonus_mushroom` | landed on the most Mushroom Spaces | Mushroom |
 | Bowser Spaces | `bonus_bowser` | landed on the most Bowser Spaces | Bowser |
@@ -226,40 +226,40 @@ since each board's happenings belong to particular spaces.
 | Setting | Id | Type | Default |
 |---------|----|------|---------|
 | Red Spaces | `red_space_ratio` | percentage, 0% to 100% | 0% |
-| Mini-Game Spaces | `mini_game_space_ratio` | percentage, 0% to 100% | 0% |
+| Minigame Spaces | `minigame_space_ratio` | percentage, 0% to 100% | 0% |
 | ? Spaces | `happening_space_ratio` | percentage, 0% to 100% | 0% |
 | ! Spaces | `chance_space_ratio` | percentage, 0% to 100% | 0% |
 | Mushroom Spaces | `mushroom_space_ratio` | percentage, 0% to 100% | 0% |
 | Bowser Spaces | `bowser_space_ratio` | percentage, 0% to 100% | 0% |
 
-## Mini-games
+## Minigames
 
-### No Repeated Mini-Games
+### No Repeated Minigames
 
-Id: `prevent_repeat_mini_games`, off by default.
+Id: `prevent_repeat_minigames`, off by default.
 
-Plays every mini-game of a kind before any of them is played again. Each kind of mini-game (4-player, 1 vs 3, 2 vs 2,
-and the 1-player games of Mini-Game Spaces) goes through all of its mini-games in a random order before starting again.
-A mini-game played recently doesn't come up again soon after the order starts again either. The roulette still shows
-several mini-games, but always stops on the next one. Each new game starts a new order.
+Plays every minigame of a kind before any of them is played again. Each kind of minigame (4-player, 1 vs 3, 2 vs 2,
+and the 1-player games of Minigame Spaces) goes through all of its minigames in a random order before starting again.
+A minigame played recently doesn't come up again soon after the order starts again either. The roulette still shows
+several minigames, but always stops on the next one. Each new game starts a new order.
 
-The Game Mods choose the mini-game themselves, so the game's own rules for it are skipped. Among them is the one that
-avoids mini-games needing more coins than players have.
+The Game Mods choose the minigame themselves, so the game's own rules for it are skipped. Among them is the one that
+avoids minigames needing more coins than players have.
 
 | Setting | Id | Type | Default |
 |---------|----|------|---------|
-| Blocked Mini-Games | `blocked_mini_games` | choices: any of the mini-games below | none |
+| Blocked Minigames | `blocked_minigames` | choices: any of the minigames below | none |
 
-A blocked mini-game is never played: it can still appear on the roulette, but the roulette never stops on it. If every
-mini-game of a kind is blocked, all of that kind are played. The blocked mini-games only matter while this feature is
+A blocked minigame is never played: it can still appear on the roulette, but the roulette never stops on it. If every
+minigame of a kind is blocked, all of that kind are played. The blocked minigames only matter while this feature is
 on.
 
-| Kind | Mini-Games |
+| Kind | Minigames |
 |------|------------|
 | 4-Player | Buried Treasure, Treasure Divers, Hot Bob-omb, Musical Mushroom, Crazy Cutter, Face Lift, Balloon Burst, Coin Block Blitz, Skateboard Scamper, Box Mountain Mayhem, Platform Peril, Mushroom Mix-Up, Grab Bag, Bumper Balls, Tipsy Tourney, Bombs Away, Slot Car Derby, Mario Bandstand, Shy Guy Says, Cast Aways, Key-pa-Way, Running of the Bulb, Hot Rope Jump, Hammer Drop |
 | 1 vs 3 | Pipe Maze, Bash 'n' Cash, Bowl Over, Coin Block Bash, Tightrope Treachery, Crane Game, Piranha's Pursuit, Tug o' War, Paddle Battle, Coin Shower Flower |
 | 2 vs 2 | Bobsled Run, Desert Dash, Bombsketball, Handcar Havoc, Deep Sea Divers |
-| 1-player (Mini-Game Spaces) | Memory Match, Slot Machine, Shell Game, Ghost Guess, Pedal Power, Whack-a-Plant, Ground Pound, Teetering Towers, Knock Block Tower, Limbo Dance |
+| 1-player (Minigame Spaces) | Memory Match, Slot Machine, Shell Game, Ghost Guess, Pedal Power, Whack-a-Plant, Ground Pound, Teetering Towers, Knock Block Tower, Limbo Dance |
 
 ## Bingo
 
@@ -271,7 +271,7 @@ The other features here need [Connect to Bingo](#connect-to-bingo) on, connected
 Id: `connect_to_bingo`, off by default.
 
 Connects to a game on [Mario Party Bingo](https://mp.bingo/), at its address. While connected, the game sends each
-player's character, coins, stars, panel color (blue or red, for the mini-game teams), whether they're a computer, and
+player's character, coins, stars, panel color (blue or red, for the minigame teams), whether they're a computer, and
 the current turn, so the bingo page can show them. If it can't connect, or the connection drops, it tries again every 5
 seconds. It also receives the bingo cards, which some features use (such as [Rank by Bingo
 Score](#rank-by-bingo-score)), and corrections from the bingo game's admins, who can set a player's character, coins and

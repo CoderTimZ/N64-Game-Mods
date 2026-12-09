@@ -9,7 +9,7 @@ local M = {}
 local SCENE, data, players = h.SCENE, h.data, h.players
 local steps = h.steps
 
-local POPULATE = 0x800DFE90 -- The round's mini-game roulette, being filled
+local POPULATE = 0x800DFE90 -- The round's minigame roulette, being filled
 
 M.states = {
   -- The castle grounds, as the Millennium Star starts talking: a new file 1 (the game's EEPROM empty)
@@ -32,7 +32,7 @@ M.states = {
   -- Party mode's setup takes the defaults (A), message by message: 0x1500 Tumble's welcome (A's before it are lost),
   -- 0x1503 how many play (0x1504: 1 player and 3 computers), 0x1508 the player's character (Mario), 0x1509 the
   -- computers' (Luigi, Peach, Daisy: 0x150D, 0x150E, 0x1512), 0x1514 their skill (all equal, 0x1517 normal), 0x1519
-  -- handicap (0x151B none), 0x151D the board (0x151E Chilly Waters), 0x1524 turns (0x1525 20), 0x1530 mini-games
+  -- handicap (0x151B none), 0x151D the board (0x151E Chilly Waters), 0x1524 turns (0x1525 20), 0x1530 minigames
   -- (0x1531 any), 0x152A bonuses (0x152B on), 0x152D "Are these settings OK?" (yes), 0x152F "Let's go!"
   -- The player's character choice: the player picks next (A: Mario)
   {name = "mp3/characters", from = "mp3/setup", version = 1, make = function()
@@ -58,7 +58,7 @@ M.states = {
   end},
 
   -- The end of turn 1's round: P4's move done, every player a computer that rolled 1 (they're all on the space after
-  -- the start: a Blue Space, so the round's mini-game is 4-player); the roulette starts about 250 frames later
+  -- the start: a Blue Space, so the round's minigame is 4-player); the roulette starts about 250 frames later
   {name = "mp3/chilly/round_end", from = "mp3/chilly/turn1", version = 1, make = function()
     h.all_cpu()
     test.on_write(h.STEPS_LEFT, "s32", function(n)
@@ -105,12 +105,12 @@ M.states = {
             "something was picked already")
   end},
 
-  -- The end of the game (see mp3_test): the last turn's mini-game results, on Chilly Waters (a game of 1 turn: its
+  -- The end of the game (see mp3_test): the last turn's minigame results, on Chilly Waters (a game of 1 turn: its
   -- round played by 4 computers)
   {name = "mp3/end/last_results", from = "mp3/chilly/turn1", version = 1, make = function()
     data.totalTurns = data.currentTurn
     h.all_cpu()
-    h.play_until(function() return data.currentScene == SCENE.MINI_GAME_RESULTS end, "the mini-game's results")
+    h.play_until(function() return data.currentScene == SCENE.MINIGAME_RESULTS end, "the minigame's results")
   end},
 
   -- ... the TRANSITION to FINISH_BOARD, as it starts: the stats are final, the bonus stars not picked yet (FINISH_BOARD

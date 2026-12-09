@@ -1,14 +1,14 @@
--- The mini-game roulette from a queue for each mini-game type: it skips blocked
--- mini-games (unless all of a type are) and doesn't repeat one until the others came up. A game hooks its roulette and
+-- The minigame roulette from a queue for each minigame type: it skips blocked
+-- minigames (unless all of a type are) and doesn't repeat one until the others came up. A game hooks its roulette and
 -- calls fill.
 --
 --   install()  from the game's feature's setup: a new game starts the queues again
---   fill(f)  fills the roulette with f.count of the mini-games in f.games (all of the type f.type, in the
+--   fill(f)  fills the roulette with f.count of the minigames in f.games (all of the type f.type, in the
 --       game's order), being chosen: the next one in the type's queue (the queue skips those in the set f.blocked),
 --       and others, in a random order, into f.roulette (an array view; at most its length). The game picks the entry
 --       the roulette lands on at f.land_on (in register f.register), so it lands on that next one. Draws from the
 --       random stream of the module whose handler calls it.
---   state_of("mp_mini_game_roulette").queues: each type's queue (rmg.random's stream), by the type's number as text
+--   state_of("mp_minigame_roulette").queues: each type's queue (rmg.random's stream), by the type's number as text
 local mp = require "mp_lib"
 local rrandom = require "rmg.random"
 
@@ -34,7 +34,7 @@ function M.fill(f)
   for _, g in ipairs(f.games) do
     if not f.blocked[g] then choices[#choices + 1] = g end
   end
-  if #choices == 0 then choices = f.games end -- Every mini-game of this type is blocked
+  if #choices == 0 then choices = f.games end -- Every minigame of this type is blocked
   local key = tostring(f.type)
   if rrandom.stream_empty(S.queues[key]) then S.queues[key] = rrandom.stream(choices) end
   local game = rrandom.stream_next(S.queues[key])

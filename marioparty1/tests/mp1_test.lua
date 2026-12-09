@@ -1,5 +1,5 @@
 -- What Mario Party 1's tests share: conditions for rmg.test's steps, a trace, the board's chains, putting players where
--- a test needs them, forcing rolls, the round's mini-game, the end of the game, the bingo site, and game calls. (A
+-- a test needs them, forcing rolls, the round's minigame, the end of the game, the bingo site, and game calls. (A
 -- module of the tests folder with no tests of its own.)
 local t = require "rmg.test"
 local mp = require "mp_lib"
@@ -197,15 +197,15 @@ function M.all_cpu_rolls_1()
   end)
 end
 
--- --- The round's mini-game ---
+-- --- The round's minigame ---
 
 local LAND = 0x80042DB4 -- The roulette (func_80042BAC) has the slot it stops at in v1 (after the features' hook)
 
--- The mini-game the roulette landed on (and the slot), once it has: test.vars().landed
+-- The minigame the roulette landed on (and the slot), once it has: test.vars().landed
 function M.watch_landing()
   local v = test.vars()
   test.on_exec(LAND, function()
-    if game.is_board_scene() then v.landed = {slot = gpr.v1, game = data.miniGameRoulette[gpr.v1]} end
+    if game.is_board_scene() then v.landed = {slot = gpr.v1, game = data.minigameRoulette[gpr.v1]} end
   end)
 end
 
@@ -242,8 +242,8 @@ function M.set_stats(stats)
   for i = 0, 3 do
     local p = players[i]
     local function v(b) return stats[b] and stats[b][i + 1] or 0 end
-    p.miniGameCoins, p.maxCoins, p.happeningSpaces = v(B.MINI_GAME), v(B.COIN), v(B.HAPPENING)
-    p.redSpaces, p.blueSpaces, p.miniGameSpaces = v(B.RED), v(B.BLUE), v(B.MINI_GAME_SPACE)
+    p.minigameCoins, p.maxCoins, p.happeningSpaces = v(B.MINIGAME), v(B.COIN), v(B.HAPPENING)
+    p.redSpaces, p.blueSpaces, p.minigameSpaces = v(B.RED), v(B.BLUE), v(B.MINIGAME_SPACE)
     p.chanceSpaces, p.mushroomSpaces, p.bowserSpaces = v(B.CHANCE), v(B.MUSHROOM), v(B.BOWSER)
   end
 end

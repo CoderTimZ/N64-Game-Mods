@@ -1,4 +1,4 @@
--- Super Hard computers play some mini-games at a lower level, and computers teamed with a human play like a computer's
+-- Super Hard computers play some minigames at a lower level, and computers teamed with a human play like a computer's
 -- partner
 local NAME = ...
 local mp = require "mp_lib"
@@ -9,7 +9,7 @@ local SCENE, CPU = game.SCENE, game.CPU_DIFFICULTY
 local LOG_JAM_CODE = game.code(0x8010896C, 0x80108BCC)
 local SLOT_SYNCH_CODE = game.code(0x801071DC, 0x801073AC, 0x80107500, 0x8010746C, 0x801074D4)
 
--- The level a Super Hard computer plays each of these mini-games at
+-- The level a Super Hard computer plays each of these minigames at
 local LEVELS = {
   [SCENE.TOADSTOOL_TITAN] = CPU.NORMAL,
   [SCENE.BABY_BOWSER_BROADSIDE] = CPU.HARD, [SCENE.HYPER_HYDRANTS] = CPU.HARD, [SCENE.THE_BEAT_GOES_ON] = CPU.HARD,

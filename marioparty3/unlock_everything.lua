@@ -1,4 +1,4 @@
--- Every mini-game, the Super Hard computer level and Waluigi's Island are unlocked, without changing the save
+-- Every minigame, the Super Hard computer level and Waluigi's Island are unlocked, without changing the save
 local mp = require "mp_lib"
 local game = require "marioparty3"
 
@@ -7,13 +7,13 @@ local CODE = game.code(0x80035C00)
 
 function M.setup()
   mp.check_code_at_boot("unlock_everything", CODE)
-  on_exec_done(0x80035C00, M.mini_games)
+  on_exec_done(0x80035C00, M.minigames)
   on_read(0x800CC158, "u8", M.super_hard)
   on_read(0x800CC159, "u8", M.waluigis_island)
 end
 
--- The mini-games' flags (0x800CC0DE - 0x800CC0E5), as the game loads one (lbu a0)
-function M.mini_games()
+-- The minigames' flags (0x800CC0DE - 0x800CC0E5), as the game loads one (lbu a0)
+function M.minigames()
   if game.is_us() and mp.known_code("unlock_everything", CODE) then gpr.a0 = gpr.a0 | 0xFF end
 end
 

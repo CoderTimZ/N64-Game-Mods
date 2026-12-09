@@ -23,7 +23,7 @@ function M.next_scene()
     p.coins = 0
     p.stars = 0
     for k = 0, 2 do p.items[k] = game.ITEM.NONE end
-    p.miniGameCoins = 0
+    p.minigameCoins = 0
     p.maxCoins = 0
     p.happeningSpaces = 0
     p.redSpaces = 0

@@ -1,4 +1,4 @@
--- increase_item_game_variety: an item mini-game's rules screen picks 5 different random common items for it, and its
+-- increase_item_game_variety: an item minigame's rules screen picks 5 different random common items for it, and its
 -- help screen shows them in order of their names
 local t = require "rmg.test"
 local h = require "mp3_test"
@@ -7,21 +7,21 @@ local M = {}
 
 local data, game = h.data, h.game
 
-local CHOOSE_ITEMS = 0x80106CE8 -- (in the rules screen: the item mini-game's items are chosen)
+local CHOOSE_ITEMS = 0x80106CE8 -- (in the rules screen: the item minigame's items are chosen)
 local HELP_SCREEN = 0x80106E90
 
--- The round's roulette landed on an item mini-game (Hey, Batter, Batter!): its items, and the help screen's, once the
+-- The round's roulette landed on an item minigame (Hey, Batter, Batter!): its items, and the help screen's, once the
 -- rules screen has chosen them
 local function items_chosen()
-  h.force_mini_game(game.MINI_GAME.HEY_BATTER_BATTER)
+  h.force_minigame(game.MINIGAME.HEY_BATTER_BATTER)
   local v = test.vars()
   test.on_exec_done(CHOOSE_ITEMS, function() v.chosen = v.chosen or test.frame() end)
   test.on_exec_done(HELP_SCREEN, function() v.help = v.help or test.frame() end)
   t.wait_until(function() return v.chosen and v.help and test.frame() >= v.help + 30 end, "the items", 2400)
   local items, help = {}, {}
   for i = 0, 4 do
-    items[#items + 1] = data.itemMiniGameItems[i]
-    help[#help + 1] = data.itemMiniGameHelpScreenItems[i]
+    items[#items + 1] = data.itemMinigameItems[i]
+    help[#help + 1] = data.itemMinigameHelpScreenItems[i]
   end
   local function names(list)
     local n = {}

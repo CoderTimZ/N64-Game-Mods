@@ -11,7 +11,7 @@ that the game's main code is the US version's, and stay off, with a warning in t
 |---------|----|---------|
 | [Set Characters](#set-characters) | `configured_characters` | off |
 | [Team Scores](#team-scores) | `team_scores` | off |
-| [Team Mini-Games](#team-mini-games) | `team_mini_games` | off |
+| [Team Minigames](#team-minigames) | `team_minigames` | off |
 | [Last Place Rolls Twice](#last-place-rolls-twice) | `last_place_double_roll` | off |
 | [Team Control](#team-control) | `team_control` | off |
 | [Widescreen](#widescreen) | `widescreen` | off |
@@ -20,14 +20,14 @@ that the game's main code is the US version's, and stay off, with a warning in t
 | [Turn Counter](#turn-counter) | `turn_counter` | on |
 | [Duels on Any Turn](#duels-on-any-turn) | `always_duel` | off |
 | [Random Bonus Stars](#random-bonus-stars) | `random_bonus` | off |
-| [No Repeated Mini-Games](#no-repeated-mini-games) | `prevent_repeat_mini_games` | off |
+| [No Repeated Minigames](#no-repeated-minigames) | `prevent_repeat_minigames` | off |
 | [Enhanced Taunts](#enhanced-taunts) | `enhanced_taunts` | off |
 | [Random Chance Time Order](#random-chance-time-order) | `random_chance_order` | off |
 | [Items on the Final Turn](#items-on-the-final-turn) | `items_on_final_turn` | off |
 | [Extra Spaces](#extra-spaces) | `extra_spaces` | off |
 | [Lucky Spaces](#lucky-spaces) | `lucky_spaces` | off |
 | [Reveal Hidden Blocks](#reveal-hidden-blocks) | `reveal_hidden_blocks` | off |
-| [Double-Coin Mini-Games](#double-coin-mini-games) | `double_coin_mini_games` | off |
+| [Double-Coin Minigames](#double-coin-minigames) | `double_coin_minigames` | off |
 | [M.P.I.Q. Permadeath](#mpiq-permadeath) | `mpiq_permadeath` | off |
 | [Final Results Stay](#final-results-stay) | `final_results_do_not_proceed` | off |
 | [Better Last Five Turns Present](#better-last-five-turns-present) | `improve_last_five_turns_bonus` | off |
@@ -35,7 +35,7 @@ that the game's main code is the US version's, and stay off, with a warning in t
 | [Unlock Everything](#unlock-everything) | `unlock_everything` | off |
 | [Map Scroll Speed](#map-scroll-speed) | `map_scroll_speed` | off |
 | [No Black Bars on the Board](#no-black-bars-on-the-board) | `no_board_black_bars` | off |
-| [Item Mini-Game Variety](#item-mini-game-variety) | `increase_item_game_variety` | off |
+| [Item Minigame Variety](#item-minigame-variety) | `increase_item_game_variety` | off |
 | [Item Shop Variety](#item-shop-variety) | `increase_item_shop_variety` | off |
 | [Toad's Shop Chance](#toads-shop-chance) | `toad_shop_chance` | off |
 | [No Early Wacky Watch](#no-early-wacky-watch) | `replace_wacky_watch` | off |
@@ -49,14 +49,14 @@ that the game's main code is the US version's, and stay off, with a warning in t
 | [Battle Coin Distribution](#battle-coin-distribution) | `battle_coin_distribution` | off |
 | [Chance Time with the Same Characters](#chance-time-with-the-same-characters) | `chance_time_fix` | on |
 | [Bingo Player Names](#bingo-player-names) | `bingo_player_names` | off |
-| [Mario Party Superstars Mini-Games](#mario-party-superstars-mini-games) | `superstars_mini_games` | off |
+| [Mario Party Superstars Minigames](#mario-party-superstars-minigames) | `superstars_minigames` | off |
 | [Connect to Bingo](#connect-to-bingo) | `connect_to_bingo` | off |
 | [Bingo Player Panels](#bingo-player-panels) | `player_info` | on |
 
 The package's own settings, which aren't a feature's: [Save State Every
 Turn](#save-state-every-turn) and [Teams](#teams).
 
-What the features remember during a game (like which spaces they changed, or which mini-games have been played) is
+What the features remember during a game (like which spaces they changed, or which minigames have been played) is
 saved and loaded with the emulator's save states (and netplay's rollback). It isn't kept anywhere else: a game continued
 from the game's own save file, rather than a save state, starts with nothing remembered.
 
@@ -80,7 +80,7 @@ In netplay, the host's setting is used, and only the host saves states.
 ### Teams
 
 Which characters play together, for the team features. Characters on the same team are teammates, and one on
-No Team plays alone; teams go by character, not by player number. In team mini-games, the Red Team's panels are
+No Team plays alone; teams go by character, not by player number. In team minigames, the Red Team's panels are
 red and the Blue Team's blue.
 
 | Setting | Id | Type | Default |
@@ -130,10 +130,10 @@ buttons on its own plays their character saying:
 | D-pad Right | being chosen |
 | D-pad Left | getting an item |
 | D-pad Down | winning a star |
-| D-pad Up | winning a mini-game |
+| D-pad Up | winning a minigame |
 | C-Right | despair |
 | C-Left | despair (another) |
-| C-Down, C-Up | losing a mini-game |
+| C-Down, C-Up | losing a minigame |
 
 ## Team play
 
@@ -145,7 +145,7 @@ Id: `team_scores`, off by default.
 
 Teammates share their coins and stars. Whenever a player gains or loses coins or stars, their teammates get the same
 total, so each team has one shared wallet. This covers the board, Chance Time, Bowser's events, the Last Five Turns
-event, the results of mini-games, Battles and Game Guy mini-games, and the bonus stars. Each team also shares the Coin
+event, the results of minigames, Battles and Game Guy minigames, and the bonus stars. Each team also shares the Coin
 Star record (most coins held at once); the other bonus star records stay per player.
 
 - **Duels** can't be against a teammate.
@@ -157,13 +157,13 @@ Star record (most coins held at once); the other bonus star records stay per pla
 - **Bowser's** Coin Potluck and Bowser Revolution work as usual (each change isn't counted twice).
 - **Bingo corrections** to a player's coins or stars apply to their teammates too.
 
-### Team Mini-Games
+### Team Minigames
 
-Id: `team_mini_games`, off by default.
+Id: `team_minigames`, off by default.
 
-Makes the 2 vs 2 mini-games team against team. The panels (the colored boxes next to each player, which decide the
-mini-game's teams) are recolored at the end of a round when they would split every team up: a 2 vs 2 that splits both
-teams becomes team against team, and if every player is on one team, a 1 vs 3 or 2 vs 2 becomes a 4-player mini-game.
+Makes the 2 vs 2 minigames team against team. The panels (the colored boxes next to each player, which decide the
+minigame's teams) are recolored at the end of a round when they would split every team up: a 2 vs 2 that splits both
+teams becomes team against team, and if every player is on one team, a 1 vs 3 or 2 vs 2 becomes a 4-player minigame.
 Otherwise the panels are left alone, and the feature does nothing unless every player has a teammate.
 
 ### Team Control
@@ -172,7 +172,7 @@ Id: `team_control`, off by default.
 
 Lets a human play their computer teammates' turns with their own controller. A player whose teammate is human and on a
 lower-numbered controller is controlled by that teammate's controller, everywhere but the game setup and the final
-results: their turns, menus and mini-games. So in a game of one human and one computer per team, each human plays for
+results: their turns, menus and minigames. So in a game of one human and one computer per team, each human plays for
 both of their team's characters. A team of two humans doesn't work: the higher-numbered controller's player is taken
 over too.
 
@@ -261,7 +261,7 @@ Starts a new game on the next board when a game ends. After the final results, t
 returning to the castle grounds, in this order: Chilly Waters, Deep Bloober Sea, Spiny Desert, Woody Woods, Creepy
 Cavern, Waluigi's Island, then Chilly Waters again. It starts like any new game, with the same players and settings:
 everyone has the usual starting coins and no stars or items, and the features start over too (such as Lucky Spaces and
-the mini-game order).
+the minigame order).
 
 ### Final Results Stay
 
@@ -273,7 +273,7 @@ Keeps the final results on screen until a player presses A and Z together.
 
 Id: `unlock_everything`, off by default.
 
-Unlocks the mini-games, the Super Hard computer level and Waluigi's Island. The save file isn't changed: turning the
+Unlocks the minigames, the Super Hard computer level and Waluigi's Island. The save file isn't changed: turning the
 feature off locks them again.
 
 ## Items
@@ -305,11 +305,11 @@ the middle of the game on, a separate 1 in 3 chance it sells what it would for a
 
 [Random Item Shop Stock](#random-item-shop-stock) replaces this feature when both are on.
 
-### Item Mini-Game Variety
+### Item Minigame Variety
 
 Id: `increase_item_game_variety`, off by default.
 
-Makes the item mini-games offer 5 different random items. The items are any of the common items: never the Koopa Kard,
+Makes the item minigames offer 5 different random items. The items are any of the common items: never the Koopa Kard,
 Barter Box, Lucky Charm or Wacky Watch.
 
 ### Toad's Shop Chance
@@ -388,7 +388,7 @@ itself (no change). For example, setting All stars to 1 star and All coins to 30
 
 Id: `random_bonus`, off by default.
 
-Replaces the end-of-game bonus stars (the Mini-Game, Coin and Happening Stars) with 3 chosen at random. The stars are
+Replaces the end-of-game bonus stars (the Minigame, Coin and Happening Stars) with 3 chosen at random. The stars are
 picked when the bonus stars are given out, from those with a name here that at least one player has done anything
 towards (if fewer than 3 qualify, from all of them). The announcements name each star and what it was for, and ties
 work as usual. If fewer than 3 stars have a name, the game's own bonus stars are used. It only matters in games played
@@ -399,7 +399,7 @@ being picked. Keep names short (the message windows are small). Letters the game
 
 | Setting | Id | Awarded to the player who | Default |
 |---------|----|---------------------------|---------|
-| Mini-Game Coins | `bonus_mini_game` | collected the most coins in mini-games | Mini-Game |
+| Minigame Coins | `bonus_minigame` | collected the most coins in minigames | Mini-Game |
 | Most Coins | `bonus_coin` | held the most coins at one time | Coin |
 | ? Spaces | `bonus_happening` | landed on the most ? Spaces | Happening |
 | Red Spaces | `bonus_red` | landed on the most Red Spaces | Unlucky |
@@ -499,27 +499,27 @@ Turns a Battle Space into a Blue Space once a battle has been played on it. The 
 game, and the other changed spaces (like Lucky Spaces) never take it. A battle the roulette makes worth 0 coins is
 cancelled, and leaves the Battle Space as it is.
 
-## Mini-games
+## Minigames
 
-### No Repeated Mini-Games
+### No Repeated Minigames
 
-Id: `prevent_repeat_mini_games`, off by default.
+Id: `prevent_repeat_minigames`, off by default.
 
-Plays every mini-game of a kind before any of them is played again. Each kind of mini-game chosen by a roulette
-(4-player, 1 vs 3, 2 vs 2, Battle and duel) goes through all of its mini-games in a random order before starting again.
-A mini-game played recently doesn't come up again soon after the order starts again either. The roulette still shows
-several mini-games, but always stops on the next one. Mini-games you haven't unlocked yet are included. It works on the
+Plays every minigame of a kind before any of them is played again. Each kind of minigame chosen by a roulette
+(4-player, 1 vs 3, 2 vs 2, Battle and duel) goes through all of its minigames in a random order before starting again.
+A minigame played recently doesn't come up again soon after the order starts again either. The roulette still shows
+several minigames, but always stops on the next one. Minigames you haven't unlocked yet are included. It works on the
 Party mode boards, not in Duel mode.
 
 | Setting | Id | Type | Default |
 |---------|----|------|---------|
-| Blocked Mini-Games | `blocked_mini_games` | choices: any of the mini-games below | none |
+| Blocked Minigames | `blocked_minigames` | choices: any of the minigames below | none |
 
-A blocked mini-game is never played: it can still appear on a roulette, but the roulette never stops on it. If every
-mini-game of a kind is blocked, all of that kind are played. The blocked mini-games only matter while this feature is
-on. Item, Game Guy and other special mini-games can't be blocked.
+A blocked minigame is never played: it can still appear on a roulette, but the roulette never stops on it. If every
+minigame of a kind is blocked, all of that kind are played. The blocked minigames only matter while this feature is
+on. Item, Game Guy and other special minigames can't be blocked.
 
-| Kind | Mini-Games |
+| Kind | Minigames |
 |------|------------|
 | 4-Player | Treadmill Grill, Toadstool Titan, Aces High, Bounce 'n' Trounce, Ice Rink Risk, Chip Shot Challenge, Parasol Plummet, Messy Memory, Picture Imperfect, Mario's Puzzle Party, The Beat Goes On, M.P.I.Q., Curtain Call, Water Whirled, Frigid Bridges, Awful Tower, Cheep Cheep Chase, Pipe Cleaners, Snowball Summit, Rockin' Raceway |
 | 1 vs 3 | Hand, Line and Sinker, Coconut Conk, Spotlight Swim, Boulder Ball, Crazy Cogs, Hide and Sneak, Ridiculous Relay, Thwomp Pull, River Raiders, Tidal Toss |
@@ -527,18 +527,18 @@ on. Item, Game Guy and other special mini-games can't be blocked.
 | Battle | Locked Out, All Fired Up, Stacked Deck, Three Door Monty, Merry-Go-Chomp, Slap Down, Storm Chasers, Eye Sore |
 | Duel | Vine With Me, Popgun Pick-Off, End of the Line, Bowser Toss, Baby Bowser Bonkers, Motor Rooter, Silly Screws, Crowd Cover, Tick Tock Hop, Fowl Play |
 
-### Double-Coin Mini-Games
+### Double-Coin Minigames
 
-Id: `double_coin_mini_games`, off by default.
+Id: `double_coin_minigames`, off by default.
 
-Doubles the coins from the mini-game of every fifth turn. On turns 5, 10, 15 and so on, a message announces a bonus
-mini-game, and the end-of-round mini-game's coins are doubled. Battle, duel and Game Guy results aren't doubled.
+Doubles the coins from the minigame of every fifth turn. On turns 5, 10, 15 and so on, a message announces a bonus
+minigame, and the end-of-round minigame's coins are doubled. Battle, duel and Game Guy results aren't doubled.
 
 ### Battle Coin Distribution
 
 Id: `battle_coin_distribution`, off by default (the game's own: 70% to 1st, 30% to 2nd).
 
-How a Battle mini-game's pot is shared out by place. Each setting is the fraction of the pot for that place.
+How a Battle minigame's pot is shared out by place. Each setting is the fraction of the pot for that place.
 
 | Setting | Id | Type | Default |
 |---------|----|------|---------|
@@ -555,7 +555,7 @@ nobody finished in gives its share to the place above it.
 
 Id: `balance_super_hard_cpu`, off by default.
 
-Makes Super Hard computer players easier in the mini-games where they're hardest to beat. In these mini-games, a Super
+Makes Super Hard computer players easier in the minigames where they're hardest to beat. In these minigames, a Super
 Hard computer plays at a lower level:
 
 - Normal: Toadstool Titan
@@ -574,7 +574,7 @@ and stops on whatever symbol the human stopped on, even -1.
 
 Id: `mpiq_permadeath`, off by default.
 
-In M.P.I.Q., a player who answers wrong stays out for the rest of the mini-game. Normally a wrong answer only locks a
+In M.P.I.Q., a player who answers wrong stays out for the rest of the minigame. Normally a wrong answer only locks a
 player out of that question. If all four players are locked out, they're all let back in.
 
 ## Bingo
@@ -587,7 +587,7 @@ The other features here need [Connect to Bingo](#connect-to-bingo) on, connected
 Id: `connect_to_bingo`, off by default.
 
 Connects to a game on [Mario Party Bingo](https://mp.bingo/). While connected, the game sends each
-player's character, coins, stars, items, panel color (blue or red, for the mini-game teams), whether they're a
+player's character, coins, stars, items, panel color (blue or red, for the minigame teams), whether they're a
 computer, and the current turn, so the bingo page can show them. If it can't connect, or the connection drops, it tries
 again every 5 seconds. It also receives the bingo cards, which some features use (see [Bingo](#bingo)), and corrections
 from the bingo game's admins, who can set a player's character, coins, stars and items.
@@ -620,21 +620,21 @@ they're a computer.
 Id: `bingo_player_names`, off by default.
 
 Shows each player's bingo card name in the game instead of their character's name. Wherever the game names a character
-(in messages, menus, the duel opponent list and the mini-game help), it shows the name of that character's bingo card,
+(in messages, menus, the duel opponent list and the minigame help), it shows the name of that character's bingo card,
 in the character's color. A card named "CPU" shows the character's name. A name the game grays out (like a player who
 can't be chosen in a menu) stays gray.
 
-### Mario Party Superstars Mini-Games
+### Mario Party Superstars Minigames
 
-Id: `superstars_mini_games`, off by default.
+Id: `superstars_minigames`, off by default.
 
-Plays the mini-games in Mario Party Superstars instead. The 4-player, 1 vs 3, 2 vs 2, Battle and duel roulettes show
-Mario Party Superstars mini-games, going through all of each kind before repeating, as [No Repeated
-Mini-Games](#no-repeated-mini-games) does. Battles use the 4-player mini-games other than the coin mini-games, in the
-same order as the 4-player roulette. A roulette shows at most one coin mini-game (in yellow) and one Bowser mini-game
-(in red); the duel roulette shows 3. Item, Game Guy and special mini-games stay Mario Party 3's.
+Plays the minigames in Mario Party Superstars instead. The 4-player, 1 vs 3, 2 vs 2, Battle and duel roulettes show
+Mario Party Superstars minigames, going through all of each kind before repeating, as [No Repeated
+Minigames](#no-repeated-minigames) does. Battles use the 4-player minigames other than the coin minigames, in the
+same order as the 4-player roulette. A roulette shows at most one coin minigame (in yellow) and one Bowser minigame
+(in red); the duel roulette shows 3. Item, Game Guy and special minigames stay Mario Party 3's.
 
-When the roulette stops, the game tells the players which mini-game to play in Mario Party Superstars, and who's on
+When the roulette stops, the game tells the players which minigame to play in Mario Party Superstars, and who's on
 which side, then waits. Enter the results on the bingo page, and the game carries on with them:
 
 - **4-player, 1 vs 3 and 2 vs 2:** each player's coins, shown on the usual results screen.
@@ -644,13 +644,13 @@ which side, then waits. Enter the results on the bingo page, and the game carrie
 
 | Setting | Id | Type | Default |
 |---------|----|------|---------|
-| Blocked Mini-Games | `blocked_superstars_mini_games` | choices: any of the mini-games below | none |
+| Blocked Minigames | `blocked_superstars_minigames` | choices: any of the minigames below | none |
 
-Blocked Mini-Games work as in No Repeated Mini-Games: a blocked one can still appear on the roulette, but the roulette
-never stops on it, and if every mini-game of a kind is blocked, all of that kind are played. Coin mini-games are marked
-(coin), Bowser mini-games (Bowser).
+Blocked Minigames work as in No Repeated Minigames: a blocked one can still appear on the roulette, but the roulette
+never stops on it, and if every minigame of a kind is blocked, all of that kind are played. Coin minigames are marked
+(coin), Bowser minigames (Bowser).
 
-| Kind | Mini-Games |
+| Kind | Minigames |
 |------|------------|
 | 4-Player | Mushroom Mix-Up, Bombs Away, Shy Guy Says, Crazy Cutters, Tipsy Tourney, Face-Lift (Bowser), Hammer Drop (coin), Cast Aways (coin), Dizzy Dancing, Bumper Balls, Hot Rope Jump, Tread Carefully, Bumper Balloon Cars, Sneak 'n' Snore, Mecha Marathon, Slot-Car Derby, Bowser's Big Blast, Roll Call, Honeycomb Havoc, Snowball Summit, Ice-Rink Risk, Bounce 'n' Trounce, Storm Chasers, Mush Pit, Cheep Cheep Chase, Chip-Shot Challenge, Rockin' Raceway, Messy Memory, Parasol Plummet (coin), Trace Race, Booksquirm, Paths of Peril, Dinger Derby, Leaf Leap, Pushy Penguins, Coney Island, Bill Blasters, Night-Light Fright, Later Skater, Catch You Letter, Trap Ease Artist, What Goes Up..., Snow Whirled, Dark 'n' Crispy (Bowser), Pit Boss (Bowser), X-Ray Payday (coin), Monty's Revenge, The Final Countdown, Pokey Pummel, Manor of Escape, Goomba Spotting, Flash Forward, Rapid River Race |
 | 1 vs 3 | Piranha's Pursuit, Tug o' War, Archer-ival, Look Away, Quicksand Cache (coin), Tidal Toss, Boulder Ball, Coconut Conk, Spotlight Swim, Hide-and-Sneak, River Raiders (coin), GOOOOOOOAL!!, Money Belts (coin), Squared Away, Tube It or Lose It, Pogo-a-Go-Go, Tackle Takedown, Skewer Scurry |
@@ -663,7 +663,7 @@ never stops on it, and if every mini-game of a kind is blocked, all of that kind
 
 Id: `widescreen`, off by default.
 
-Plays the game in 16:9 widescreen. The game draws a 424x240 picture instead of 320x240: the board, mini-games and menus
+Plays the game in 16:9 widescreen. The game draws a 424x240 picture instead of 320x240: the board, minigames and menus
 show more to the sides, with the HUD moved to fit (like the players' panels, in the corners on the board). Set the video
 plugin to stretch the picture to 16:9, or it's squeezed into 4:3. It needs the Expansion Pak (on by default in RMG).
 
@@ -682,12 +682,12 @@ game runs ([`widescreen.lua`](../marioparty3/widescreen.lua) and
 
 - The background images the patch widened are made from the game's own images as they're loaded (their sides extended,
   tiled or mirrored, or the image stretched or zoomed), instead of being the patch's. Most are close to the patch's;
-  a few the patch partly redrew are simpler here, like the castle's hills and the clouds in two mini-game backgrounds,
+  a few the patch partly redrew are simpler here, like the castle's hills and the clouds in two minigame backgrounds,
   and one board picture, which is stretched.
 - Memory is laid out so that it also works with custom boards (the patch's framebuffers and depth buffer are where they
   keep their main heap).
 - Some of the patch's changes were made to the instruction next to the one intended, or with the wrong register, which
-  broke a store, a call or a load there (most of them in the Mini-Game Room). They're made where they were meant to be.
+  broke a store, a call or a load there (most of them in the Minigame Room). They're made where they were meant to be.
 - The patch's changes to ROM offsets (for its own file system) and two changes that aren't for widescreen aren't made.
 - A few values the patch missed are moved too, like where an item being bought appears on the board.
 - The detailed results (Start, at the final results) scroll to their last column (Game Guy Spaces), which the patch

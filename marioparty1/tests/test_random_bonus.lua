@@ -10,14 +10,14 @@ local game, mp = h.game, h.mp
 local B = game.BONUS
 
 -- Only the Red, Blue and Mushroom Stars named (as "Unlucky", "Blue" and "Mushroom")
-local CONFIG = {random_bonus = true, bonus_mini_game = "", bonus_coin = "", bonus_happening = "", bonus_red = "Unlucky",
-                bonus_blue = "Blue", bonus_mini_game_space = "", bonus_chance = "", bonus_mushroom = "Mushroom",
+local CONFIG = {random_bonus = true, bonus_minigame = "", bonus_coin = "", bonus_happening = "", bonus_red = "Unlucky",
+                bonus_blue = "Blue", bonus_minigame_space = "", bonus_chance = "", bonus_mushroom = "Mushroom",
                 bonus_bowser = ""}
 
 -- Red Spaces: P2 the most; Blue Spaces: P2 and P3; Mushroom Spaces: P2, P3 and P4; the game's own (Game, Coin,
 -- Happening): P1
 local STATS = {[B.RED] = {1, 5, 0, 0}, [B.BLUE] = {3, 9, 9, 3}, [B.MUSHROOM] = {0, 2, 2, 2},
-               [B.MINI_GAME] = {200, 0, 0, 0}, [B.COIN] = {60, 10, 10, 10}, [B.HAPPENING] = {4, 0, 0, 0}}
+               [B.MINIGAME] = {200, 0, 0, 0}, [B.COIN] = {60, 10, 10, 10}, [B.HAPPENING] = {4, 0, 0, 0}}
 
 -- The bonus star messages (264-278) as loaded, after the features changed them: [id] = text (game bytes)
 local function watch_bonus_messages()

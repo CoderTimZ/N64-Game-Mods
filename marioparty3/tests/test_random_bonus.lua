@@ -8,7 +8,7 @@ local M = {}
 local players, game = h.players, h.game
 local B = game.BONUS
 
-local STATS = {"miniGameCoins", "maxCoins", "happeningSpaces", "redSpaces", "blueSpaces", "chanceSpaces",
+local STATS = {"minigameCoins", "maxCoins", "happeningSpaces", "redSpaces", "blueSpaces", "chanceSpaces",
                "bowserSpaces", "battleSpaces", "itemSpaces", "bankSpaces", "gameGuySpaces"}
 
 -- (from mp3/end/transition: the stats are final, the bonus stars are picked as FINISH_BOARD starts) Only P3 has stats,
@@ -52,7 +52,7 @@ M.tests = {
     end
   end},
 
-  -- The awards go by the picked stats: P3 wins all 3 (the game's own, Mini-Game, Coin and ? Spaces, would be 4-way
+  -- The awards go by the picked stats: P3 wins all 3 (the game's own, Minigame, Coin and ? Spaces, would be 4-way
   -- ties), which they have by the ranking
   {name = "random_bonus.winner", config = {random_bonus = true}, state = "mp3/end/transition", seconds = 20,
    run = function()
@@ -67,7 +67,7 @@ M.tests = {
 
   -- With fewer than 3 named, the game's own bonus stars stay (and their messages)
   {name = "random_bonus.few_names", state = "mp3/end/transition", seconds = 20,
-   config = {random_bonus = true, bonus_mini_game = "", bonus_coin = "", bonus_happening = "", bonus_red = "",
+   config = {random_bonus = true, bonus_minigame = "", bonus_coin = "", bonus_happening = "", bonus_red = "",
              bonus_chance = "", bonus_bowser = "", bonus_battle = "", bonus_bank = "", bonus_game_guy = "",
              bonus_lucky = ""}, run = function()
     local loaded = h.capture_messages()
@@ -78,7 +78,7 @@ M.tests = {
     local text = loaded[AWARDS[1]]
     t.note("0x1403: ", text)
     t.check(text:find("Mini-Game", 1, true) and not text:find("Blue Star", 1, true),
-            "0x1403 isn't the game's Mini-Game Star")
+            "0x1403 isn't the game's Minigame Star")
   end},
 }
 

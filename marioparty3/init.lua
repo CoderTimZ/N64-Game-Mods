@@ -102,7 +102,7 @@ local US_CODE = {
   [0x8010766C] = 0x2E62000D, [0x8010772C] = 0x3C058011, [0x80108148] = 0x0C03D14A, [0x80108194] = 0x0C00279B,
   [0x8010820C] = 0x0C03D14A, [0x80108910] = 0x1462000A, [0x801089E4] = 0x0C016D0F, [0x80109348] = 0x14400099,
   [0x80109420] = 0x14400021, [0x80109428] = 0x3C018011, [0x80109554] = 0x1462000C,
-  -- CHANCE_TIME (106), MINI_GAME_RULES (112), BATTLE_GAME_RESULTS (116)
+  -- CHANCE_TIME (106), MINIGAME_RULES (112), BATTLE_GAME_RESULTS (116)
   [0x80105B58] = 0x0C011C58, [0x8010D190] = 0x90420000, [0x8010D5FC] = 0xA02300DD, [0x8010E308] = 0xACC40000,
   [0x8010E568] = 0xACC40010, [0x8010E650] = 0x84421112, [0x8010E684] = 0x90221116, [0x8010F9DC] = 0xACE40000,
   [0x8010FA4C] = 0x84421112, [0x8010FA80] = 0x90221116,
@@ -165,7 +165,7 @@ local PlayerData = struct {
   controller      = {0x02, "u8"},
   character       = {0x03, "s8"},
   flags           = {0x04, "u8"},  -- Bit 0: a computer
-  gameCoinsExtra  = {0x06, "u16"}, -- A mini-game's coins (also battleCoins: a battle's share of the pot)
+  gameCoinsExtra  = {0x06, "u16"}, -- A minigame's coins (also battleCoins: a battle's share of the pot)
   gameCoinsMain   = {0x08, "u16"}, -- (also battleRank: the place in a battle, 0..3)
   coins           = {0x0A, "u16"},
   stars           = {0x0E, "u8"},
@@ -178,7 +178,7 @@ local PlayerData = struct {
   directionFlags  = {0x17, "u8"},  -- 0x01: walking backward, 0x80: on a Reverse Mushroom
   items           = {0x18, "s8", 3}, -- (ITEM; NONE = -1, the others packed first)
   color           = {0x1C, "u8"},  -- (PANEL_COLOR)
-  miniGameCoins   = {0x28, "u16"},
+  minigameCoins   = {0x28, "u16"},
   maxCoins        = {0x2A, "u16"},
   happeningSpaces = {0x2C, "u8"},
   redSpaces       = {0x2D, "u8"},
@@ -226,7 +226,7 @@ M.data = globals {
   chancePlayer1              = {0x80101780, "u32"},
   chancePlayer2              = {0x80101784, "u32"},
   gamePhaseTable             = {0x80101DE8, "u8", 27}, -- The turns each game phase ends, by the game's length
-  miniGameRoulette           = {0x80102C08, "u8", 5},
+  minigameRoulette           = {0x80102C08, "u8", 5},
   booRoutinePtr              = {0x80102C58, "u32"},
   spaceCount                 = {0x80105210, "u16"},
   spaces                     = {0x80105214, "u32"}, -- (Space*)
@@ -234,8 +234,8 @@ M.data = globals {
   battlePityCoins            = {0x80108F70, "u32"}, -- A battle's leftover coins
   bowserEventType            = {0x80109568, "s32"},
   mpiqNoJump                 = {0x8010C9E8, "u32", 4},
-  itemMiniGameItems          = {0x800A11D0, "s16", 5},
-  itemMiniGameHelpScreenItems = {0x8010D40C, "s8", 5},
+  itemMinigameItems          = {0x800A11D0, "s16", 5},
+  itemMinigameHelpScreenItems = {0x8010D40C, "s8", 5},
   chanceOrder                = {0x8010FE64, "u8", 3},
   chanceCharacter1           = {0x801100DD, "s8"},
   chanceCharacter2           = {0x801100DE, "s8"},
@@ -274,8 +274,8 @@ M.SCENE = {
   GATE_GUY_BOARD = 91, ARROWHEAD_BOARD = 92, PIPESQUEAK_BOARD = 93, BLOWHARD_BOARD = 94, MR_MOVER_BOARD = 95,
   BACKTRACK_BOARD = 96,
   DUEL_FINISH_BOARD = 98, DUEL_FINAL_RESULTS = 99, START_DUEL_BOARD = 100, START_DUEL_BOARD_TUTORIAL = 101,
-  STORY_DEBUG = 102, MINI_GAME_ROOM_RETRY = 104, MINI_GAME_ROOM = 105, CHANCE_TIME = 106, MINI_GAME_RULES = 112,
-  MINI_GAME_RESULTS = 113, GAMBLE_GAME_RESULTS = 114, DUEL_GAME_RESULTS = 115, BATTLE_GAME_RESULTS = 116,
+  STORY_DEBUG = 102, MINIGAME_ROOM_RETRY = 104, MINIGAME_ROOM = 105, CHANCE_TIME = 106, MINIGAME_RULES = 112,
+  MINIGAME_RESULTS = 113, GAMBLE_GAME_RESULTS = 114, DUEL_GAME_RESULTS = 115, BATTLE_GAME_RESULTS = 116,
   STORY_TRANSITION = 117, -- Story mode's TRANSITION
   MESSAGE_CHECK = 118, -- (debug)
   CASTLE_GROUNDS = 119, GAME_SETUP = 120, FILE_SELECTION = 121, TITLE_SCREEN = 122, PEACHS_CASTLE = 123,
@@ -308,7 +308,7 @@ end
 
 local SCORE_SCENES = {}
 for _, s in ipairs({SCENE.FINISH_BOARD, SCENE.BOWSER_EVENT, SCENE.LAST_FIVE_TURNS, SCENE.START_BOARD, SCENE.CHANCE_TIME,
-                    SCENE.MINI_GAME_RESULTS, SCENE.GAMBLE_GAME_RESULTS, SCENE.BATTLE_GAME_RESULTS}) do
+                    SCENE.MINIGAME_RESULTS, SCENE.GAMBLE_GAME_RESULTS, SCENE.BATTLE_GAME_RESULTS}) do
   SCORE_SCENES[s] = true
 end
 
@@ -317,7 +317,7 @@ function M.is_score_scene(scene)
   return (SCORE_SCENES[scene] == true and M.is_us()) or M.is_board_scene(scene)
 end
 
-function M.is_mini_game_scene(scene)
+function M.is_minigame_scene(scene)
   scene = scene or M.scene()
   return scene >= SCENE.HAND_LINE_AND_SINKER and scene <= SCENE.SWING_N_SWIPE and M.is_us()
 end
@@ -330,15 +330,15 @@ end
 
 function M.remaining_turns() return mp.remaining_turns() end
 
--- --- Mini-games ---
+-- --- Minigames ---
 
-M.MINI_GAME_TYPE = {ONE_V_THREE = 0, TWO_V_TWO = 1, FOUR_PLAYER = 2, BATTLE = 3, DUEL = 4, ITEM = 5, GAMBLE = 6,
+M.MINIGAME_TYPE = {ONE_V_THREE = 0, TWO_V_TWO = 1, FOUR_PLAYER = 2, BATTLE = 3, DUEL = 4, ITEM = 5, GAMBLE = 6,
                     SPECIAL = 7}
-M.MINI_GAME_TYPE_NAMES = {[0] = "ONE_V_THREE", "TWO_V_TWO", "FOUR_PLAYER", "BATTLE", "DUEL", "ITEM", "GAMBLE",
+M.MINIGAME_TYPE_NAMES = {[0] = "ONE_V_THREE", "TWO_V_TWO", "FOUR_PLAYER", "BATTLE", "DUEL", "ITEM", "GAMBLE",
                           "SPECIAL"}
 
--- The mini-games by their number (the roulette's, and for 1-64 also their scene's): key and name
-M.MINI_GAMES = {
+-- The minigames by their number (the roulette's, and for 1-64 also their scene's): key and name
+M.MINIGAMES = {
   {"HAND_LINE_AND_SINKER", "Hand, Line and Sinker"}, {"COCONUT_CONK", "Coconut Conk"},
   {"SPOTLIGHT_SWIM", "Spotlight Swim"}, {"BOULDER_BALL", "Boulder Ball"}, {"CRAZY_COGS", "Crazy Cogs"},
   {"HIDE_AND_SNEAK", "Hide and Sneak"}, {"RIDICULOUS_RELAY", "Ridiculous Relay"}, {"THWOMP_PULL", "Thwomp Pull"},
@@ -369,18 +369,18 @@ M.MINI_GAMES = {
   {"GAME_GUYS_MAGIC_BOXES", "Game Guy's Magic Boxes"}, {"GAME_GUYS_SWEET_SURPRISE", "Game Guy's Sweet Surprise"},
   {"DIZZY_DINGHIES", "Dizzy Dinghies"}, {"MARIOS_PUZZLE_PARTY_PRO", "Mario's Puzzle Party Pro"},
 }
-M.MINI_GAME = {}       -- key -> number
-M.MINI_GAME_KEYS = {}  -- number -> key
-M.MINI_GAME_NAMED = {} -- name (the settings') -> number
-for n, g in ipairs(M.MINI_GAMES) do
-  M.MINI_GAME[g[1]] = n
-  M.MINI_GAME_KEYS[n] = g[1]
-  M.MINI_GAME_NAMED[g[2]] = n
+M.MINIGAME = {}       -- key -> number
+M.MINIGAME_KEYS = {}  -- number -> key
+M.MINIGAME_NAMED = {} -- name (the settings') -> number
+for n, g in ipairs(M.MINIGAMES) do
+  M.MINIGAME[g[1]] = n
+  M.MINIGAME_KEYS[n] = g[1]
+  M.MINIGAME_NAMED[g[2]] = n
 end
 
--- A mini-game's type
-function M.mini_game_type(game)
-  local T = M.MINI_GAME_TYPE
+-- A minigame's type
+function M.minigame_type(game)
+  local T = M.MINIGAME_TYPE
   if game == 26 then return T.BATTLE end
   if game == 44 then return T.FOUR_PLAYER end
   if game >= 1 and game <= 10 then return T.ONE_V_THREE end
@@ -393,11 +393,11 @@ function M.mini_game_type(game)
   return T.SPECIAL
 end
 
--- The mini-games of a type, in number order
-function M.mini_games_of(type)
+-- The minigames of a type, in number order
+function M.minigames_of(type)
   local games = {}
-  for n = 1, #M.MINI_GAMES do
-    if M.mini_game_type(n) == type then games[#games + 1] = n end
+  for n = 1, #M.MINIGAMES do
+    if M.minigame_type(n) == type then games[#games + 1] = n end
   end
   return games
 end
@@ -456,8 +456,8 @@ M.BOWSER_EVENT = {UNKNOWN = -1, COINS_FOR_BOWSER = 0, COIN_POTLUCK = 1, SUIT_GIV
                   BOWSER_RAN_AWAY_2 = 9}
 
 -- Character voices
-M.SFX = {WINNING_A_STAR = 0x0262, LOSING_A_MINI_GAME = 0x026B, GETTING_AN_ITEM = 0x0274,
-         WINNING_A_BOARD_GAME = 0x027D, DESPAIR_1 = 0x0286, WINNING_A_MINI_GAME = 0x028F, DESPAIR_2 = 0x02AB,
+M.SFX = {WINNING_A_STAR = 0x0262, LOSING_A_MINIGAME = 0x026B, GETTING_AN_ITEM = 0x0274,
+         WINNING_A_BOARD_GAME = 0x027D, DESPAIR_1 = 0x0286, WINNING_A_MINIGAME = 0x028F, DESPAIR_2 = 0x02AB,
          BEING_CHOSEN = 0x02B4, TAUNT = 0x02BD, SUPERSTAR = 0x02C6}
 
 M.GAME_PHASE = {EARLY = 0, MID = 1, END = 2}
@@ -468,9 +468,9 @@ M.BUTTON = {C_R = 0x0001, C_L = 0x0002, C_D = 0x0004, C_U = 0x0008, R = 0x0010, 
 
 -- --- Bonus stars ---
 
-M.BONUS = {MINI_GAME = 0, COIN = 1, HAPPENING = 2, RED = 3, BLUE = 4, CHANCE = 5, BOWSER = 6, BATTLE = 7, ITEM = 8,
+M.BONUS = {MINIGAME = 0, COIN = 1, HAPPENING = 2, RED = 3, BLUE = 4, CHANCE = 5, BOWSER = 6, BATTLE = 7, ITEM = 8,
            BANK = 9, GAME_GUY = 10, LUCKY = 11}
-M.BONUS_KEYS = {[0] = "MINI_GAME", "COIN", "HAPPENING", "RED", "BLUE", "CHANCE", "BOWSER", "BATTLE", "ITEM", "BANK",
+M.BONUS_KEYS = {[0] = "MINIGAME", "COIN", "HAPPENING", "RED", "BLUE", "CHANCE", "BOWSER", "BATTLE", "ITEM", "BANK",
                 "GAME_GUY", "LUCKY"}
 
 -- A player's Lucky Space count (lucky_spaces counts them)
@@ -482,7 +482,7 @@ end
 function M.bonus_stat(i, type)
   local p = M.players[i]
   local B = M.BONUS
-  if type == B.MINI_GAME then return p.miniGameCoins end
+  if type == B.MINIGAME then return p.minigameCoins end
   if type == B.COIN then return p.maxCoins end
   if type == B.HAPPENING then return p.happeningSpaces end
   if type == B.RED then return p.redSpaces end
@@ -573,7 +573,7 @@ function M.message_space(pixels)
   return string.rep(" ", (pixels + 2) // 4) -- 2 or 6: the closest is 4 or 8
 end
 
--- --- Players' names on their bingo cards (bingo_player_names, superstars_mini_games) ---
+-- --- Players' names on their bingo cards (bingo_player_names, superstars_minigames) ---
 
 local function rgba5551(r, g, b) return (r >> 3) << 11 | (g >> 3) << 6 | (b >> 3) << 1 | 1 end
 

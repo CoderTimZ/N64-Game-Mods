@@ -8,7 +8,7 @@
 --       i's stat for one: the most wins; a whole number). loads: a list of {address, scene, slot (0..2), in_v1};
 --       after_load: whether the stat is loaded by the instruction at the address (an on_exec_done hook) or after it;
 --       register: the one with the player's index ("s3"...); names: each type's name for the log ([type] =
---       "MINI_GAME"...). feature, words (optional, after names): the feature's id and the known code's words where the
+--       "MINIGAME"...). feature, words (optional, after names): the feature's id and the known code's words where the
 --       stats are loaded, by scene ([scene] = {{address, word}, ...}: mp.known_code; the stats stay the game's on other
 --       code).
 --   state_of("mp_random_bonus").bonus: the bonus stars picked, in the game's order (when there are 3 or more)

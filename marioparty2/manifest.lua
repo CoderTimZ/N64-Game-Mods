@@ -9,7 +9,7 @@
 local function team(id, name)
   return {id = "team_" .. id, name = name, type = "choice", options = {"No Team", "Blue Team", "Red Team"},
           default = "No Team",
-          description = "The team " .. name .. " is on (Red Team: red panels in team mini-games, " ..
+          description = "The team " .. name .. " is on (Red Team: red panels in team minigames, " ..
                         "Blue Team: blue)."}
 end
 local teamSettings = {team("mario", "Mario"), team("luigi", "Luigi"), team("peach", "Peach"), team("yoshi", "Yoshi"),
@@ -34,8 +34,8 @@ local function spaceRatio(id, name)
                         " included) should be " .. name .. ": Blue Spaces become them, up to this."}
 end
 
--- The mini-games the roulettes pick, and the duel and Item Space ones, by kind, each kind's alphabetically
-local rouletteMiniGames = {
+-- The minigames the roulettes pick, and the duel and Item Space ones, by kind, each kind's alphabetically
+local rouletteMinigames = {
   {name = "4-Player", options = {"Abandon Ship", "Bombs Away", "Bumper Balls", "Deep Sea Salvage", "Dizzy Dancing",
     "Hexagon Heat", "Honeycomb Havoc", "Hot Rope Jump", "Lava Tile Isle", "Mecha-Marathon", "Platform Peril",
     "Roll Call", "Shell Shocked", "Shy Guy Says", "Skateboard Scamper", "Slot Car Derby", "Sneak 'n' Snore",
@@ -48,7 +48,7 @@ local rouletteMiniGames = {
   {name = "Battle", options = {"Bowser's Big Blast", "Bumper Balloon Cars", "Crazy Cutters", "Day at the Races",
     "Face Lift", "Grab Bag", "Hot Bob-omb", "Rakin' 'em In"}},
 }
-local itemAndDuelMiniGames = {
+local itemAndDuelMinigames = {
   {name = "Duel", options = {"Mushroom Brew", "Psychic Safari", "Quick Draw Corks", "Rock, Paper, Mario",
     "Saber Slashes", "Time Bomb"}},
   {name = "Item", options = {"Bowser Slots", "Coffin Congestion", "Give Me a Brake!", "Hammer Slammer",
@@ -72,13 +72,13 @@ return {
      settings = {character(1), character(2), character(3), character(4)}},
     {id = "team_scores", name = "Team Scores",
      description = "Teammates share their coins and stars: whenever a player gains or loses some, their teammates " ..
-                   "get the same total, on the board, in Chance Time, Bowser, duels, mini-game and Battle results, " ..
+                   "get the same total, on the board, in Chance Time, Bowser, duels, minigame and Battle results, " ..
                    "and the bonus stars. Each team also shares the Coin Star record (most coins held at once). " ..
                    "Duels can't be against a teammate, and Boo can't steal from the player's teammates. Battle " ..
                    "Spaces have no team handling: a team pays into the pot once for each of its players."},
-    {id = "team_mini_games", name = "Team Mini-Games",
-     description = "2 vs 2 mini-games are team against team: when a round's panels would split every team, " ..
-                   "they're recolored (with everyone on one team, a 4-player mini-game)."},
+    {id = "team_minigames", name = "Team Minigames",
+     description = "2 vs 2 minigames are team against team: when a round's panels would split every team, " ..
+                   "they're recolored (with everyone on one team, a 4-player minigame)."},
     {id = "last_place_double_roll", name = "Last Place Rolls Twice",
      description = "From turn 2, a player in last place (fewest stars, then fewest coins; players tied for last all " ..
                    "get it) hits two dice blocks instead of one. It doesn't reduce a Golden Mushroom's three. " ..
@@ -87,16 +87,16 @@ return {
      description = "A player whose teammate is human and on a lower-numbered controller is played with that " ..
                    "controller, everywhere but the game setup and the final results. A team of two humans " ..
                    "doesn't work: the higher-numbered controller's player is taken over too."},
-    {id = "prevent_repeat_mini_games", name = "No Repeated Mini-Games",
-     description = "Every mini-game of a kind the roulette picks (4-player, 1 vs 3, 2 vs 2, Battle) is played " ..
+    {id = "prevent_repeat_minigames", name = "No Repeated Minigames",
+     description = "Every minigame of a kind the roulette picks (4-player, 1 vs 3, 2 vs 2, Battle) is played " ..
                    "before any of them is played again, in a random order (one played recently doesn't come up " ..
                    "soon after the order starts again either). The roulette still shows several, but always stops " ..
                    "on the next one.",
      settings = {
-       {id = "blocked_mini_games", name = "Blocked Mini-Games", type = "choices", options = rouletteMiniGames,
+       {id = "blocked_minigames", name = "Blocked Minigames", type = "choices", options = rouletteMinigames,
         default = {},
-        description = "Mini-games that are never played: one can still appear on the roulette, but it never stops " ..
-                      "on it. If every mini-game of a kind is blocked, all of that kind are played."}}},
+        description = "Minigames that are never played: one can still appear on the roulette, but it never stops " ..
+                      "on it. If every minigame of a kind is blocked, all of that kind are played."}}},
     {id = "always_duel", name = "Duels on Any Turn",
      description = "Duels can happen on any turn, not only in the last 5. A duel still needs the usual things: " ..
                    "landing on a space with another player, and coins to wager."},
@@ -110,21 +110,21 @@ return {
      description = "Every item in the Item Shops costs 5 coins less, and players with 5 coins can shop (instead of " ..
                    "10). The Item Shops and Item Spaces offer the items they normally only have near the end of " ..
                    "the game, from turn 1."},
-    {id = "random_item_and_duel_mini_games", name = "Random Item and Duel Mini-Games",
-     description = "Item Space mini-games and duel mini-games are a random board's, instead of each board's own: " ..
+    {id = "random_item_and_duel_minigames", name = "Random Item and Duel Minigames",
+     description = "Item Space minigames and duel minigames are a random board's, instead of each board's own: " ..
                    "every board's is played before any is played again.",
      settings = {
-       {id = "blocked_item_and_duel_mini_games", name = "Blocked Mini-Games", type = "choices",
-        options = itemAndDuelMiniGames, default = {},
-        description = "Duel and Item Space mini-games that are never played (if all of a kind are blocked, all of " ..
+       {id = "blocked_item_and_duel_minigames", name = "Blocked Minigames", type = "choices",
+        options = itemAndDuelMinigames, default = {},
+        description = "Duel and Item Space minigames that are never played (if all of a kind are blocked, all of " ..
                       "that kind are played)."}}},
     {id = "random_bonus", name = "Random Bonus Stars",
-     description = "Replaces the end-of-game bonus stars (the Mini-Game, Coin and Happening Stars) with 3 picked " ..
+     description = "Replaces the end-of-game bonus stars (the Minigame, Coin and Happening Stars) with 3 picked " ..
                    "at random from those named here, from the ones at least one player has a count above zero for " ..
                    "(if fewer than 3 do, from all of them). The announcements name each star and what it was for. " ..
                    "With fewer than 3 named, the game's own are used. It only matters in games played with bonus " ..
                    "stars on.",
-     settings = {bonusName("mini_game", "Mini-Game Coins", "collected the most coins in mini-games", "Mini-Game"),
+     settings = {bonusName("minigame", "Minigame Coins", "collected the most coins in minigames", "Mini-Game"),
                  bonusName("coin", "Most Coins", "held the most coins at one time", "Coin"),
                  bonusName("happening", "? Spaces", "landed on the most ? Spaces", "Happening"),
                  bonusName("red", "Red Spaces", "landed on the most Red Spaces", "Unlucky"),
@@ -190,7 +190,7 @@ return {
                    "character, so it could pick the wrong one, or the same player twice)."},
     {id = "connect_to_bingo", name = "Connect to Bingo",
      description = "Connects to a game on Mario Party Bingo (mp.bingo). While connected, the game sends each " ..
-                   "player's character, coins, stars, panel color (blue or red, for the mini-game teams), " ..
+                   "player's character, coins, stars, panel color (blue or red, for the minigame teams), " ..
                    "whether they're a computer, and the current turn, so the bingo page can show them. If it " ..
                    "can't connect, or the connection drops, it tries again every 5 seconds. It also receives " ..
                    "the bingo cards, which some features use, and corrections from the bingo game's admins, " ..
@@ -215,12 +215,12 @@ return {
   },
   sections = {
     {name = "Players",
-     items = {"configured_characters", "team_scores", "team_mini_games", "team_control", "teams"}},
+     items = {"configured_characters", "team_scores", "team_minigames", "team_control", "teams"}},
     {name = "Rules",
      items = {"last_place_double_roll", "always_duel", "carry_three_items",
               "cheaper_and_better_items", "random_bonus", "chance_time_fix"}},
     {name = "Board", items = {"extra_spaces", "lucky_spaces", "reveal_hidden_blocks"}},
-    {name = "Mini-Games", items = {"prevent_repeat_mini_games", "random_item_and_duel_mini_games"}},
+    {name = "Minigames", items = {"prevent_repeat_minigames", "random_item_and_duel_minigames"}},
     {name = "Quality of Life", items = {"map_scroll_speed", "no_board_black_bars",
                                          "save_state_before_each_player_turn"}},
     {name = "Bingo", items = {"connect_to_bingo", "player_info", "rank_players_by_bingo_score"}},

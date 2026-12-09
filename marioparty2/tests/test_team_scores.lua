@@ -66,7 +66,7 @@ M.tests = {
       if mp.team(i) ~= mp.team(0) then others[#others + 1] = i end
     end
     t.eq(#others, 2, "the other team's players")
-    local stats = {[others[1]] = {miniGameCoins = 50}, [others[2]] = {happeningSpaces = 4}}
+    local stats = {[others[1]] = {minigameCoins = 50}, [others[2]] = {happeningSpaces = 4}}
     for _, i in ipairs(mp.team_members(0)) do stats[i] = {maxCoins = 60} end
     h.set_stats(stats)
     h.set_scores(nil, {1, 1, 1, 1})

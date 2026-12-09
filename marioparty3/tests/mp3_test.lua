@@ -1,6 +1,6 @@
 -- What Mario Party 3's tests share: conditions for rmg.test's steps, the board's chains, putting players where a test
 -- needs them, forcing rolls, playing on with every player a computer, the messages shown, teams, the bingo site, the
--- round's mini-game, the Item Shop, Chance Time, the end of the game, and game calls. (A module of the tests folder
+-- round's minigame, the Item Shop, Chance Time, the end of the game, and game calls. (A module of the tests folder
 -- with no tests of its own; the recipes are in mp3_states.)
 local t = require "rmg.test"
 local json = require "rmg.json"
@@ -229,13 +229,13 @@ function M.all_cpu()
   for i = 0, 3 do M.set_cpu(i, true) end
 end
 
--- Presses A on controller 1 now and then (START on a mini-game's rules) until done(): with every player a computer,
+-- Presses A on controller 1 now and then (START on a minigame's rules) until done(): with every player a computer,
 -- the game plays itself
 function M.play_until(done, what, max)
   local start = test.frame()
   t.wait_until(function()
     local f = test.frame() - start
-    t.hold(0, f % 10 < 3 and (data.currentScene == SCENE.MINI_GAME_RULES and t.PAD.START or t.PAD.A) or 0)
+    t.hold(0, f % 10 < 3 and (data.currentScene == SCENE.MINIGAME_RULES and t.PAD.START or t.PAD.A) or 0)
     return done()
   end, what, max)
   t.release(0)
@@ -298,17 +298,17 @@ function M.sent()
   return last, by_player
 end
 
--- --- The round's mini-game (from mp3/chilly/round_end) ---
+-- --- The round's minigame (from mp3/chilly/round_end) ---
 
 local LAND = 0x800DF120 -- The roulette stops at the slot in v0
 
--- The mini-game the roulette landed on (and the slot), once it has: test.vars().landed
+-- The minigame the roulette landed on (and the slot), once it has: test.vars().landed
 -- (after the instruction: the features' landing hooks set v0 before it)
 function M.watch_landing()
   local v = test.vars()
   test.on_exec_done(LAND, function()
-    v.landed = {slot = gpr.v0, game = data.miniGameRoulette[gpr.v0]}
-    t.note(string.format("landed: slot %d, %s", gpr.v0, game.MINI_GAME_KEYS[v.landed.game] or "?"))
+    v.landed = {slot = gpr.v0, game = data.minigameRoulette[gpr.v0]}
+    t.note(string.format("landed: slot %d, %s", gpr.v0, game.MINIGAME_KEYS[v.landed.game] or "?"))
   end)
 end
 
@@ -318,18 +318,18 @@ function M.wait_landing(max)
   return test.vars().landed
 end
 
--- The roulette lands on mini-game g: the slot it stops at is made g (g must be of the round's type)
-function M.force_mini_game(g)
-  test.on_exec_done(LAND, function() data.miniGameRoulette[gpr.v0] = g end)
+-- The roulette lands on minigame g: the slot it stops at is made g (g must be of the round's type)
+function M.force_minigame(g)
+  test.on_exec_done(LAND, function() data.minigameRoulette[gpr.v0] = g end)
 end
 
--- The round's mini-game is skipped (its rules screen and the mini-game): the game goes to the results screen (scene,
--- MINI_GAME_RESULTS by default) with these results, as superstars_mini_games does. coins: each player's mini-game
+-- The round's minigame is skipped (its rules screen and the minigame): the game goes to the results screen (scene,
+-- MINIGAME_RESULTS by default) with these results, as superstars_minigames does. coins: each player's minigame
 -- coins (gameCoinsMain), or with BATTLE_GAME_RESULTS, their places 0-3.
 function M.skip_to_results(coins, scene)
-  scene = scene or SCENE.MINI_GAME_RESULTS
+  scene = scene or SCENE.MINIGAME_RESULTS
   test.on_exec(M.OVERLAY_CALL, function()
-    if gpr.a0 ~= SCENE.MINI_GAME_RULES then return end
+    if gpr.a0 ~= SCENE.MINIGAME_RULES then return end
     for i = 0, 3 do
       players[i].gameCoinsExtra = 0
       players[i].gameCoinsMain = coins[i + 1]
@@ -338,15 +338,15 @@ function M.skip_to_results(coins, scene)
   end)
 end
 
--- Presses START on controller 1 now and then on the rules screen until the round's mini-game (its scene) starts (no A:
+-- Presses START on controller 1 now and then on the rules screen until the round's minigame (its scene) starts (no A:
 -- on the board, A stops the roulette itself)
-function M.start_mini_game(scene, max)
+function M.start_minigame(scene, max)
   local start = test.frame()
   t.wait_until(function()
     local f = test.frame() - start
-    t.hold(0, data.currentScene == SCENE.MINI_GAME_RULES and f % 10 < 3 and t.PAD.START or 0)
+    t.hold(0, data.currentScene == SCENE.MINIGAME_RULES and f % 10 < 3 and t.PAD.START or 0)
     return data.currentScene == scene
-  end, "the mini-game", max or 2400)
+  end, "the minigame", max or 2400)
   t.release(0)
 end
 
@@ -430,7 +430,7 @@ function M.chance_players()
 end
 
 -- --- The end of the game (from mp3/end/...) ---
--- From the last turn's mini-game results (mp3/end/last_results), the TRANSITION scene comes at ~380 frames (the stats
+-- From the last turn's minigame results (mp3/end/last_results), the TRANSITION scene comes at ~380 frames (the stats
 -- are final), FINISH_BOARD at ~390: the bonus stars' messages from ~1550 (0x1400...; the awards 0x1403, 0x1408 and
 -- 0x140D at ~2240, ~2620 and ~3000), then the ranking (RANKING, ~3170: the bonus stars given), the winner (0x1416 at
 -- ~3500), finalPlayerRankOrder at ~3580, and FINAL_RESULTS at ~5370. Nothing waits for a button.

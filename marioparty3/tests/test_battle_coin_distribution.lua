@@ -11,7 +11,7 @@ local data, players = h.data, h.players
 local DISTRIBUTE = 0x80105BCC -- (in the battle's results: the pot shared out, into each player's gameCoinsExtra)
 local POT = 40
 
--- The round's mini-game skipped to a battle's results, for a pot of POT, with these places (0-3): each player's
+-- The round's minigame skipped to a battle's results, for a pot of POT, with these places (0-3): each player's
 -- coins from the pot, and the pity coins, as the results share it out. A screenshot of the results.
 local function battle_results(places)
   h.skip_to_results(places, h.SCENE.BATTLE_GAME_RESULTS)

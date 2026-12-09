@@ -55,7 +55,7 @@ M.states = {
 
   -- The end of the game, for a game of 1 turn (its turns set in memory)
   -- Turn 1's last move done, every player a computer that rolled 1 (all on the Blue Space after the start, so the
-  -- round's mini-game is 4-player): the round's end, the roulette next
+  -- round's minigame is 4-player): the round's end, the roulette next
   {name = "mp2/round_end", from = "mp2/western/turn1", version = 1, make = function()
     h.all_cpu_rolls_1()
     local v = test.vars()
@@ -66,17 +66,17 @@ M.states = {
     t.check(not v.landed, "the roulette landed already")
   end},
 
-  -- The last turn's mini-game results (the game made 1 turn long)
+  -- The last turn's minigame results (the game made 1 turn long)
   {name = "mp2/last_results", from = "mp2/round_end", version = 1, make = function()
     data.totalTurns = data.currentTurn
     h.all_cpu()
-    h.play_until(function() return data.currentScene == SCENE.MINI_GAME_RESULTS end, "the mini-game's results")
+    h.play_until(function() return data.currentScene == SCENE.MINIGAME_RESULTS end, "the minigame's results")
   end},
 
   -- Past the results, the stats final, just before FINISH_BOARD (which picks and gives the bonus stars, then ranks the
   -- players): a test can set the stats and scores here
   {name = "mp2/board_end", from = "mp2/last_results", version = 1, make = function()
-    h.play_until(function() return data.currentScene ~= SCENE.MINI_GAME_RESULTS end, "the results' end", 900)
+    h.play_until(function() return data.currentScene ~= SCENE.MINIGAME_RESULTS end, "the results' end", 900)
   end},
 
   -- The final results, as they start: the bonus stars are added to the players' stars about 300 frames in

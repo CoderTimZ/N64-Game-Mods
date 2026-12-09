@@ -8,7 +8,7 @@
 local function team(id, name)
   return {id = "team_" .. id, name = name, type = "choice", options = {"No Team", "Blue Team", "Red Team"},
           default = "No Team",
-          description = "The team " .. name .. " is on (Red Team: red panels in team mini-games, " ..
+          description = "The team " .. name .. " is on (Red Team: red panels in team minigames, " ..
                         "Blue Team: blue)."}
 end
 local teamSettings = {team("mario", "Mario"), team("luigi", "Luigi"), team("peach", "Peach"), team("yoshi", "Yoshi"),
@@ -51,8 +51,8 @@ local function battleShare(id, place, default)
           default = default, description = "The share of the pot for " .. place .. " place."}
 end
 
--- The mini-games the roulettes pick from, by kind, each kind's alphabetically
-local miniGames = {
+-- The minigames the roulettes pick from, by kind, each kind's alphabetically
+local minigames = {
   {name = "4-Player", options = {"Aces High", "Awful Tower", "Bounce 'n' Trounce", "Cheep Cheep Chase",
     "Chip Shot Challenge", "Curtain Call", "Frigid Bridges", "Ice Rink Risk", "M.P.I.Q.", "Mario's Puzzle Party",
     "Messy Memory", "Parasol Plummet", "Picture Imperfect", "Pipe Cleaners", "Rockin' Raceway", "Snowball Summit",
@@ -67,8 +67,8 @@ local miniGames = {
     "Motor Rooter", "Popgun Pick-Off", "Silly Screws", "Tick Tock Hop", "Vine With Me"}},
 }
 
--- The Mario Party Superstars mini-games (superstars_mini_games), by kind, each kind's alphabetically
-local superstarsMiniGames = {
+-- The Mario Party Superstars minigames (superstars_minigames), by kind, each kind's alphabetically
+local superstarsMinigames = {
   {name = "4-Player", options = {"Bill Blasters", "Bombs Away", "Booksquirm", "Bounce 'n' Trounce",
     "Bowser's Big Blast", "Bumper Balloon Cars", "Bumper Balls", "Cast Aways", "Catch You Letter", "Cheep Cheep Chase",
     "Chip-Shot Challenge", "Coney Island", "Crazy Cutters", "Dark 'n' Crispy", "Dinger Derby", "Dizzy Dancing",
@@ -107,19 +107,19 @@ return {
     {id = "team_scores", name = "Team Scores",
      description = "Teammates share their coins and stars: whenever a player gains or loses some, their teammates " ..
                    "get the same total, on the board, in Chance Time, Bowser's events, the Last Five Turns event, " ..
-                   "the results of mini-games, Battles and Game Guy mini-games, and the bonus stars. Teams also " ..
+                   "the results of minigames, Battles and Game Guy minigames, and the bonus stars. Teams also " ..
                    "share the Coin Star's record (most coins held at once). Duels can't be against a teammate; " ..
                    "each team pays into a Battle's pot once; Chance Time between teammates changes nothing; Boo " ..
                    "can't steal from teammates; Bowser's Coin Potluck and Bowser Revolution work as usual."},
-    {id = "team_mini_games", name = "Team Mini-Games",
-     description = "2 vs 2 mini-games are team against team: when a round's panels would split every team, " ..
-                   "they're recolored (with everyone on one team, a 4-player mini-game)."},
+    {id = "team_minigames", name = "Team Minigames",
+     description = "2 vs 2 minigames are team against team: when a round's panels would split every team, " ..
+                   "they're recolored (with everyone on one team, a 4-player minigame)."},
     {id = "last_place_double_roll", name = "Last Place Rolls Twice",
      description = "From turn 2, a player in last place (fewest stars, then fewest coins; players tied for last " ..
                    "all get it) hits two dice blocks instead of one. A Golden Mushroom still gives three."},
     {id = "team_control", name = "Team Control",
      description = "A player whose teammate is human and on a lower-numbered controller is played with that " ..
-                   "controller (their turns, menus and mini-games), everywhere but the game setup and the final " ..
+                   "controller (their turns, menus and minigames), everywhere but the game setup and the final " ..
                    "results. A team of two humans doesn't work: the higher-numbered controller's player is taken " ..
                    "over too."},
     {id = "widescreen", name = "Widescreen",
@@ -152,12 +152,12 @@ return {
      description = "Lets duels happen on any turn. The game's other conditions for a duel, such as having coins to " ..
                    "wager, still apply."},
     {id = "random_bonus", name = "Random Bonus Stars",
-     description = "Replaces the end-of-game bonus stars (the Mini-Game, Coin and Happening Stars) with 3 picked at " ..
+     description = "Replaces the end-of-game bonus stars (the Minigame, Coin and Happening Stars) with 3 picked at " ..
                    "random from those named here, from the ones at least one player has done anything towards (if " ..
                    "fewer than 3 qualify, from all of them). The announcements name each star and what it was for. " ..
                    "With fewer than 3 named, the game's own are used. It only matters in games played with bonus " ..
                    "stars on.",
-     settings = {bonusName("mini_game", "Mini-Game Coins", "collected the most coins in mini-games", "Mini-Game"),
+     settings = {bonusName("minigame", "Minigame Coins", "collected the most coins in minigames", "Mini-Game"),
                  bonusName("coin", "Most Coins", "held the most coins at one time", "Coin"),
                  bonusName("happening", "? Spaces", "landed on the most ? Spaces", "Happening"),
                  bonusName("red", "Red Spaces", "landed on the most Red Spaces", "Unlucky"),
@@ -170,21 +170,21 @@ return {
                  bonusName("game_guy", "Game Guy Spaces", "landed on the most Game Guy Spaces", "Gambling"),
                  bonusName("lucky", "Lucky Spaces", "landed on the most Lucky Spaces (with Lucky Spaces on)",
                            "Lucky")}},
-    {id = "prevent_repeat_mini_games", name = "No Repeated Mini-Games",
-     description = "Each kind of mini-game a roulette picks (4-player, 1 vs 3, 2 vs 2, Battle and duel) goes " ..
-                   "through all of its mini-games in a random order before starting again (one played recently " ..
+    {id = "prevent_repeat_minigames", name = "No Repeated Minigames",
+     description = "Each kind of minigame a roulette picks (4-player, 1 vs 3, 2 vs 2, Battle and duel) goes " ..
+                   "through all of its minigames in a random order before starting again (one played recently " ..
                    "doesn't come up soon after the order starts again either). The roulette still shows several, " ..
-                   "but always stops on the next one. Mini-games not unlocked yet are included. On the Party mode " ..
+                   "but always stops on the next one. Minigames not unlocked yet are included. On the Party mode " ..
                    "boards, not in Duel mode.",
      settings = {
-       {id = "blocked_mini_games", name = "Blocked Mini-Games", type = "choices", options = miniGames, default = {},
-        description = "Mini-games that are never played: one can still appear on a roulette, but it never stops " ..
-                      "on it. If every mini-game of a kind is blocked, all of that kind are played."}}},
+       {id = "blocked_minigames", name = "Blocked Minigames", type = "choices", options = minigames, default = {},
+        description = "Minigames that are never played: one can still appear on a roulette, but it never stops " ..
+                      "on it. If every minigame of a kind is blocked, all of that kind are played."}}},
     {id = "enhanced_taunts", name = "Enhanced Taunts",
      description = "During a game, a human player pressing one of these buttons on its own plays their character " ..
                    "saying: L a taunt, D-pad Right being chosen, D-pad Left getting an item, D-pad Down winning a " ..
-                   "star, D-pad Up winning a mini-game, C-Right and C-Left despair, C-Down and C-Up losing a " ..
-                   "mini-game."},
+                   "star, D-pad Up winning a minigame, C-Right and C-Left despair, C-Down and C-Up losing a " ..
+                   "minigame."},
     {id = "random_chance_order", name = "Random Chance Time Order",
      description = "Chance Time's three blocks stop in a random order with every order equally likely (the game " ..
                    "favors some orders)."},
@@ -224,11 +224,11 @@ return {
         max = 50, default = 1,
         description = "When this many turns or fewer remain, counting the current one, the blocks are shown: 1 on " ..
                       "the final turn only, 5 in the last 5 turns."}}},
-    {id = "double_coin_mini_games", name = "Double-Coin Mini-Games",
-     description = "On turns 5, 10, 15 and so on, a message announces a bonus mini-game, and the end-of-round " ..
-                   "mini-game's coins are doubled. Battle, duel and Game Guy results aren't."},
+    {id = "double_coin_minigames", name = "Double-Coin Minigames",
+     description = "On turns 5, 10, 15 and so on, a message announces a bonus minigame, and the end-of-round " ..
+                   "minigame's coins are doubled. Battle, duel and Game Guy results aren't."},
     {id = "mpiq_permadeath", name = "M.P.I.Q. Permadeath",
-     description = "In M.P.I.Q., a player who answers wrong stays out for the rest of the mini-game. If all four " ..
+     description = "In M.P.I.Q., a player who answers wrong stays out for the rest of the minigame. If all four " ..
                    "are out, they're all let back in."},
     {id = "final_results_do_not_proceed", name = "Final Results Stay",
      description = "Keeps the final results on screen until a player presses A and Z together."},
@@ -240,7 +240,7 @@ return {
                    "game (other changed spaces, like Lucky Spaces, never take it). A battle the roulette makes " ..
                    "worth 0 coins is cancelled, and leaves the Battle Space as it is."},
     {id = "unlock_everything", name = "Unlock Everything",
-     description = "Unlocks the mini-games, the Super Hard computer level and Waluigi's Island. The save file " ..
+     description = "Unlocks the minigames, the Super Hard computer level and Waluigi's Island. The save file " ..
                    "isn't changed: turning it off locks them again."},
     {id = "map_scroll_speed", name = "Map Scroll Speed",
      description = "How fast the board map scrolls.",
@@ -251,8 +251,8 @@ return {
      description = "The board fills the screen: the game crops its view of the board with a black border (16 " ..
                    "pixels at the sides, 12 at the top and bottom), which this removes. The wipes that close and " ..
                    "open the board's view work as before."},
-    {id = "increase_item_game_variety", name = "Item Mini-Game Variety",
-     description = "The item mini-games offer 5 different random common items (never the Koopa Kard, Barter Box, " ..
+    {id = "increase_item_game_variety", name = "Item Minigame Variety",
+     description = "The item minigames offer 5 different random common items (never the Koopa Kard, Barter Box, " ..
                    "Lucky Charm or Wacky Watch)."},
     {id = "increase_item_shop_variety", name = "Item Shop Variety",
      description = "What an Item Shop sells depends on how far into the game it is and the player's place. On each " ..
@@ -277,9 +277,9 @@ return {
                    "Chilly Waters, Deep Bloober Sea, Spiny Desert, Woody Woods, Creepy Cavern, Waluigi's Island, " ..
                    "then Chilly Waters again. It starts like any new game, with the same players and settings: " ..
                    "everyone has the usual starting coins and no stars or items, and the features start over too " ..
-                   "(such as Lucky Spaces and the mini-game order)."},
+                   "(such as Lucky Spaces and the minigame order)."},
     {id = "balance_super_hard_cpu", name = "Balance Super Hard Computers",
-     description = "Super Hard computers play a lower level in the mini-games where they're hardest to beat: Normal " ..
+     description = "Super Hard computers play a lower level in the minigames where they're hardest to beat: Normal " ..
                    "in Toadstool Titan; Hard in Baby Bowser Broadside, Hyper Hydrants, The Beat Goes On, Cheep " ..
                    "Cheep Chase, Popgun Pick-Off, Bowser Toss and Silly Screws. A computer teamed with a human makes " ..
                    "mistakes in Log Jam, and plays at its level in Slot Synch (aiming for +3, or the human's symbol " ..
@@ -310,7 +310,7 @@ return {
                    "have something to steal (the game's own always took coins from the lowest-placed opponent with " ..
                    "coins)."},
     {id = "battle_coin_distribution", name = "Battle Coin Distribution",
-     description = "How a Battle mini-game's pot is shared out by place. Players tied for a place share its " ..
+     description = "How a Battle minigame's pot is shared out by place. Players tied for a place share its " ..
                    "coins, a place nobody finished in gives its share to the place above it, and what's left over " ..
                    "goes where the game puts a battle's leftover coins. Fractions adding up to more than 1 are an " ..
                    "error: then the game's own (0.7 and 0.3) are used.",
@@ -321,31 +321,31 @@ return {
                    "character, so it could pick the wrong one, or the same player twice)."},
     {id = "bingo_player_names", name = "Bingo Player Names",
      description = "Shows each player's bingo card name in the game instead of their character's name: wherever " ..
-                   "the game names a character (in messages, menus, the duel opponent list and the mini-game help), " ..
+                   "the game names a character (in messages, menus, the duel opponent list and the minigame help), " ..
                    "it shows the name of that character's bingo card, in the character's color. A card named " ..
                    "\"CPU\" shows the character's name. A name the game grays out (like a player who can't be " ..
                    "chosen in a menu) stays gray. Needs Connect to Bingo."},
-    {id = "superstars_mini_games", name = "Mario Party Superstars Mini-Games",
-     description = "Plays the mini-games in Mario Party Superstars instead. The 4-player, 1 vs 3, 2 vs 2, Battle " ..
-                   "and duel roulettes show Mario Party Superstars mini-games, going through all of each kind " ..
-                   "before repeating, as \"No Repeated Mini-Games\" does (Battles use the 4-player ones but the " ..
-                   "coin mini-games, in the same order as the 4-player roulette). A roulette shows at most one coin " ..
-                   "mini-game (in yellow) and one Bowser mini-game (in red); the duel roulette shows 3. Item, Game " ..
-                   "Guy and special mini-games stay Mario Party 3's. When the roulette stops, the game tells the " ..
-                   "players which mini-game to play in Mario Party Superstars, and who's on which side, then " ..
+    {id = "superstars_minigames", name = "Mario Party Superstars Minigames",
+     description = "Plays the minigames in Mario Party Superstars instead. The 4-player, 1 vs 3, 2 vs 2, Battle " ..
+                   "and duel roulettes show Mario Party Superstars minigames, going through all of each kind " ..
+                   "before repeating, as \"No Repeated Minigames\" does (Battles use the 4-player ones but the " ..
+                   "coin minigames, in the same order as the 4-player roulette). A roulette shows at most one coin " ..
+                   "minigame (in yellow) and one Bowser minigame (in red); the duel roulette shows 3. Item, Game " ..
+                   "Guy and special minigames stay Mario Party 3's. When the roulette stops, the game tells the " ..
+                   "players which minigame to play in Mario Party Superstars, and who's on which side, then " ..
                    "waits. Enter the results on the bingo page, and the game carries on with them: each player's " ..
                    "coins (4-player, 1 vs 3 and 2 vs 2, shown on the usual results screen), each player's place " ..
                    "(Battle: the pot is shared out as usual, or by the battle coin distribution), or the winner or " ..
                    "a tie (duel). Needs Connect to Bingo.",
      settings = {
-       {id = "blocked_superstars_mini_games", name = "Blocked Mini-Games", type = "choices",
-        options = superstarsMiniGames, default = {},
-        description = "Mario Party Superstars mini-games that are never played: one can still appear on the " ..
-                      "roulette, but it never stops on it. If every mini-game of a kind is blocked, all of that " ..
+       {id = "blocked_superstars_minigames", name = "Blocked Minigames", type = "choices",
+        options = superstarsMinigames, default = {},
+        description = "Mario Party Superstars minigames that are never played: one can still appear on the " ..
+                      "roulette, but it never stops on it. If every minigame of a kind is blocked, all of that " ..
                       "kind are played."}}},
     {id = "connect_to_bingo", name = "Connect to Bingo",
      description = "Connects to a game on Mario Party Bingo (mp.bingo). While connected, the game sends each " ..
-                   "player's character, coins, stars, panel color (blue or red, for the mini-game teams), " ..
+                   "player's character, coins, stars, panel color (blue or red, for the minigame teams), " ..
                    "whether they're a computer, and the current turn, so the bingo page can show them. If it " ..
                    "can't connect, or the connection drops, it tries again every 5 seconds. It also receives " ..
                    "the bingo cards, which some features use, and corrections from the bingo game's admins, " ..
@@ -370,14 +370,14 @@ return {
   },
   sections = {
     {name = "Players",
-     items = {"configured_characters", "team_scores", "team_mini_games", "team_control", "teams"}},
+     items = {"configured_characters", "team_scores", "team_minigames", "team_control", "teams"}},
     {name = "Rules",
      items = {"last_place_double_roll", "always_duel", "random_bonus",
               "improve_last_five_turns_bonus"}},
     {name = "Board",
      items = {"extra_spaces", "lucky_spaces", "reveal_hidden_blocks", "single_use_battle_spaces", "reverse_junctions"}},
-    {name = "Mini-Games",
-     items = {"prevent_repeat_mini_games", "double_coin_mini_games", "battle_coin_distribution", "mpiq_permadeath",
+    {name = "Minigames",
+     items = {"prevent_repeat_minigames", "double_coin_minigames", "battle_coin_distribution", "mpiq_permadeath",
               "balance_super_hard_cpu"}},
     {name = "Items",
      items = {"items_on_final_turn", "increase_item_game_variety", "increase_item_shop_variety",
@@ -391,6 +391,6 @@ return {
               "save_state_before_each_player_turn"}},
     {name = "Bingo",
      items = {"connect_to_bingo", "player_info", "bingo_player_names", "rank_players_by_bingo_score",
-              "superstars_mini_games"}},
+              "superstars_minigames"}},
   },
 }

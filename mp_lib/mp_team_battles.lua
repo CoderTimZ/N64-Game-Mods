@@ -1,4 +1,4 @@
--- A team pays into a battle mini-game's pot once (Mario Party 3). The game collects coins
+-- A team pays into a battle minigame's pot once (Mario Party 3). The game collects coins
 -- from every player in the battle function (battle), so each team's other players have no coins until it returns,
 -- when they get the team's coins back.
 --

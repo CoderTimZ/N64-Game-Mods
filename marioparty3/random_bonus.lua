@@ -48,13 +48,13 @@ function M.no_game_bonus_stars()
 end
 
 -- Text color of each bonus star's name
-local COLORS = {[B.MINI_GAME] = "BLUE", [B.COIN] = "YELLOW", [B.HAPPENING] = "GREEN", [B.RED] = "RED",
+local COLORS = {[B.MINIGAME] = "BLUE", [B.COIN] = "YELLOW", [B.HAPPENING] = "GREEN", [B.RED] = "RED",
                 [B.BLUE] = "BLUE", [B.CHANCE] = "GREEN", [B.BOWSER] = "RED", [B.BATTLE] = "GREEN",
                 [B.ITEM] = "GREEN", [B.BANK] = "GREEN", [B.GAME_GUY] = "GREEN", [B.LUCKY] = "BLUE"}
 
 -- What a player did to win each bonus star (completes "This award goes to the person who ...")
 local DESCRIPTIONS = {
-  [B.MINI_GAME] = "has won the most coins in Mini-Games",
+  [B.MINIGAME] = "has won the most coins in Mini-Games",
   [B.COIN] = "had the most coins at any one time during the game",
   [B.HAPPENING] = "landed on the most <GREEN><OUTLINE>? Spaces<NO_OUTLINE><RESET>",
   [B.RED] = "landed on the most <RED><OUTLINE>Red Spaces<NO_OUTLINE><RESET>",

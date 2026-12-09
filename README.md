@@ -23,17 +23,17 @@ Mario Party boards made with PartyPlanner64, and Mario Golf ROMs built from its 
 
 Most features are off until you turn them on, so the games play as normal. Some of what they can do:
 
-- **Teams:** play 2 vs 2, with teammates sharing coins and stars, team mini-games, and a human controlling their
+- **Teams:** play 2 vs 2, with teammates sharing coins and stars, team minigames, and a human controlling their
   computer teammate too.
 - **Bingo:** send each player's coins, stars and items to a game on [mp.bingo](https://mp.bingo/), rank the final
   results by bingo score, and (in Mario Party 3) show the players' bingo names and have the roulettes pick Mario Party
-  Superstars mini-games.
-- **Spaces, bonus stars and mini-games:** turn Blue Spaces into other kinds, add Lucky Spaces (Mario Party 2 and 3),
-  pick random bonus stars, and keep the mini-game roulette from repeating mini-games or choosing ones you've blocked.
+  Superstars minigames.
+- **Spaces, bonus stars and minigames:** turn Blue Spaces into other kinds, add Lucky Spaces (Mario Party 2 and 3),
+  pick random bonus stars, and keep the minigame roulette from repeating minigames or choosing ones you've blocked.
 - **Board:** faster map scrolling, the board without its black border, duels on any turn, and a double roll for the
   player in last place.
 - **Mario Party 3:** widescreen (16:9), sharper maps on custom boards, a turn counter, and changes to items, Chance Time
-  and mini-games.
+  and minigames.
 - **Mario Golf:** the shot's real percentages, more even meet areas, and an automatic impact press.
 
 ## Installing and updating

@@ -1,5 +1,5 @@
--- Every 5th turn's mini-game gives twice the coins: a message announces it as the
--- turn starts, and the mini-game results read each player's coins doubled
+-- Every 5th turn's minigame gives twice the coins: a message announces it as the
+-- turn starts, and the minigame results read each player's coins doubled
 local NAME = ...
 local mp = require "mp_lib"
 local game = require "marioparty3"
@@ -18,7 +18,7 @@ function M.setup()
 end
 
 function M.double_coins(amount)
-  if game.scene() ~= game.SCENE.MINI_GAME_RESULTS then return end
+  if game.scene() ~= game.SCENE.MINIGAME_RESULTS then return end
   if (game.data.currentTurn - 1) % INTERVAL == 0 then return (amount * 2) & 0xFFFF end
 end
 

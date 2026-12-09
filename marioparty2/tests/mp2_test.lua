@@ -1,6 +1,6 @@
 -- What Mario Party 2's tests share: conditions for rmg.test's steps (scenes, messages, the board), a trace, the
 -- board's chains, putting players where a test needs them, forcing rolls, the item shop, configs, the teams, the
--- bonus stars' stats and the end of the game's order, the bingo site's messages, the mini-game roulette. (A module of
+-- bonus stars' stats and the end of the game's order, the bingo site's messages, the minigame roulette. (A module of
 -- the tests folder with no tests of its own.)
 local t = require "rmg.test"
 local mp = require "mp_lib"
@@ -14,7 +14,7 @@ M.SCENE, M.SPACE, M.ITEM, M.data, M.players, M.panels, M.game, M.mp =
   SCENE, game.SPACE, game.ITEM, data, players, game.panels, game, mp
 
 M.STEPS_LEFT = 0x80100028    -- s32: steps left in the moving player's move (counts down on each solid space)
-M.MINI_GAME_FLAGS = 0x800F8C7C -- A bit for each mini-game (its number - 1): unlocked
+M.MINIGAME_FLAGS = 0x800F8C7C -- A bit for each minigame (its number - 1): unlocked
 M.MESSAGE_LOAD = 0x80068CD4  -- func_80068CD4(id): loads every message the game shows
 M.SPACE_RENDER = 0x800542FC  -- The board's space rendering, each frame on the board: a safe point for game calls
 
@@ -215,13 +215,13 @@ function M.all_cpu_rolls_1()
   end)
 end
 
--- Presses A on controller 1 now and then (START on a mini-game's rules) until done(): with every player a computer,
+-- Presses A on controller 1 now and then (START on a minigame's rules) until done(): with every player a computer,
 -- the game plays itself
 function M.play_until(done, what, max)
   local start = test.frame()
   t.wait_until(function()
     local f = test.frame() - start
-    local rules = data.currentScene == SCENE.MINI_GAME_RULES or data.currentScene == SCENE.MINI_GAME_RULES_2
+    local rules = data.currentScene == SCENE.MINIGAME_RULES or data.currentScene == SCENE.MINIGAME_RULES_2
     t.hold(0, f % 10 < 3 and (rules and t.PAD.START or t.PAD.A) or 0)
     return done()
   end, what, max or 60 * 60 * 5)
@@ -296,7 +296,7 @@ function M.set_scores(coins, stars)
 end
 
 -- The stats the bonus stars go by (game.bonus_stat's)
-M.BONUS_STATS = {"miniGameCoins", "maxCoins", "happeningSpaces", "redSpaces", "blueSpaces", "chanceSpaces",
+M.BONUS_STATS = {"minigameCoins", "maxCoins", "happeningSpaces", "redSpaces", "blueSpaces", "chanceSpaces",
                  "bowserSpaces", "battleSpaces", "itemSpaces", "bankSpaces"}
 
 -- Every player's stats 0 (every bonus star a 4-way tie: nobody's), then `stats` ({[player 0-3] = {field = value}})
@@ -346,17 +346,17 @@ function M.from_site(message)
   t.wait(3)
 end
 
--- --- Mini-games ---
+-- --- Minigames ---
 
 M.ROULETTE_LAND = 0x8004A1FC -- The roulette stops at the slot in v0 (sb v0, after the features' hooks set it)
 
--- The mini-game the roulette landed on (and the slot), once it has: test.vars().landed
+-- The minigame the roulette landed on (and the slot), once it has: test.vars().landed
 function M.watch_landing()
   local v = test.vars()
   test.on_exec_done(M.ROULETTE_LAND, function()
     if v.landed then return end
-    v.landed = {slot = gpr.v0, game = data.miniGameRoulette[gpr.v0]}
-    t.note(string.format("landed: slot %d, %s", gpr.v0, game.MINI_GAME_KEYS[v.landed.game] or "?"))
+    v.landed = {slot = gpr.v0, game = data.minigameRoulette[gpr.v0]}
+    t.note(string.format("landed: slot %d, %s", gpr.v0, game.MINIGAME_KEYS[v.landed.game] or "?"))
   end)
 end
 
@@ -374,11 +374,11 @@ function M.set_colors(colors)
   end
 end
 
--- The settings' names of mini-games (a table's values) but `except`: a blocked_mini_games setting
-function M.mini_game_names_but(games, except)
+-- The settings' names of minigames (a table's values) but `except`: a blocked_minigames setting
+function M.minigame_names_but(games, except)
   local names = {}
   for _, g in pairs(games) do
-    if g ~= except then names[#names + 1] = game.MINI_GAME_NAMES[g] end
+    if g ~= except then names[#names + 1] = game.MINIGAME_NAMES[g] end
   end
   return names
 end

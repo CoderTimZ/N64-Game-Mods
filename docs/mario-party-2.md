@@ -12,14 +12,14 @@ isn't.
 |---------|----|---------|
 | [Set Characters](#set-characters) | `configured_characters` | off |
 | [Team Scores](#team-scores) | `team_scores` | off |
-| [Team Mini-Games](#team-mini-games) | `team_mini_games` | off |
+| [Team Minigames](#team-minigames) | `team_minigames` | off |
 | [Last Place Rolls Twice](#last-place-rolls-twice) | `last_place_double_roll` | off |
 | [Team Control](#team-control) | `team_control` | off |
-| [No Repeated Mini-Games](#no-repeated-mini-games) | `prevent_repeat_mini_games` | off |
+| [No Repeated Minigames](#no-repeated-minigames) | `prevent_repeat_minigames` | off |
 | [Duels on Any Turn](#duels-on-any-turn) | `always_duel` | off |
 | [Carry Three Items](#carry-three-items) | `carry_three_items` | off |
 | [Cheaper and Better Items](#cheaper-and-better-items) | `cheaper_and_better_items` | off |
-| [Random Item and Duel Mini-Games](#random-item-and-duel-mini-games) | `random_item_and_duel_mini_games` | off |
+| [Random Item and Duel Minigames](#random-item-and-duel-minigames) | `random_item_and_duel_minigames` | off |
 | [Random Bonus Stars](#random-bonus-stars) | `random_bonus` | off |
 | [Extra Spaces](#extra-spaces) | `extra_spaces` | off |
 | [Lucky Spaces](#lucky-spaces) | `lucky_spaces` | off |
@@ -34,7 +34,7 @@ isn't.
 The package's own settings, which aren't a feature's: [Save State Every
 Turn](#save-state-every-turn) and [Teams](#teams).
 
-What the features remember during a game (like which spaces they changed, or which mini-games have been played) is
+What the features remember during a game (like which spaces they changed, or which minigames have been played) is
 saved and loaded with the emulator's save states (and netplay's rollback). It isn't kept anywhere else: a game continued
 from the game's own save file, rather than a save state, starts with nothing remembered.
 
@@ -58,7 +58,7 @@ In netplay, the host's setting is used, and only the host saves states.
 ### Teams
 
 Which characters play together, for the team features. Characters on the same team are teammates, and one on
-No Team plays alone; teams go by character, not by player number. In team mini-games, the Red Team's panels are
+No Team plays alone; teams go by character, not by player number. In team minigames, the Red Team's panels are
 red and the Blue Team's blue.
 
 | Setting | Id | Type | Default |
@@ -109,7 +109,7 @@ These use the [Teams](#teams) setting.
 Id: `team_scores`, off by default.
 
 Teammates share their coins and stars. Whenever a player gains or loses coins or stars, their teammates get the same
-total, so each team has one shared wallet. This covers the board, Chance Time, Bowser, duels, mini-game and Battle
+total, so each team has one shared wallet. This covers the board, Chance Time, Bowser, duels, minigame and Battle
 results, and the bonus stars. Each team also shares the Coin Star record (most coins held at once); the other bonus
 star records stay per player.
 
@@ -122,13 +122,13 @@ star records stay per player.
 Battle Spaces don't have special team handling: each player pays into the pot from the shared wallet, so a team pays
 once for each of its players.
 
-### Team Mini-Games
+### Team Minigames
 
-Id: `team_mini_games`, off by default.
+Id: `team_minigames`, off by default.
 
-Makes the 2 vs 2 mini-games team against team. The panels (the colored boxes next to each player, which decide the
-mini-game's teams) are recolored at the end of a round when they would split every team up: a 2 vs 2 that splits both
-teams becomes team against team, and if every player is on one team, a 1 vs 3 or 2 vs 2 becomes a 4-player mini-game.
+Makes the 2 vs 2 minigames team against team. The panels (the colored boxes next to each player, which decide the
+minigame's teams) are recolored at the end of a round when they would split every team up: a 2 vs 2 that splits both
+teams becomes team against team, and if every player is on one team, a 1 vs 3 or 2 vs 2 becomes a 4-player minigame.
 Otherwise the panels are left alone, and the feature does nothing unless every player has a teammate.
 
 ### Team Control
@@ -137,7 +137,7 @@ Id: `team_control`, off by default.
 
 Lets a human play their computer teammates' turns with their own controller. A player whose teammate is human and on a
 lower-numbered controller is controlled by that teammate's controller, everywhere but the game setup and the final
-results: their turns, menus and mini-games. So in a game of one human and one computer per team, each human plays for
+results: their turns, menus and minigames. So in a game of one human and one computer per team, each human plays for
 both of their team's characters. A team of two humans doesn't work: the higher-numbered controller's player is taken
 over too.
 
@@ -207,7 +207,7 @@ Makes items cheaper, and makes every item available from the start of the game:
 
 Id: `random_bonus`, off by default.
 
-Replaces the end-of-game bonus stars (the Mini-Game, Coin and Happening Stars) with 3 chosen at random. The stars are
+Replaces the end-of-game bonus stars (the Minigame, Coin and Happening Stars) with 3 chosen at random. The stars are
 picked when the bonus stars are given out, from those with a name here that at least one player has a count above zero
 for (if fewer than 3 qualify, from all of them). The announcements name each star and what it was for, and ties work as
 usual. If fewer than 3 stars have a name, the game's own bonus stars are used. It only matters in games played with
@@ -219,7 +219,7 @@ outside plain ASCII are shown as `?`, and some punctuation doesn't show as typed
 
 | Setting | Id | Awarded to the player who | Default |
 |---------|----|---------------------------|---------|
-| Mini-Game Coins | `bonus_mini_game` | collected the most coins in mini-games | Mini-Game |
+| Minigame Coins | `bonus_minigame` | collected the most coins in minigames | Mini-Game |
 | Most Coins | `bonus_coin` | held the most coins at one time | Coin |
 | ? Spaces | `bonus_happening` | landed on the most ? Spaces | Happening |
 | Red Spaces | `bonus_red` | landed on the most Red Spaces | Unlucky |
@@ -302,47 +302,47 @@ the hidden blocks off Lucky Spaces.
 When this many turns or fewer remain, counting the current one, the blocks are shown: 1 on the final turn only, 5 in
 the last 5 turns, 0 never.
 
-## Mini-games
+## Minigames
 
-### No Repeated Mini-Games
+### No Repeated Minigames
 
-Id: `prevent_repeat_mini_games`, off by default.
+Id: `prevent_repeat_minigames`, off by default.
 
-Plays every mini-game of a kind before any of them is played again. Each kind of mini-game chosen by a roulette
-(4-player, 1 vs 3, 2 vs 2, and Battle) goes through all of its mini-games in a random order before starting again. A
-mini-game played recently doesn't come up again soon after the order starts again either. The roulette still shows
-several mini-games, but always stops on the next one.
+Plays every minigame of a kind before any of them is played again. Each kind of minigame chosen by a roulette
+(4-player, 1 vs 3, 2 vs 2, and Battle) goes through all of its minigames in a random order before starting again. A
+minigame played recently doesn't come up again soon after the order starts again either. The roulette still shows
+several minigames, but always stops on the next one.
 
 | Setting | Id | Type | Default |
 |---------|----|------|---------|
-| Blocked Mini-Games | `blocked_mini_games` | choices: any of the mini-games below | none |
+| Blocked Minigames | `blocked_minigames` | choices: any of the minigames below | none |
 
-A blocked mini-game is never played: it can still appear on the roulette, but the roulette never stops on it. If every
-mini-game of a kind is blocked, all of that kind are played. The blocked mini-games only matter while this feature is
+A blocked minigame is never played: it can still appear on the roulette, but the roulette never stops on it. If every
+minigame of a kind is blocked, all of that kind are played. The blocked minigames only matter while this feature is
 on.
 
-| Kind | Mini-Games |
+| Kind | Minigames |
 |------|------------|
 | 4-Player | Lava Tile Isle, Hot Rope Jump, Shell Shocked, Toad in the Box, Mecha-Marathon, Roll Call, Abandon Ship, Platform Peril, Totem Pole Pound, Bumper Balls, Bombs Away, Tipsy Tourney, Honeycomb Havoc, Hexagon Heat, Skateboard Scamper, Slot Car Derby, Shy Guy Says, Sneak 'n' Snore, Dizzy Dancing, Tile Driver, Deep Sea Salvage |
 | 1 vs 3 | Bowl Over, Rainbow Run, Crane Game, Move to the Music, Bob-omb Barrage, Look Away, Shock, Drop or Roll, Lights Out, Filet Relay, Archer-ival, Quicksand Cache |
 | 2 vs 2 | Toad Bandstand, Bobsled Run, Handcar Havoc, Balloon Burst, Sky Pilots, Speed Hockey, Cake Factory, Dungeon Dash, Magnet Carta, Looney Lumberjacks, Torpedo Targets, Destruction Duet |
 | Battle | Grab Bag, Bumper Balloon Cars, Rakin' 'em In, Day at the Races, Hot Bob-omb, Face Lift, Crazy Cutters, Bowser's Big Blast |
 
-### Random Item and Duel Mini-Games
+### Random Item and Duel Minigames
 
-Id: `random_item_and_duel_mini_games`, off by default.
+Id: `random_item_and_duel_minigames`, off by default.
 
-Picks the Item Space mini-games and duel mini-games from every board, instead of each board's own. Each board normally
-has one item mini-game and one duel mini-game. With this, each time one is played, it's a random board's instead, and
+Picks the Item Space minigames and duel minigames from every board, instead of each board's own. Each board normally
+has one item minigame and one duel minigame. With this, each time one is played, it's a random board's instead, and
 every board's is played before any is played again.
 
 | Setting | Id | Type | Default |
 |---------|----|------|---------|
-| Blocked Mini-Games | `blocked_item_and_duel_mini_games` | choices: any of the mini-games below | none |
+| Blocked Minigames | `blocked_item_and_duel_minigames` | choices: any of the minigames below | none |
 
-A blocked mini-game is never played. If every mini-game of a kind is blocked, all of that kind are played.
+A blocked minigame is never played. If every minigame of a kind is blocked, all of that kind are played.
 
-| Kind | Mini-Games |
+| Kind | Minigames |
 |------|------------|
 | Duel | Quick Draw Corks, Saber Slashes, Mushroom Brew, Time Bomb, Psychic Safari, Rock, Paper, Mario |
 | Item | Bowser Slots, Roll Out the Barrels, Coffin Congestion, Hammer Slammer, Give Me a Brake!, Mallet-Go-Round |
@@ -357,7 +357,7 @@ The other features here need [Connect to Bingo](#connect-to-bingo) on, connected
 Id: `connect_to_bingo`, off by default.
 
 Connects to a game on [Mario Party Bingo](https://mp.bingo/). While connected, the game sends each
-player's character, coins, stars, items, panel color (blue or red, for the mini-game teams), whether they're a
+player's character, coins, stars, items, panel color (blue or red, for the minigame teams), whether they're a
 computer, and the current turn, so the bingo page can show them. If it can't connect, or the connection drops, it tries
 again every 5 seconds. It also receives the bingo cards, which some features use (such as [Rank by Bingo
 Score](#rank-by-bingo-score)), and corrections from the bingo game's admins, who can set a player's character, coins,

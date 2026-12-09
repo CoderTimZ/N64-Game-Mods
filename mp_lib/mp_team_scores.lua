@@ -84,7 +84,7 @@ function M.bonus_types()
   local picked = config.random_bonus and state_of("mp_random_bonus")
   if picked and #picked.bonus >= 3 then return {picked.bonus[1], picked.bonus[2], picked.bonus[3]} end
   local B = mp.game().BONUS
-  return {B.MINI_GAME, B.COIN, B.HAPPENING}
+  return {B.MINIGAME, B.COIN, B.HAPPENING}
 end
 
 -- The players who win a bonus star: those with the most of its stat (each of them in a tie), nobody in a 4-way tie

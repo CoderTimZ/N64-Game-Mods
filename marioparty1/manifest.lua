@@ -9,7 +9,7 @@
 local function team(id, name)
   return {id = "team_" .. id, name = name, type = "choice", options = {"No Team", "Blue Team", "Red Team"},
           default = "No Team",
-          description = "The team " .. name .. " is on (Red Team: red panels in team mini-games, " ..
+          description = "The team " .. name .. " is on (Red Team: red panels in team minigames, " ..
                         "Blue Team: blue)."}
 end
 local teamSettings = {team("mario", "Mario"), team("luigi", "Luigi"), team("peach", "Peach"), team("yoshi", "Yoshi"),
@@ -40,8 +40,8 @@ local function spaceRatio(id, name)
                         " included) should be " .. name .. ": Blue Spaces become them, up to this."}
 end
 
--- The mini-games the roulettes and the Mini-Game Spaces pick from, by kind, each kind's alphabetically
-local miniGames = {
+-- The minigames the roulettes and the Minigame Spaces pick from, by kind, each kind's alphabetically
+local minigames = {
   {name = "4-Player", options = {"Balloon Burst", "Bombs Away", "Box Mountain Mayhem", "Bumper Balls",
     "Buried Treasure", "Cast Aways", "Coin Block Blitz", "Crazy Cutter", "Face Lift", "Grab Bag", "Hammer Drop",
     "Hot Bob-omb", "Hot Rope Jump", "Key-pa-Way", "Mario Bandstand", "Mushroom Mix-Up", "Musical Mushroom",
@@ -71,13 +71,13 @@ return {
      settings = {character(1), character(2), character(3), character(4)}},
     {id = "team_scores", name = "Team Scores",
      description = "Teammates share their coins and stars: whenever a player gains or loses some, their teammates " ..
-                   "get the same total, on the board, in events, Chance Time, Bowser, Boo, mini-game results and the " ..
+                   "get the same total, on the board, in events, Chance Time, Bowser, Boo, minigame results and the " ..
                    "bonus stars. Chance Time between teammates changes nothing; Boo can't steal from teammates (a " ..
                    "computer steals from the opponent with the most instead); each player gets their whole team's " ..
                    "bonus stars."},
-    {id = "team_mini_games", name = "Team Mini-Games",
-     description = "2 vs 2 mini-games are team against team: when a round's panels would split every team, " ..
-                   "they're recolored (with everyone on one team, a 4-player mini-game)."},
+    {id = "team_minigames", name = "Team Minigames",
+     description = "2 vs 2 minigames are team against team: when a round's panels would split every team, " ..
+                   "they're recolored (with everyone on one team, a 4-player minigame)."},
     {id = "team_control", name = "Team Control",
      description = "A player whose teammate is human and on a lower-numbered controller is played with that " ..
                    "controller, everywhere but the game setup and the final results. A team of two humans " ..
@@ -88,26 +88,26 @@ return {
      settings = {blockWeight("plus", "Plus Block", 1), blockWeight("minus", "Minus Block", 1),
                  blockWeight("speed", "Speed Block", 1), blockWeight("slow", "Slow Block", 1),
                  blockWeight("warp", "Warp Block", 1), blockWeight("normal", "Normal Dice Block", 27)}},
-    {id = "prevent_repeat_mini_games", name = "No Repeated Mini-Games",
-     description = "Every mini-game of a kind (4-player, 1 vs 3, 2 vs 2, and the 1-player games of Mini-Game " ..
+    {id = "prevent_repeat_minigames", name = "No Repeated Minigames",
+     description = "Every minigame of a kind (4-player, 1 vs 3, 2 vs 2, and the 1-player games of Minigame " ..
                    "Spaces) is played before any of them is played again, in a random order (one played recently " ..
                    "doesn't come up soon after the order starts again either). The roulette still shows several, " ..
                    "but always stops on the next one. The game's own rules for picking are skipped, among them the " ..
-                   "one that avoids mini-games needing more coins than players have.",
+                   "one that avoids minigames needing more coins than players have.",
      settings = {
-       {id = "blocked_mini_games", name = "Blocked Mini-Games", type = "choices", options = miniGames, default = {},
-        description = "Mini-games that are never played: one can still appear on the roulette, but it never stops " ..
-                      "on it. If every mini-game of a kind is blocked, all of that kind are played."}}},
+       {id = "blocked_minigames", name = "Blocked Minigames", type = "choices", options = minigames, default = {},
+        description = "Minigames that are never played: one can still appear on the roulette, but it never stops " ..
+                      "on it. If every minigame of a kind is blocked, all of that kind are played."}}},
     {id = "random_bonus", name = "Random Bonus Stars",
      description = "Replaces the end-of-game bonus stars (the Game, Coin and Happening Stars) with 3 picked at " ..
                    "random from those named here, from the ones at least one player has a count above zero for (if " ..
                    "fewer than 3 do, from all of them). With fewer than 3 named, the game's own are used.",
-     settings = {bonusName("mini_game", "Mini-Game Coins", "collected the most coins in mini-games", "Game"),
+     settings = {bonusName("minigame", "Minigame Coins", "collected the most coins in minigames", "Game"),
                  bonusName("coin", "Most Coins", "held the most coins at one time", "Coin"),
                  bonusName("happening", "? Spaces", "landed on the most ? Spaces", "Happening"),
                  bonusName("red", "Red Spaces", "landed on the most Red Spaces", "Unlucky"),
                  bonusName("blue", "Blue Spaces", "landed on the most Blue Spaces", "Blue"),
-                 bonusName("mini_game_space", "Mini-Game Spaces", "landed on the most Mini-Game Spaces", "Game Space"),
+                 bonusName("minigame_space", "Minigame Spaces", "landed on the most Minigame Spaces", "Game Space"),
                  bonusName("chance", "! Spaces", "landed on the most ! Spaces", "Chance"),
                  bonusName("mushroom", "Mushroom Spaces", "landed on the most Mushroom Spaces", "Mushroom"),
                  bonusName("bowser", "Bowser Spaces", "landed on the most Bowser Spaces", "Bowser")}},
@@ -116,7 +116,7 @@ return {
                    "kept for the whole game (through save states). They work like the board's own: they count for " ..
                    "that type's bonus star and color the player's panel; a changed ! Space starts Chance Time; a " ..
                    "changed ? Space has no board happening. Star Spaces are never changed.",
-     settings = {spaceRatio("red", "Red Spaces"), spaceRatio("mini_game", "Mini-Game Spaces"),
+     settings = {spaceRatio("red", "Red Spaces"), spaceRatio("minigame", "Minigame Spaces"),
                  spaceRatio("happening", "? Spaces"), spaceRatio("chance", "! Spaces"),
                  spaceRatio("mushroom", "Mushroom Spaces"), spaceRatio("bowser", "Bowser Spaces")}},
     {id = "map_scroll_speed", name = "Map Scroll Speed",
@@ -140,7 +140,7 @@ return {
                    "character, so it could pick the wrong one, or the same player twice)."},
     {id = "connect_to_bingo", name = "Connect to Bingo",
      description = "Connects to a game on Mario Party Bingo (mp.bingo). While connected, the game sends each " ..
-                   "player's character, coins, stars, panel color (blue or red, for the mini-game teams), " ..
+                   "player's character, coins, stars, panel color (blue or red, for the minigame teams), " ..
                    "whether they're a computer, and the current turn, so the bingo page can show them. If it " ..
                    "can't connect, or the connection drops, it tries again every 5 seconds. It also receives " ..
                    "the bingo cards, which some features use, and corrections from the bingo game's admins, " ..
@@ -165,9 +165,9 @@ return {
   },
   sections = {
     {name = "Players",
-     items = {"configured_characters", "team_scores", "team_mini_games", "team_control", "teams"}},
+     items = {"configured_characters", "team_scores", "team_minigames", "team_control", "teams"}},
     {name = "Rules",
-     items = {"block_weights", "extra_spaces", "prevent_repeat_mini_games", "random_bonus",
+     items = {"block_weights", "extra_spaces", "prevent_repeat_minigames", "random_bonus",
               "chance_time_fix"}},
     {name = "Quality of Life", items = {"map_scroll_speed", "no_board_black_bars",
                                          "save_state_before_each_player_turn"}},

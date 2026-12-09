@@ -116,19 +116,19 @@ end
 
 -- Mario Party 1's colors aren't FORMATTING's (which are Mario Party 3's), so these are the codes Mario Party 1's own
 -- messages use for each: 0x03 for Red Spaces, 0x04 for the Coin Star and Bowser Spaces, 0x05 for ? Spaces, ! Spaces
--- and Mushroom Spaces, and 0x06 for the Game Star, Blue Spaces and Mini-Game Spaces. 0x08 ends a color.
-local COLORS = {[B.MINI_GAME] = "CYAN", [B.COIN] = "MAGENTA", [B.HAPPENING] = "GREEN", [B.RED] = "RED",
-                [B.BLUE] = "CYAN", [B.MINI_GAME_SPACE] = "CYAN", [B.CHANCE] = "GREEN", [B.MUSHROOM] = "GREEN",
+-- and Mushroom Spaces, and 0x06 for the Game Star, Blue Spaces and Minigame Spaces. 0x08 ends a color.
+local COLORS = {[B.MINIGAME] = "CYAN", [B.COIN] = "MAGENTA", [B.HAPPENING] = "GREEN", [B.RED] = "RED",
+                [B.BLUE] = "CYAN", [B.MINIGAME_SPACE] = "CYAN", [B.CHANCE] = "GREEN", [B.MUSHROOM] = "GREEN",
                 [B.BOWSER] = "MAGENTA"}
 
 -- What the winner did, after "who " (two lines)
 local DESCRIPTIONS = {
-  [B.MINI_GAME] = "collected the most Coins\nin Mini-Games",
+  [B.MINIGAME] = "collected the most Coins\nin Mini-Games",
   [B.COIN] = "held the most Coins\nat one time",
   [B.HAPPENING] = "landed on the most\n<GREEN>? Spaces<WHITE>",
   [B.RED] = "landed on the most\n<RED>Red Spaces<WHITE>",
   [B.BLUE] = "landed on the most\n<CYAN>Blue Spaces<WHITE>",
-  [B.MINI_GAME_SPACE] = "landed on the most\n<CYAN>Mini-Game Spaces<WHITE>",
+  [B.MINIGAME_SPACE] = "landed on the most\n<CYAN>Mini-Game Spaces<WHITE>",
   [B.CHANCE] = "landed on the most\n<GREEN>! Spaces<WHITE>",
   [B.MUSHROOM] = "landed on the most\n<GREEN>Mushroom Spaces<WHITE>",
   [B.BOWSER] = "landed on the most\n<MAGENTA>Bowser Spaces<WHITE>",

@@ -8,7 +8,7 @@ local M = {}
 
 local game, data = h.game, h.data
 
--- Random bytes the game asks for in the state's first 1800 frames (at least): the round's end, where the mini-game
+-- Random bytes the game asks for in the state's first 1800 frames (at least): the round's end, where the minigame
 -- roulette asks for 8 in about 120 frames
 local N = 8
 

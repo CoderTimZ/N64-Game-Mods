@@ -56,7 +56,7 @@ M.states = {
   end},
 
   -- Turn 1's last move done, every player a computer that rolled 1 (they're all on the space after the start: a Blue
-  -- Space, so the round's mini-game is 4-player): the round's end, before the game counts the panels' colors
+  -- Space, so the round's minigame is 4-player): the round's end, before the game counts the panels' colors
   {name = "mp1/minigames/round_end", from = "mp1/dk/turn1", version = 1, make = function()
     h.all_cpu_rolls_1()
     local v = test.vars()
@@ -67,14 +67,14 @@ M.states = {
     t.check(not v.counted, "the game counted the colors already")
   end},
 
-  -- The end of the game. The last round's mini-game results, as they start: turn 20 of 20 (set on turn 1), everyone
+  -- The end of the game. The last round's minigame results, as they start: turn 20 of 20 (set on turn 1), everyone
   -- a computer rolling 1, stars 2, 1, 1, 2 (someone has a Star: the bonus stars come in FINISH_BOARD)
   {name = "mp1/dk/last_results", from = "mp1/dk/turn1", version = 1, frames = 60 * 60 * 10, seconds = 300,
    make = function()
     data.currentTurn = 20
     h.set_scores(nil, {2, 1, 1, 2})
     h.all_cpu_rolls_1()
-    steps("mash:A:scene=MINI_GAME_RESULTS")
+    steps("mash:A:scene=MINIGAME_RESULTS")
   end},
 
   -- The fade to the bonus scene (FINISH_BOARD, 30 frames later), which loads the players' bonus stats as it gives each

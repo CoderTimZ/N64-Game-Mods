@@ -1,5 +1,5 @@
--- balance_super_hard_cpu: Super Hard computers play some mini-games (Toadstool Titan at Normal, others at Hard) at a
--- lower level: the mini-game reads their difficulty as that level
+-- balance_super_hard_cpu: Super Hard computers play some minigames (Toadstool Titan at Normal, others at Hard) at a
+-- lower level: the minigame reads their difficulty as that level
 local t = require "rmg.test"
 local h = require "mp3_test"
 
@@ -8,8 +8,8 @@ local M = {}
 local data, game, players = h.data, h.game, h.players
 local CPU = game.CPU_DIFFICULTY
 
--- The round's roulette (4-player) landed on this 4-player mini-game, with every player a Super Hard computer:
--- the difficulties the mini-game reads until 120 frames after the first, as a set
+-- The round's roulette (4-player) landed on this 4-player minigame, with every player a Super Hard computer:
+-- the difficulties the minigame reads until 120 frames after the first, as a set
 local function difficulties_in(scene)
   local v = test.vars()
   v.read = {}
@@ -24,11 +24,11 @@ local function difficulties_in(scene)
       end
     end)
   end
-  h.force_mini_game(scene)
-  h.start_mini_game(scene)
+  h.force_minigame(scene)
+  h.start_minigame(scene)
   t.wait_until(function() return v.any end, "a difficulty read", 1200)
   t.wait(120)
-  t.screenshot("the mini-game")
+  t.screenshot("the minigame")
   return v.read
 end
 
@@ -60,7 +60,7 @@ M.tests = {
     check_read(difficulties_in(h.SCENE.CHEEP_CHEEP_CHASE), set {CPU.HARD})
   end},
 
-  -- Other mini-games, like Aces High, read Super Hard
+  -- Other minigames, like Aces High, read Super Hard
   {name = "balance_super_hard_cpu.others", config = {balance_super_hard_cpu = true},
    state = "mp3/chilly/round_end", seconds = 30, run = function()
     check_read(difficulties_in(h.SCENE.ACES_HIGH), set {CPU.SUPER_HARD})

@@ -12,7 +12,7 @@
 -- - "Double Reverse": unless the player walked onto the space forward (not with a Reverse Mushroom) and hasn't moved
 --   since, so the way they came is the way back. A reverse move that ended there, or an event that moved them there,
 --   leaves the way back unclear, whatever previous space the game or the board's events have set. So the step that
---   walked each player onto their space is remembered here (across turns and mini-games), and forgotten when they're
+--   walked each player onto their space is remembered here (across turns and minigames), and forgotten when they're
 --   found somewhere else without walking there. A Warp Block's swap (MBPlayerMasuSwap) trades the two players' spaces,
 --   previous spaces and direction, and their remembered steps with them: a player swapped onto a space the other
 --   player walked onto goes back the way that player came.

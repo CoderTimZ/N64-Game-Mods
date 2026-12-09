@@ -98,7 +98,7 @@ M.tests = {
     local o = h.opponents(0)
     local mini, happening = {0, 0, 0, 0}, {0, 0, 0, 0}
     mini[o[1] + 1], happening[o[2] + 1] = 200, 4
-    h.set_stats({[B.MINI_GAME] = mini, [B.COIN] = h.by_team(0, 60, 10), [B.HAPPENING] = happening})
+    h.set_stats({[B.MINIGAME] = mini, [B.COIN] = h.by_team(0, 60, 10), [B.HAPPENING] = happening})
     h.steps("mash:A:scene=BOARD_WINNER w5")
     t.eq(h.bonus_stars(), h.by_team(0, 1, 2), "the bonus stars")
   end},

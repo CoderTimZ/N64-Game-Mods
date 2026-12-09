@@ -58,7 +58,7 @@ M.tests = {
     end
   end},
 
-  -- The awards go by the picked stats: P3 wins all 3 (the game's own, Mini-Game, Coin and ? Spaces, would be 4-way
+  -- The awards go by the picked stats: P3 wins all 3 (the game's own, Minigame, Coin and ? Spaces, would be 4-way
   -- ties). P3 (0 stars, 10 coins) is first at the end only with all 3, and nobody else with any (2 stars, 50 coins).
   {name = "random_bonus.winner", config = {random_bonus = true}, state = "mp2/board_end", frames = 3500,
    seconds = 30, run = function()
@@ -69,7 +69,7 @@ M.tests = {
 
   -- With fewer than 3 named, the game's own bonus stars stay (and their messages)
   {name = "random_bonus.few_names", state = "mp2/board_end",
-   config = {random_bonus = true, bonus_mini_game = "", bonus_coin = "", bonus_happening = "", bonus_red = "",
+   config = {random_bonus = true, bonus_minigame = "", bonus_coin = "", bonus_happening = "", bonus_red = "",
              bonus_chance = "", bonus_bowser = "", bonus_battle = "", bonus_bank = "", bonus_lucky = ""},
    run = function()
     local loaded = capture_messages()
@@ -81,7 +81,7 @@ M.tests = {
     local text = loaded[AWARDS[1]]
     t.note("0x05F8: ", text)
     t.check(text:find("Mini-Game", 1, true) and not text:find("Blue Star", 1, true),
-            "0x05F8 isn't the game's Mini-Game Star")
+            "0x05F8 isn't the game's Minigame Star")
   end},
 }
 

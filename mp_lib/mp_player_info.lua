@@ -1,5 +1,5 @@
 -- The bingo page's player panels: sends players to it (mp.send_player_info) when their
--- stars, coins, panel color or computer flag change, and around mini-games. Make it the game's last feature: hooks at
+-- stars, coins, panel color or computer flag change, and around minigames. Make it the game's last feature: hooks at
 -- one address run in the order they're set, so these see the values the game's other hooks leave. A game with items
 -- adds them in its own hooks.
 --
@@ -16,7 +16,7 @@ function M.install()
     on_write(g.panels[i], "color", M.panel_color_changed, i)
     on_write(g.players[i], "flags", M.cpu_flag_changed, i)
   end
-  on_write(g.data, "currentScene", M.mini_game_scene_changed)
+  on_write(g.data, "currentScene", M.minigame_scene_changed)
 end
 
 -- (each change is in memory before it's sent, as the game is about to store it)
@@ -51,13 +51,13 @@ function M.cpu_flag_changed(flags, i)
   mp.send_player_info(i)
 end
 
-function M.mini_game_scene_changed(scene)
+function M.minigame_scene_changed(scene)
   local g = mp.game()
   local current = g.data.currentScene
-  if current == g.SCENE.MINI_GAME_RESULTS then
+  if current == g.SCENE.MINIGAME_RESULTS then
     for i = 1, 4 do state_of("mp_lib").cached_color[i] = mp.PANEL_COLOR.NONE end
   end
-  if current == g.SCENE.MINI_GAME_RESULTS or mp.is_mini_game_scene(scene) or scene == g.SCENE.MINI_GAME_RULES then
+  if current == g.SCENE.MINIGAME_RESULTS or mp.is_minigame_scene(scene) or scene == g.SCENE.MINIGAME_RULES then
     for i = 0, 3 do mp.send_player_info(i) end
   end
 end

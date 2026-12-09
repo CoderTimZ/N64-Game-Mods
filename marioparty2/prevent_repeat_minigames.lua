@@ -1,21 +1,21 @@
--- The mini-game roulette from a queue for each type, which skips blocked mini-games and doesn't repeat one until the
--- others came up (mp_lib's mp_mini_game_roulette), on Mario Party 2's roulette. The blocked mini-games are this feature's setting.
+-- The minigame roulette from a queue for each type, which skips blocked minigames and doesn't repeat one until the
+-- others came up (mp_lib's mp_minigame_roulette), on Mario Party 2's roulette. The blocked minigames are this feature's setting.
 local NAME = ...
 local mp = require "mp_lib"
 local game = require "marioparty2"
-local shared = require "mp_mini_game_roulette"
+local shared = require "mp_minigame_roulette"
 
 local M = {}
 
--- The blocked mini-games (by number), from the setting's names
+-- The blocked minigames (by number), from the setting's names
 M.blocked = {}
-for _, name in ipairs(config.blocked_mini_games or {}) do
-  local g = game.MINI_GAME_NAMED[name]
+for _, name in ipairs(config.blocked_minigames or {}) do
+  local g = game.MINIGAME_NAMED[name]
   if g then M.blocked[g] = true end
 end
 
 local NOP = 0
-local ROULETTE_SIZES = 0x800CBD10 -- Each roulette's number of mini-games (u8), by the roulette's type (s2)
+local ROULETTE_SIZES = 0x800CBD10 -- Each roulette's number of minigames (u8), by the roulette's type (s2)
 
 -- The US version's words where it hooks (see mp.known_code), the roulette's landing, and the instructions it makes NOPs
 -- (as they are before)
@@ -40,22 +40,22 @@ function M.setup()
   on_exec(0x8004A4A8, M.forward)
 end
 
--- Populate mini-game roulette: for each slot (s0) the game picks a mini-game (v0) and stores it. The instructions that
+-- Populate minigame roulette: for each slot (s0) the game picks a minigame (v0) and stores it. The instructions that
 -- would pick again (a duplicate, one played recently...) are made NOPs, and the scripts fill the whole roulette at the
--- first slot: each slot gets the scripts' mini-game.
+-- first slot: each slot gets the scripts' minigame.
 function M.populate()
   if not mp.is_board_scene() or not known_code() then return end
   for _, w in ipairs(PICKS_AGAIN) do mem.set_code(w[1], NOP) end
   local slot = gpr.s0
   if slot == 0 then
-    local type = game.mini_game_type(gpr.v0 & 0xFF)
+    local type = game.minigame_type(gpr.v0 & 0xFF)
     -- (the roulette stops at the slot in v0 at 0x8004A1FC)
-    shared.fill({register = "v0", type = type, games = game.mini_games_of(type),
+    shared.fill({register = "v0", type = type, games = game.minigames_of(type),
                         count = mem.u8(ROULETTE_SIZES + gpr.s2), land_on = 0x8004A1FC,
-                        roulette = game.data.miniGameRoulette, blocked = M.blocked})
+                        roulette = game.data.minigameRoulette, blocked = M.blocked})
   end
   -- (past the roulette's 5 slots, the game's pick stays)
-  if slot < 5 then gpr.v0 = game.data.miniGameRoulette[slot] end
+  if slot < 5 then gpr.v0 = game.data.minigameRoulette[slot] end
 end
 
 -- The roulette doesn't jump backward

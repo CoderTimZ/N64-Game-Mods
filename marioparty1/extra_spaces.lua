@@ -9,7 +9,7 @@ local SP = game.SPACE
 
 -- The ratios, in increasing order of space type
 M.ratios = {}
-for _, r in ipairs({{SP.RED, "red"}, {SP.MINI_GAME, "mini_game"}, {SP.HAPPENING, "happening"},
+for _, r in ipairs({{SP.RED, "red"}, {SP.MINIGAME, "minigame"}, {SP.HAPPENING, "happening"},
                     {SP.CHANCE, "chance"}, {SP.MUSHROOM, "mushroom"}, {SP.BOWSER, "bowser"}}) do
   local ratio = config[r[2] .. "_space_ratio"] or 0
   if ratio > 0 then M.ratios[#M.ratios + 1] = {r[1], ratio} end

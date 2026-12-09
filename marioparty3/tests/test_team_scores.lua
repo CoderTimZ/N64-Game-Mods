@@ -16,7 +16,7 @@ local function stars()
 end
 
 -- At the end of the game, before the bonus stars (the stats are final): everyone at 1 star; P1's team ties for the
--- Coin Star (both teammates the most coins), the other team's players win the Mini-Game Star and the Happening Star.
+-- Coin Star (both teammates the most coins), the other team's players win the Minigame Star and the Happening Star.
 -- Each of P1's team gets 1 bonus star, each of the other's 2.
 local function bonus_stars()
   local mates = mp.team_members(0)
@@ -27,10 +27,10 @@ local function bonus_stars()
   t.check(#mates == 2 and #others == 2, "the teams aren't two of two")
   for i = 0, 3 do
     local p = players[i]
-    p.stars, p.miniGameCoins, p.maxCoins, p.happeningSpaces = 1, 0, 10, 0
+    p.stars, p.minigameCoins, p.maxCoins, p.happeningSpaces = 1, 0, 10, 0
   end
   for _, i in ipairs(mates) do players[i].maxCoins = 60 end
-  players[others[1]].miniGameCoins, players[others[2]].happeningSpaces = 50, 4
+  players[others[1]].minigameCoins, players[others[2]].happeningSpaces = 50, 4
 end
 
 -- P2's turn starts (the game writes whose turn it is; P1's first turn was set before the state), P2 at 25 coins and 2

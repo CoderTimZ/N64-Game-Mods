@@ -54,7 +54,7 @@ M.tests = {
     t.check(h.extra_spaces()[target + 1] ~= SP.BLUE, "the extra spaces have the space as a Blue Space")
   end},
 
-  -- A battle for 10 coins: as the battle routine ends (before the battle's mini-game), the space is a Blue Space, in
+  -- A battle for 10 coins: as the battle routine ends (before the battle's minigame), the space is a Blue Space, in
   -- the game and in the extra spaces (which keep it for the rest of the game)
   {name = "single_use_battle_spaces.used", config = {single_use_battle_spaces = true},
    state = "mp3/single_use_battle_spaces/landed", seconds = 15, run = function()
@@ -64,7 +64,7 @@ M.tests = {
     t.wait(2)
     t.eq(h.space_type(target), SP.BLUE, "the space's type")
     t.eq(h.extra_spaces()[target + 1], SP.BLUE, "the space's custom type")
-    t.wait_until(function() return not game.is_board_scene() end, "the battle's mini-game", 600)
+    t.wait_until(function() return not game.is_board_scene() end, "the battle's minigame", 600)
   end},
 }
 

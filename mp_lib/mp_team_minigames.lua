@@ -1,7 +1,7 @@
--- A 2 vs 2 mini-game's teams are the settings' teams: when the game decides the
+-- A 2 vs 2 minigame's teams are the settings' teams: when the game decides the
 -- round's teams from the players' panel colors (at determine_teams), and the colors split every team, they're made
 -- team against team: the Red Team's panels red, the Blue Team's blue (with everyone on one team, all one color: a
--- 4-player mini-game).
+-- 4-player minigame).
 --
 --   install(determine_teams, feature, words)  its address, from the game's feature's setup. feature, words (optional):
 --       the feature's id and the known code's words where it hooks (mp.known_code: the hook does nothing on other code)
