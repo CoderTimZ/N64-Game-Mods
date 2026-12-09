@@ -150,9 +150,10 @@ return {
      settings = {
        {id = "bingo_url", name = "Address", type = "text", default = "",
         description = "The bingo game's address, as the site shows it."}}},
-    {id = "player_info", on = true, name = "Bingo Player Panels",
-     description = "Keeps the bingo page's player panels up to date: each player's character, coins, stars, panel " ..
-                   "color and whether they're a computer. Needs Connect to Bingo."},
+    {id = "player_info", on = true, name = "Players on the Bingo Page",
+     description = "Shows the players on the bingo site's page, next to the cards, and keeps them up to date: each " ..
+                   "player's character, coins, stars, panel color and whether they're a computer. Changes " ..
+                   "nothing in the game. Needs Connect to Bingo."},
   },
   settings = {
     {id = "save_state_before_each_player_turn", name = "Save State Every Turn", type = "toggle", default = false,

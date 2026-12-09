@@ -314,12 +314,12 @@ return {
     {id = "chance_time_fix", on = true, name = "Chance Time with the Same Characters",
      description = "Chance Time picks two different players when two players are the same character (it picks by " ..
                    "character, so it could pick the wrong one, or the same player twice)."},
-    {id = "bingo_player_names", name = "Bingo Player Names",
-     description = "Shows each player's bingo card name in the game instead of their character's name: wherever " ..
-                   "the game names a character (in messages, menus, the duel opponent list and the minigame help), " ..
-                   "it shows the name of that character's bingo card, in the character's color. A card named " ..
-                   "\"CPU\" shows the character's name. A name the game grays out (like a player who can't be " ..
-                   "chosen in a menu) stays gray. Needs Connect to Bingo."},
+    {id = "bingo_player_names", name = "Bingo Names in the Game",
+     description = "In the game itself, calls each player by their bingo card's name instead of their character's " ..
+                   "name: wherever the game names a character (in messages, menus, the duel opponent list and the " ..
+                   "minigame help), it shows the name of that character's bingo card, in the character's color. A " ..
+                   "card named \"CPU\" shows the character's name. A name the game grays out (like a player who " ..
+                   "can't be chosen in a menu) stays gray. Changes nothing on the bingo page. Needs Connect to Bingo."},
     {id = "superstars_minigames", name = "Mario Party Superstars Minigames",
      description = "Plays the minigames in Mario Party Superstars instead. The 4-player, 1 vs 3, 2 vs 2, Battle " ..
                    "and duel roulettes show Mario Party Superstars minigames, going through all of each kind " ..
@@ -350,9 +350,10 @@ return {
      settings = {
        {id = "bingo_url", name = "Address", type = "text", default = "",
         description = "The bingo game's address, as the site shows it."}}},
-    {id = "player_info", on = true, name = "Bingo Player Panels",
-     description = "Keeps the bingo page's player panels up to date: each player's character, coins, stars, items, " ..
-                   "panel color and whether they're a computer. Needs Connect to Bingo."},
+    {id = "player_info", on = true, name = "Players on the Bingo Page",
+     description = "Shows the players on the bingo site's page, next to the cards, and keeps them up to date: each " ..
+                   "player's character, coins, stars, items, panel color and whether they're a computer. Changes " ..
+                   "nothing in the game. Needs Connect to Bingo."},
   },
   settings = {
     {id = "save_state_before_each_player_turn", name = "Save State Every Turn", type = "toggle", default = false,

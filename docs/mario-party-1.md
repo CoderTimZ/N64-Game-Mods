@@ -22,7 +22,7 @@ the game's code checks that it's the US version's code, and stays off, with a wa
 | [Rank by Bingo Score](#rank-by-bingo-score) | `rank_players_by_bingo_score` | off |
 | [Chance Time with the Same Characters](#chance-time-with-the-same-characters) | `chance_time_fix` | on |
 | [Connect to Bingo](#connect-to-bingo) | `connect_to_bingo` | off |
-| [Bingo Player Panels](#bingo-player-panels) | `player_info` | on |
+| [Players on the Bingo Page](#players-on-the-bingo-page) | `player_info` | on |
 
 The package's own settings, which aren't a feature's: [Save State Every
 Turn](#save-state-every-turn) and [Teams](#teams).
@@ -293,9 +293,9 @@ winner and the final results): most bingos, then most squares, then most stars, 
 are decided by the game's dice, as usual. A player's card is the one for their character. Without the cards (when not
 connected to the bingo site), every player has 0 bingos and 0 squares, so the ranking is by stars and coins as usual.
 
-### Bingo Player Panels
+### Players on the Bingo Page
 
 Id: `player_info`, on by default.
 
-Keeps the bingo page's player panels up to date: each player's character, coins, stars, panel color and whether they're
-a computer.
+Shows the players on the bingo site's page, next to the cards, and keeps them up to date: each player's character,
+coins, stars, panel color and whether they're a computer. It changes nothing in the game.

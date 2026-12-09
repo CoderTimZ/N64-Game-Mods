@@ -47,10 +47,10 @@ that the game's main code is the US version's, and stay off, with a warning in t
 | [Uniform Random Targets](#uniform-random-targets) | `uniform_random_targets` | off |
 | [Battle Coin Distribution](#battle-coin-distribution) | `battle_coin_distribution` | off |
 | [Chance Time with the Same Characters](#chance-time-with-the-same-characters) | `chance_time_fix` | on |
-| [Bingo Player Names](#bingo-player-names) | `bingo_player_names` | off |
+| [Bingo Names in the Game](#bingo-names-in-the-game) | `bingo_player_names` | off |
 | [Mario Party Superstars Minigames](#mario-party-superstars-minigames) | `superstars_minigames` | off |
 | [Connect to Bingo](#connect-to-bingo) | `connect_to_bingo` | off |
-| [Bingo Player Panels](#bingo-player-panels) | `player_info` | on |
+| [Players on the Bingo Page](#players-on-the-bingo-page) | `player_info` | on |
 
 The package's own settings, which aren't a feature's: [Save State Every
 Turn](#save-state-every-turn) and [Teams](#teams).
@@ -596,21 +596,21 @@ winner and the final results): most bingos, then most squares, then most stars, 
 are decided by the game's dice, as usual. A player's card is the one for their character. Without the cards (when not
 connected to the bingo site), every player has 0 bingos and 0 squares, so the ranking is by stars and coins as usual.
 
-### Bingo Player Panels
+### Players on the Bingo Page
 
 Id: `player_info`, on by default.
 
-Keeps the bingo page's player panels up to date: each player's character, coins, stars, items, panel color and whether
-they're a computer.
+Shows the players on the bingo site's page, next to the cards, and keeps them up to date: each player's character,
+coins, stars, items, panel color and whether they're a computer. It changes nothing in the game.
 
-### Bingo Player Names
+### Bingo Names in the Game
 
 Id: `bingo_player_names`, off by default.
 
-Shows each player's bingo card name in the game instead of their character's name. Wherever the game names a character
-(in messages, menus, the duel opponent list and the minigame help), it shows the name of that character's bingo card,
-in the character's color. A card named "CPU" shows the character's name. A name the game grays out (like a player who
-can't be chosen in a menu) stays gray.
+In the game itself, calls each player by their bingo card's name instead of their character's name. Wherever the game
+names a character (in messages, menus, the duel opponent list and the minigame help), it shows the name of that
+character's bingo card, in the character's color. A card named "CPU" shows the character's name. A name the game grays
+out (like a player who can't be chosen in a menu) stays gray. It changes nothing on the bingo page.
 
 ### Mario Party Superstars Minigames
 
