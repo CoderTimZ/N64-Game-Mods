@@ -1,7 +1,7 @@
 # Mario Party 1
 
 The features of the `marioparty1` package (Game Mods - Mario Party), for the US version of Mario Party. Turn them on
-in RMG's Game Mods dialog (right-click the game, then "Game Mods..."), and set their settings there. The ids are the
+in RMG's Game Mods dialog (right-click the game, then "Edit Mod Settings"), and set their settings there. The ids are the
 ones in the package's section of `mupen64plus.cfg`.
 
 The package also works with custom boards made with PartyPlanner64 (any ROM named `MarioParty`). A feature that changes

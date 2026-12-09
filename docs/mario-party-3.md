@@ -1,7 +1,7 @@
 # Mario Party 3
 
 The features of the `marioparty3` package (Game Mods - Mario Party 3), for the US version of Mario Party 3. Turn them
-on in RMG's Game Mods dialog (right-click the game, then "Game Mods..."), and set their settings there. The ids are the
+on in RMG's Game Mods dialog (right-click the game, then "Edit Mod Settings"), and set their settings there. The ids are the
 ones in the package's section of `mupen64plus.cfg`.
 
 The package also works with custom boards made with PartyPlanner64 (any ROM named `MarioParty3`). The features check

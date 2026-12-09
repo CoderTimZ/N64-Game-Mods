@@ -42,7 +42,7 @@ jobs:
           packages=$(dirname */manifest.lua)
           zip -q -r N64-Game-Mods.zip $packages lib mods.json LICENSE -x '*/tests/*'
           gh release create "$VERSION" N64-Game-Mods.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "$VERSION · $(date -u +%Y-%m-%d) · ${GITHUB_SHA::8}" \
+            --title "$VERSION • $(git log -1 --format=%cd --date=short) • ${GITHUB_SHA::8}" \
             --notes "Game Mods API $API. RMG installs and updates these Game Mods itself."
       - name: Keep the 10 newest releases
         env:

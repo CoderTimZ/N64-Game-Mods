@@ -45,7 +45,7 @@ before installing a new one. The Game Mods dialog also has a "Check for updates"
 
 ## Settings
 
-In RMG's game list, right-click a game and choose "Game Mods...". The dialog lists the game's features: turn them on,
+In RMG's game list, right-click a game and choose "Edit Mod Settings". The dialog lists the game's features: turn them on,
 and set their settings there. Restart the game for changes to take effect.
 
 RMG keeps the settings in `mupen64plus.cfg`, in a section for each package named `Game Mods - <package name>`, such as
