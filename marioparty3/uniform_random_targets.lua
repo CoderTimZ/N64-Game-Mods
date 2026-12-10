@@ -2,7 +2,8 @@
 -- that pick a random player, and the computers' choices that use the same pick (func_800EF0D8, which favors the leader)
 -- pick each player equally. Boo's "random" option, which humans can choose, picks equally among the opponents with
 -- something to steal: the game favors the leader for stars, and for coins always picks the lowest-ranked opponent with
--- coins.
+-- coins. A Golden Mushroom's first two dice are as likely to match as any two dice: the game makes them match 1 time
+-- in 10 (1 in 6 after someone has rolled three 7s).
 local NAME = ...
 local mp = require "mp_lib"
 local game = require "marioparty3"
@@ -17,12 +18,14 @@ local BOO_TARGET_OFFSET = 8 * 4  -- The addu v0,sp,v0 in BOO_TARGET_CODE
 local BOO_OPPONENTS = 32 + 88    -- The opponents (player indexes, best rank first) on the stack, one per word
 local BOO_MENU = 174             -- The steal chosen: 0 for coins, otherwise a star
 local CODE = game.code(0x800EF1E0, 0x800EF1F8)
+local DOUBLES_CODE = game.code(0x800DC234)
 
 local S = state {boo_hooks = {}} -- The Boo events' hooks (dynamic: a save state has the ones for its board's
                                   -- code): their ids
 
 function M.setup()
   on_exec(0x800EF1E0, M.random_player_picked)
+  on_exec(0x800DC234, M.golden_mushroom_doubles)
   on_write(game.data, "booRoutinePtr", M.boo_routine_written)
   on_write(game.data, "currentScene", M.scene_changed)
 end
@@ -35,6 +38,13 @@ function M.random_player_picked()
     if gpr.s4 == 0 or i ~= game.data.currentPlayerIndex then choices[#choices + 1] = i end
   end
   gpr.v0 = choices[random.int(#choices)]
+end
+
+-- func_800DC128, as the first of a Golden Mushroom's three dice blocks appears: the game's MBRand (1 in 10, or 1 in 6)
+-- returned v0, and 0 makes the first two dice the same number (predecidedRollValue). Never 0: both are random.
+function M.golden_mushroom_doubles()
+  if not game.is_board_scene() or not mp.known_code(NAME, DOUBLES_CODE) then return end
+  gpr.v0 = 1
 end
 
 local function unhook_boo_targets()

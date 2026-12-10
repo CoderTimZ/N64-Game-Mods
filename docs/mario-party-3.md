@@ -44,7 +44,7 @@ that the game's main code is the US version's, and stay off, with a warning in t
 | [Chance Time Outcomes](#chance-time-outcomes) | `chance_prize_replace` | off |
 | [Rank by Bingo Score](#rank-by-bingo-score) | `rank_players_by_bingo_score` | off |
 | [Random Item Shop Stock](#random-item-shop-stock) | `random_item_shop_rank_and_phase` | off |
-| [Uniform Random Targets](#uniform-random-targets) | `uniform_random_targets` | off |
+| [Fair Randomness](#fair-randomness) | `uniform_random_targets` | off |
 | [Battle Coin Distribution](#battle-coin-distribution) | `battle_coin_distribution` | off |
 | [Chance Time with the Same Characters](#chance-time-with-the-same-characters) | `chance_time_fix` | on |
 | [Bingo Names in the Game](#bingo-names-in-the-game) | `bingo_player_names` | off |
@@ -217,7 +217,7 @@ The board fills the screen. The game crops its view of the board with a black bo
 12 high at the top and bottom; this removes it. The wipes that close and open the board's view still work, reaching
 the screen's edges.
 
-### Uniform Random Targets
+### Fair Randomness
 
 Id: `uniform_random_targets`, off by default.
 
@@ -225,6 +225,9 @@ Makes the game's random choices of a player equally likely for every player, ins
 covers the Warp Block and the other items that pick a random player, and the computer players' choices that use the
 same pick. Boo's "random" option picks equally among the opponents who have something to steal. It also fixes the
 game's own mistake there: a random coin steal always took from the lowest-placed opponent with coins.
+
+A Golden Mushroom's first two dice also match only by chance, as often as any two dice do. The game makes them match 1
+time in 10 (1 in 6 once someone has rolled three 7s), on top of that.
 
 ### Reverse Mushroom Choice at Junctions
 

@@ -299,12 +299,13 @@ return {
                    "to 4th, all equally likely) and the stage of a random turn of the game, so each stage is as " ..
                    "likely as the share of turns it covers, instead of the player's place and how far into the game " ..
                    "it is."},
-    {id = "uniform_random_targets", name = "Uniform Random Targets",
+    {id = "uniform_random_targets", name = "Fair Randomness",
      description = "The game's random choices of a player are equally likely for every player, instead of favoring " ..
                    "the leader: the Warp Block, the other items that pick a random player, and the computers' " ..
                    "choices that use the same pick. Boo's \"random\" option picks equally among the opponents who " ..
                    "have something to steal (the game's own always took coins from the lowest-placed opponent with " ..
-                   "coins)."},
+                   "coins). A Golden Mushroom's first two dice match no more often than any two dice do (the game " ..
+                   "makes them match 1 time in 10)."},
     {id = "battle_coin_distribution", name = "Battle Coin Distribution",
      description = "How a Battle minigame's pot is shared out by place. Players tied for a place share its " ..
                    "coins, a place nobody finished in gives its share to the place above it, and what's left over " ..
@@ -370,7 +371,7 @@ return {
      items = {"configured_characters", "team_scores", "team_minigames", "team_control", "teams"}},
     {name = "Rules",
      items = {"last_place_double_roll", "always_duel", "random_bonus",
-              "improve_last_five_turns_bonus"}},
+              "improve_last_five_turns_bonus", "uniform_random_targets"}},
     {name = "Board",
      items = {"extra_spaces", "lucky_spaces", "reveal_hidden_blocks", "single_use_battle_spaces", "reverse_junctions"}},
     {name = "Minigames",
@@ -378,7 +379,7 @@ return {
               "balance_super_hard_cpu"}},
     {name = "Items",
      items = {"items_on_final_turn", "increase_item_game_variety", "random_item_shop_rank_and_phase",
-              "toad_shop_chance", "replace_wacky_watch", "uniform_random_targets"}},
+              "toad_shop_chance", "replace_wacky_watch"}},
     {name = "Chance Time",
      items = {"chance_time_fix", "random_chance_order", "chance_swap_instead_of_transfer", "chance_prize_replace"}},
     {name = "Quality of Life",
