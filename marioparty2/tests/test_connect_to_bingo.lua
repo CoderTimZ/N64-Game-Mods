@@ -99,7 +99,7 @@ M.tests = {
    run = function()
     t.wait(2)
     h.from_site(correction({items = {"MUSHROOM", "WARP_BLOCK", "BOO_BELL"}}))
-    t.eq(t.state().carry_three_items.items[1], {ITEM.MUSHROOM, ITEM.WARP_BLOCK, ITEM.BOO_BELL}, "P1's items")
+    t.eq(state_of("carry_three_items").items[1], {ITEM.MUSHROOM, ITEM.WARP_BLOCK, ITEM.BOO_BELL}, "P1's items")
   end},
 
   -- Corrections that aren't valid change nothing and send nothing (the ones that aren't messages at all log an

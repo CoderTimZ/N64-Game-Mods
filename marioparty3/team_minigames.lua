@@ -1,7 +1,7 @@
 -- 2 vs 2 minigames are team against team (see mp_lib's mp_team_minigames)
 local NAME = ...
 local game = require "marioparty3"
-local shared = require "mp_team_minigames"
+local shared = require "mp_lib.mp_team_minigames"
 
 local M = {}
 

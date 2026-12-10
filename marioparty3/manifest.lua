@@ -27,8 +27,8 @@ local function bonusName(id, label, who, default)
 end
 
 local function spaceRatio(id, name)
-  return {id = id .. "_space_ratio", name = name, type = "number", min = 0, max = 1, percent = true,
-          step = 0.01, default = 0,
+  return {id = id .. "_space_ratio", name = name, type = "number", min = 0, max = 100, percent = true,
+          step = 1, default = 0,
           description = "How much of the board's spaces (all a player can land on, the board's own " .. name ..
                         " included) should be " .. name .. ": Blue Spaces become them, up to this."}
 end
@@ -47,7 +47,7 @@ local prizeSettings = {}
 for k = 1, #PRIZES do prizeSettings[k] = prize(PRIZES[k]) end
 
 local function battleShare(id, place, default)
-  return {id = "battle_coins_" .. id, name = place, type = "number", min = 0, max = 1, percent = true, step = 0.01,
+  return {id = "battle_coins_" .. id, name = place, type = "number", min = 0, max = 100, percent = true, step = 1,
           default = default, description = "The share of the pot for " .. place .. " place."}
 end
 
@@ -90,7 +90,8 @@ local superstarsMinigames = {
 
 return {
   name = "Mario Party 3",
-  api = 2,
+  api = 3,
+  version = 1, -- (what other packages can rely on: see init.lua's header)
   games = {
     {md5 = "76A8BBC81BC2060EC99C9645867237CC"}, -- Mario Party 3 (U)
     {md5 = "F45CA74E738C2261D7A7303463120DCF"}, -- Mario Party 3 - Shiver Blossom Shore Fix (a PartyPlanner64 board)
@@ -209,10 +210,10 @@ return {
                    "column. They're chosen with the extra spaces, from the Blue Spaces left, and the hidden blocks " ..
                    "are never on one.",
      settings = {
-       {id = "lucky_space_ratio", name = "Lucky Spaces", type = "number", min = 0, max = 1, percent = true, step = 0.01,
-        default = 0.25, description = "The fraction of the board's Blue Spaces that become Lucky Spaces."},
-       {id = "lucky_space_item_chance", name = "Item Chance", type = "number", min = 0, max = 1, percent = true,
-        step = 0.001, default = 0.333,
+       {id = "lucky_space_ratio", name = "Lucky Spaces", type = "number", min = 0, max = 100, percent = true, step = 1,
+        default = 25, description = "The fraction of the board's Blue Spaces that become Lucky Spaces."},
+       {id = "lucky_space_item_chance", name = "Item Chance", type = "number", min = 0, max = 100, percent = true,
+        step = 0.1, default = 33.3,
         description = "The chance that a Lucky Space works as an Item Space instead of giving coins (0%: always " ..
                       "coins, 100%: always an item)."}}},
     {id = "reveal_hidden_blocks", name = "Reveal Hidden Blocks",
@@ -257,8 +258,8 @@ return {
     {id = "toad_shop_chance", name = "Toad's Shop Chance",
      description = "How likely a shop is to be Toad's rather than Baby Bowser's.",
      settings = {
-       {id = "toad_chance", name = "Chance", type = "number", min = 0, max = 1, percent = true, step = 0.01,
-        default = 0.5, description = "0% makes every shop Baby Bowser's, 100% every shop Toad's."}}},
+       {id = "toad_chance", name = "Chance", type = "number", min = 0, max = 100, percent = true, step = 1,
+        default = 50, description = "0% makes every shop Baby Bowser's, 100% every shop Toad's."}}},
     {id = "replace_wacky_watch", name = "No Early Wacky Watch",
      description = "A Wacky Watch a player gets while more than some turns remain, counting the current one, " ..
                    "becomes a Koopa Kard, Barter Box or Lucky Charm instead.",
@@ -309,7 +310,7 @@ return {
                    "coins, a place nobody finished in gives its share to the place above it, and what's left over " ..
                    "goes where the game puts a battle's leftover coins. Fractions adding up to more than 1 are an " ..
                    "error: then the game's own (0.7 and 0.3) are used.",
-     settings = {battleShare("1st", "1st", 0.7), battleShare("2nd", "2nd", 0.3), battleShare("3rd", "3rd", 0),
+     settings = {battleShare("1st", "1st", 70), battleShare("2nd", "2nd", 30), battleShare("3rd", "3rd", 0),
                  battleShare("4th", "4th", 0)}},
     {id = "chance_time_fix", on = true, name = "Chance Time with the Same Characters",
      description = "Chance Time picks two different players when two players are the same character (it picks by " ..

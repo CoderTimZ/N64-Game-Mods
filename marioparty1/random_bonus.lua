@@ -2,7 +2,7 @@
 local NAME = ...
 local mp = require "mp_lib"
 local game = require "marioparty1"
-local shared = require "mp_random_bonus"
+local shared = require "mp_lib.mp_random_bonus"
 
 local M = {}
 local SCENE, B = game.SCENE, game.BONUS
@@ -71,7 +71,7 @@ function M.stat(i, type)
 end
 
 local function bonus()
-  return state_of("mp_random_bonus").bonus
+  return state_of("mp_lib.mp_random_bonus").bonus
 end
 
 -- Every message is loaded by ID through func_8005B7E8(id), which reads it from ROM into a newly allocated buffer of

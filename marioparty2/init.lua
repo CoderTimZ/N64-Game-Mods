@@ -1,6 +1,18 @@
 -- Mario Party 2 (US): where the game keeps what the features use, the game's data, and its scenes. It
 -- registers the game with the shared mp_lib package (see its init.lua), whose mp_* modules have the features
 -- every Mario Party game has.
+--
+-- Its interface, what other packages (yours or someone else's) can rely on, is listed here: it only grows, and each
+-- time it does, the manifest's version goes up (a package that needs the addition requires
+-- {"marioparty2", version = N}). Everything else in it is the package's own, and can change.
+--   The game, as mp_lib has it (see mp_lib's init.lua): data, players, panels, SCENE, SCENE_NAMES, is_board_scene,
+--   is_score_scene, is_minigame_scene, last_character, temp_heap, RANDOM_BYTE_RETURN, name, add_player_items,
+--   override_items
+--   Spaces: SPACE, SPACE_NAMES, space(i), space_index(...), space_of(...), is_solid(type)
+--   Boards and items: BOARD, BOARD_KEYS, ITEM, ITEM_KEYS, items_of(i), items_full(i)
+--   Minigames: MINIGAME_TYPE, MINIGAME_TYPE_NAMES, MINIGAMES, MINIGAME, MINIGAME_KEYS, MINIGAME_NAMES,
+--   MINIGAME_NAMED, minigame_type(...), minigames_of(type), DUEL_MINIGAMES, ITEM_MINIGAMES
+--   Bonus stars: BONUS, BONUS_KEYS, bonus_stat(...)
 local mp = require "mp_lib"
 
 local M = {}
@@ -375,6 +387,6 @@ function M.override_items(i, names)
   return true
 end
 
-mp.register(M)
+mp.register(M, ...)
 
 return M

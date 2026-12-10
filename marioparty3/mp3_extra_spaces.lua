@@ -7,7 +7,7 @@
 local NAME = ...
 local mp = require "mp_lib"
 local game = require "marioparty3"
-local shared = require "mp_extra_spaces"
+local shared = require "mp_lib.mp_extra_spaces"
 
 local M = {}
 local SP, LUCKY, HIDDEN = game.SPACE, game.LUCKY, game.HIDDEN
@@ -81,7 +81,7 @@ end
 function M.get(i) return shared.get(i) end
 
 local function is_lucky(i)
-  return state_of("mp_extra_spaces").spaces[i + 1] == LUCKY
+  return state_of("mp_lib.mp_extra_spaces").spaces[i + 1] == LUCKY
 end
 
 -- --- Drawing ---

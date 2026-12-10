@@ -14,7 +14,7 @@ local ON = h.bingo{superstars_minigames = true}
 local WAITING = 2 -- (the feature's phase while the board waits for the results)
 local SET_MESSAGE = 0x8005B43C -- func_8005B43C(window, message): the roulette's entries get their names
 
-local function s() return t.state().superstars_minigames end
+local function s() return state_of("superstars_minigames") end
 
 local NAMES = {}
 for n, g in ipairs(superstars.GAMES) do NAMES[g[2]] = n end

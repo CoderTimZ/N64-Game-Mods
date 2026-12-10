@@ -65,7 +65,7 @@ M.tests = {
     t.eq(gold(), {}, "the gold spaces on the turn before the final one")
     data.currentTurn = data.totalTurns
     t.eq(gold(), blocks(), "the gold spaces on the final turn")
-    t.check(t.state().mp2_extra_spaces.gold_texture ~= 0, "no gold texture")
+    t.check(state_of("mp2_extra_spaces").gold_texture ~= 0, "no gold texture")
     -- (the blocks moved next to P1, for the screenshot)
     data.coinHiddenBlock, data.starHiddenBlock = near_p1()
     t.eq(gold(), blocks(), "the gold spaces near P1")

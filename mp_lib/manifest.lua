@@ -2,5 +2,6 @@
 -- their requires). A library: no games of its own, and no features or settings (each game's manifest has them).
 return {
   name = "mp_lib",
-  api = 2,
+  api = 3, -- (config_of)
+  version = 1, -- (what other packages can rely on: see init.lua's header)
 }

@@ -2,7 +2,7 @@
 local NAME = ...
 local mp = require "mp_lib"
 local game = require "marioparty2"
-local shared = require "mp_team_minigames"
+local shared = require "mp_lib.mp_team_minigames"
 
 local M = {}
 

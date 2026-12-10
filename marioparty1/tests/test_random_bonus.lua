@@ -43,7 +43,7 @@ M.tests = {
     h.set_stats(STATS)
     local messages = watch_bonus_messages()
     t.wait_until(function() return game.is_bonus_scene() end, "the bonus scene", 60)
-    local picked = state_of("mp_random_bonus").bonus
+    local picked = state_of("mp_lib.mp_random_bonus").bonus
     t.note("Picked ", t.show(picked))
     t.eq(#picked, 3, "the bonus stars picked")
     for _, b in ipairs({B.RED, B.BLUE, B.MUSHROOM}) do

@@ -61,7 +61,7 @@ M.tests = {
     for _, s in ipairs(lucky) do
       t.check(h.space_type(s) == SP.BLUE, "Lucky Space " .. s .. " isn't a Blue Space in the board's spaces")
     end
-    t.wait_until(function() return t.state().mp2_extra_spaces.lucky_texture ~= 0 end, "the Lucky Space texture", 60)
+    t.wait_until(function() return state_of("mp2_extra_spaces").lucky_texture ~= 0 end, "the Lucky Space texture", 60)
     -- (with the game's hidden blocks on, a block put on a Lucky Space moves off it)
     h.hidden_blocks_on()
     data.coinHiddenBlock = lucky[1]
@@ -110,7 +110,7 @@ M.tests = {
   -- The detailed results (Start, at the final results, with a human player: P2) have a Lucky Spaces column: its icon
   -- makes the icon group 14 sprites (0x80103EDC, a0; 13 without it). Right scrolls to it.
   {name = "lucky_spaces.results_column", config = {lucky_spaces = true}, state = "mp2/final_results", run = function()
-    local counts = t.state().lucky_spaces.counts
+    local counts = state_of("lucky_spaces").counts
     for k, n in ipairs({5, 2, 9, 0}) do counts[k] = n end
     t.eq(detailed_results(), 14, "the icon group's sprites")
     t.wait(60)

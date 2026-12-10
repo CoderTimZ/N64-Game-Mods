@@ -26,7 +26,7 @@ local S = state {
 
 -- The character set for player i (0..3), or -1
 function M.configured(i)
-  return mp.character_named(config["character_" .. (i + 1)])
+  return mp.character_named(mp.game_config()["character_" .. (i + 1)])
 end
 
 local function any_configured()

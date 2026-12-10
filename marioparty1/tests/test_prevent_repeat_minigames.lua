@@ -15,7 +15,7 @@ local function roulette()
   local landed = h.wait_landing()
   local entries = {}
   for k = 0, 4 do entries[k + 1] = data.minigameRoulette[k] end
-  local queue = state_of("mp_minigame_roulette").queues[tostring(game.MINIGAME_TYPE.FOUR_PLAYER)]
+  local queue = state_of("mp_lib.mp_minigame_roulette").queues[tostring(game.MINIGAME_TYPE.FOUR_PLAYER)]
   t.check(queue ~= nil, "no 4-player queue")
   return landed.game, entries, queue.cycles[1], queue.taken[1]
 end

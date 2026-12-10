@@ -1,5 +1,15 @@
 -- Mario Party (US): where the game keeps what the features use, the game's data, and its scenes. It registers the game with the
 -- shared mp_lib package (see its init.lua), whose mp_* modules have the features every Mario Party game has.
+--
+-- Its interface, what other packages (yours or someone else's) can rely on, is listed here: it only grows, and each
+-- time it does, the manifest's version goes up (a package that needs the addition requires
+-- {"marioparty1", version = N}). Everything else in it is the package's own, and can change.
+--   The game, as mp_lib has it (see mp_lib's init.lua): data, players, panels, SCENE, SCENE_NAMES, is_board_scene,
+--   is_score_scene, is_minigame_scene, last_character, temp_heap, RANDOM_BYTE_RETURN, name
+--   Spaces: SPACE, SPACE_NAMES, space(i), is_solid(type)
+--   Minigames: MINIGAME_TYPE, MINIGAME_TYPE_NAMES, MINIGAMES, MINIGAME, MINIGAME_KEYS, MINIGAME_NAMED,
+--   minigames_of(type)
+--   Bonus stars: BONUS, BONUS_KEYS, bonus_stat(...)
 local mp = require "mp_lib"
 
 local M = {}
@@ -276,6 +286,6 @@ end
 
 M.BLOCK = {PLUS = 0x00, MINUS = 0x01, SPEED = 0x02, SLOW = 0x03, WARP = 0x04, NORMAL = 0xFF}
 
-mp.register(M)
+mp.register(M, ...)
 
 return M

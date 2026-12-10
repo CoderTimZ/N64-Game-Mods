@@ -9,6 +9,12 @@
 -- A feature's module calls game.on_layout_known(NAME, M.start) in its setup: M.start() sets up its hooks once the
 -- layout is known. Its handlers get the layout with game.layout().
 
+-- Its interface, what other packages (yours or someone else's) can rely on, is listed here: it only grows, and each
+-- time it does, the manifest's version goes up (a package that needs the addition requires
+-- {"mariogolf64", version = N}). Everything else in it is the package's own, and can change.
+--   The game: layout(), clubs, players, shot, current_player(...), is_raining(...), time(...), PUTTER
+--   When things happen: on_layout_known(name, start), on_frame(...), on_state_loaded(...)
+
 local NAME = ...
 local M = {}
 

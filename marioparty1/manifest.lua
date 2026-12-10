@@ -34,8 +34,8 @@ local function bonusName(id, label, who, default)
 end
 
 local function spaceRatio(id, name)
-  return {id = id .. "_space_ratio", name = name, type = "number", min = 0, max = 1, percent = true,
-          step = 0.01, default = 0,
+  return {id = id .. "_space_ratio", name = name, type = "number", min = 0, max = 100, percent = true,
+          step = 1, default = 0,
           description = "How much of the board's spaces (all a player can land on, the board's own " .. name ..
                         " included) should be " .. name .. ": Blue Spaces become them, up to this."}
 end
@@ -56,7 +56,8 @@ local minigames = {
 
 return {
   name = "Mario Party",
-  api = 2,
+  api = 3,
+  version = 1, -- (what other packages can rely on: see init.lua's header)
   games = {
     {md5 = "8BC2712139FBF0C56C8EA835802C52DC"}, -- Mario Party (U)
     {name = "MarioParty"},                      -- ROM hacks of it, as custom boards

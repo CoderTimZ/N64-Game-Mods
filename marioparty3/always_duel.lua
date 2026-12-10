@@ -1,7 +1,7 @@
 -- A duel can happen on any turn (see mp_lib's mp_always_duel)
 local NAME = ...
 local game = require "marioparty3"
-local shared = require "mp_always_duel"
+local shared = require "mp_lib.mp_always_duel"
 
 local M = {}
 

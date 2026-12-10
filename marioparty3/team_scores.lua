@@ -4,9 +4,9 @@
 local NAME = ...
 local mp = require "mp_lib"
 local game = require "marioparty3"
-local shared = require "mp_team_scores"
-local duels = require "mp_team_duels"
-local battles = require "mp_team_battles"
+local shared = require "mp_lib.mp_team_scores"
+local duels = require "mp_lib.mp_team_duels"
+local battles = require "mp_lib.mp_team_battles"
 
 local M = {}
 local SCENE = game.SCENE

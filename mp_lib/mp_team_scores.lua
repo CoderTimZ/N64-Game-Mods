@@ -81,7 +81,7 @@ local function signed(v) return v >= 0x80000000 and v - 0x100000000 or v end
 
 -- The bonus stars given at the end of the game (bonus star types): random_bonus's picks, or the game's own
 function M.bonus_types()
-  local picked = config.random_bonus and state_of("mp_random_bonus")
+  local picked = mp.game_config().random_bonus and state_of("mp_random_bonus")
   if picked and #picked.bonus >= 3 then return {picked.bonus[1], picked.bonus[2], picked.bonus[3]} end
   local B = mp.game().BONUS
   return {B.MINIGAME, B.COIN, B.HAPPENING}

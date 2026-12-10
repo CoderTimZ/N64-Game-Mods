@@ -58,7 +58,7 @@ M.tests = {
   {name = "lucky_spaces.results_column", config = {lucky_spaces = true}, state = "mp3/end/final_results",
    seconds = 20, run = function()
     local counts = {2, 0, 5, 1}
-    t.state().marioparty3.lucky_counts = counts
+    state_of("marioparty3").lucky_counts = counts
     local r = detailed_results()
     t.eq(r.descriptions[5] and r.descriptions[5]:find("Lucky Spaces", 1, true) ~= nil, true,
          "column 5's description (" .. tostring(r.descriptions[5]) .. ") names Lucky Spaces")
@@ -87,7 +87,7 @@ M.tests = {
     for _, s in ipairs(lucky) do
       t.check(h.space_type(s) == SP.BLUE, "Lucky Space " .. s .. " isn't a Blue Space in the board's spaces")
     end
-    local cs = t.state().mp3_extra_spaces
+    local cs = state_of("mp3_extra_spaces")
     t.wait_until(function() return cs.lucky_texture ~= 0 and cs.space_lists[LUCKY + 1] ~= nil end, "the drawing", 60)
     t.eq(#cs.space_lists[LUCKY + 1], #lucky, "the Lucky Spaces drawn")
     for _, s in ipairs({data.itemHiddenBlock, data.coinHiddenBlock, data.starHiddenBlock}) do

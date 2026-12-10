@@ -6,6 +6,19 @@
 -- replaced), so the features check that the main code is the US version's (M.is_us()): on other versions the scene
 -- tests are all false (M.scene() is -1), which keeps every feature's hooks from doing anything, and a warning says so
 -- when the game boots. (widescreen checks its own CRC-32 of the main code.)
+--
+-- Its interface, what other packages (yours or someone else's) can rely on, is listed here: it only grows, and each
+-- time it does, the manifest's version goes up (a package that needs the addition requires
+-- {"marioparty3", version = N}). Everything else in it is the package's own, and can change.
+--   The game, as mp_lib has it (see mp_lib's init.lua): data, players, panels, SCENE, SCENE_NAMES, is_board_scene,
+--   is_score_scene, is_minigame_scene, is_known_version, last_character, temp_heap, RANDOM_BYTE_RETURN,
+--   add_player_items, override_items
+--   The version and the board: is_us(), scene(), is_party_board_scene(...), custom_board(...), remaining_turns()
+--   Spaces: SPACE, space(i), is_solid(type)
+--   Items: ITEM, ITEM_KEYS, is_rare(item), is_common(item)
+--   Minigames: MINIGAME_TYPE, MINIGAME_TYPE_NAMES, MINIGAMES, MINIGAME, MINIGAME_KEYS, MINIGAME_NAMED,
+--   minigame_type(...), minigames_of(type)
+--   Bonus stars: BONUS, BONUS_KEYS, bonus_stat(...)
 local mp = require "mp_lib"
 
 local M = {}
@@ -719,6 +732,6 @@ function M.new_game(scene)
   S.lucky_counts = {0, 0, 0, 0}
 end
 
-mp.register(M)
+mp.register(M, ...)
 
 return M

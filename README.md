@@ -40,8 +40,9 @@ Most features are off until you turn them on, so the games play as normal. Some 
 
 RMG installs and updates the Game Mods itself: there's nothing to download by hand. If its "check for Game Mods
 updates" setting is on, RMG checks this repository's latest release when it starts (at most once an hour), and asks
-before installing a new one. The Game Mods dialog also has a "Check for updates" button. RMG installs them into a
-`DownloadedGameMods` folder in its data folder (in a portable RMG, `Data\DownloadedGameMods`).
+before installing a new one. The Game Mods dialog also has a "Check for updates" button. RMG installs them into an
+`N64GameMods` folder in its data folder (in a portable RMG, `Data\N64GameMods`), and replaces that folder whole with
+each update.
 
 ## Settings
 
@@ -59,19 +60,31 @@ never changed. Only one machine talks to the bingo site, for everyone.
 
 ## Developing
 
-To work on the Game Mods, clone this repository as the `GameMods` folder in RMG's data folder (in a portable RMG,
-`Data\GameMods`):
+To work on the Game Mods, clone this repository anywhere, and copy its packages and `lib` into RMG's `N64GameMods`
+folder (in its data folder; in a portable RMG, `Data\N64GameMods`) after each change, as a development build: with a
+`mods.json` whose version isn't a release's, such as
 
-```sh
-git clone https://github.com/CoderTimZ/N64-Game-Mods.git GameMods
+```json
+{"version": "dev", "commit": "...", "api": 2}
 ```
 
-Edit the packages, then restart the game to run your changes. RMG looks for packages in three folders, in this order:
+RMG doesn't check for updates on its own while `N64GameMods` holds a development build, so a release doesn't replace
+it without asking (installing one from the Game Mods dialog does replace the whole folder: don't clone into it).
+Restart the game to run your changes.
 
-1. The user `GameMods` folder in RMG's data folder (a portable RMG's `Data\GameMods`). A package here hides the same
-   package downloaded.
-2. `DownloadedGameMods`, where RMG installs the releases.
-3. The `Data\GameMods` folder of RMG's installation (normally empty).
+RMG looks for packages in two folders in its data folder:
+
+1. `N64GameMods`: this repository's packages, as a release or a development build. RMG updates it.
+2. `UserGameMods`: everyone else's packages. RMG never changes it.
+
+A package's id is its folder's name (what `require` and a manifest's `requires` use), so it must be unique across both
+folders: a second folder of the same name is skipped, with an error in the log.
+
+Every package for a game runs together, yours next to this repository's. A module's `require "x"` finds its own
+package's `x.lua`, else the module named `x` in full (`marioparty3`, `mp_lib.mp_extra_spaces`); its `config` is its own package's settings, and
+`config_of("<id>")` is another package's.
+[Writing a package of your own](docs/writing-a-package.md) explains how to add features next to this repository's, and
+`samples/sample_mp3` is a small one (the tests run it with Mario Party 3's; releases don't have it).
 
 Each game's package has a `manifest.lua` (its name, the games it's for, and its features and settings), an `init.lua`,
 a `.lua` module for each feature, an `assets` folder and a `tests` folder. The scripts' API is documented at the top of

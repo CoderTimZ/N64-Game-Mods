@@ -2,8 +2,9 @@
 -- package's mp_* modules.
 --
 -- A game's package (marioparty1, marioparty2, marioparty3) lists this package in its manifest's requires
--- ("mp_lib"), and its init.lua registers the game as it loads, with mp.register(game), where game is its own
--- module table (the game's addresses and data). This package's code then reads the game through it. Its fields:
+-- ("mp_lib"), and its init.lua registers the game as it loads, with mp.register(game, ...), where game is its own
+-- module table (the game's addresses and data) and ... its module's name (the package's folder). This package's code
+-- then reads the game through it, and the game's settings (below) with config_of(that folder). Its fields:
 --
 --   game.data            globals{} view: currentScene, currentTurn, totalTurns, currentPlayerIndex, currentBoard,
 --                        spaceCount, spaces (the space array's address), and what the game's features need (Chance
@@ -33,6 +34,11 @@
 --                                       character's team
 --   connect_to_bingo, bingo_url         (a feature and its text setting; the manifest's server = "bingo_url")
 --   character_1 .. character_4          (the configured_characters feature's, choices "Any" or CHARACTER_NAMES)
+--
+-- Its interface, what other packages (yours or someone else's) can rely on: the API below and what it asks of a game
+-- (above). It only grows, and each time it does, the manifest's version goes up (a package that needs the addition
+-- requires {"mp_lib", version = N}). The shared mp_* modules' own APIs are for this repository's game packages,
+-- and can change with them.
 --
 -- The API (mp = require "mp_lib"):
 --   Data:     mp.CHARACTER (by name: MARIO = 0 ...; UNDEFINED = -1), mp.CHARACTER_NAMES[c] ("Mario"), mp.CHARACTER_KEYS[c]
@@ -321,13 +327,16 @@ end
 
 -- --- The game ---
 
-local game -- (the game's package's init module: see mp.register)
+local game, game_package -- (the game's package's init module, and its folder: see mp.register)
 
-function M.register(g)
-  game = g
+function M.register(g, package)
+  game, game_package = g, package
 end
 
 function M.game() return game end
+
+-- The game package's settings (mp_lib has none of its own: config, here, would be mp_lib's)
+function M.game_config() return config_of(game_package) end
 
 -- Whether the game's code is the version its package is for: a package that matches every ROM with the game's name
 -- (Mario Party 3's, for custom boards) registers game.is_known_version(), and on other versions the shared features do
@@ -367,7 +376,7 @@ local TEAMS = {["Red Team"] = M.RED_TEAM, ["Blue Team"] = M.BLUE_TEAM}
 function M.team(i)
   local c = game.players[i].character
   local name = c >= 0 and c <= 7 and M.CHARACTER_NAMES[c]
-  return name and TEAMS[config["team_" .. name:lower()]] or -1 - i
+  return name and TEAMS[M.game_config()["team_" .. name:lower()]] or -1 - i
 end
 
 -- The players on a player's team (themself included), and their teammates, in order
@@ -473,7 +482,8 @@ end
 -- Whether Connect to Bingo is on, with an address. The bingo features need it: without it they do nothing (no cards,
 -- no Superstars minigames), even with cards kept in a save state from a connected game.
 function M.bingo_on()
-  return config.connect_to_bingo == true and (config.bingo_url or "") ~= ""
+  local c = M.game_config()
+  return c.connect_to_bingo == true and (c.bingo_url or "") ~= ""
 end
 
 -- A message for the bingo page (a table, sent as JSON). In netplay only the host
@@ -634,7 +644,7 @@ function M.override_player(message)
   p.coins = o.coins
   p.stars = o.stars
   if p.maxCoins < p.coins then p.maxCoins = p.coins end
-  if config.team_scores then
+  if M.game_config().team_scores then
     for _, j in ipairs(M.teammates(i)) do
       local t = game.players[j]
       t.coins = p.coins
@@ -679,7 +689,7 @@ function M.turn_frame()
   local turn = d.currentTurn + d.currentPlayerIndex / 4
   if turn == S.current_player_turn then return end
   S.current_player_turn = turn
-  if config.save_state_before_each_player_turn and d.currentPlayerIndex < 4 then
+  if M.game_config().save_state_before_each_player_turn and d.currentPlayerIndex < 4 then
     emu.save_state(d.currentPlayerIndex + 1)
   end
   M.send_message({type = "turn", currentTurn = turn, totalTurns = d.totalTurns})

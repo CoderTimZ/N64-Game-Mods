@@ -60,7 +60,7 @@ end
 -- The overlays loaded with their changes made, as the feature has them ({address = overlay}), and checks each has its
 -- changed words as the patch has them
 local function check_overlays()
-  local s = t.state().widescreen
+  local s = state_of("widescreen")
   local checked = {}
   for address, n in pairs(s.changed_overlays) do
     if n >= 0 then
@@ -79,7 +79,7 @@ M.tests = {
   -- At the title screen: the main code is recognized and changed, and the title's overlay too
   {name = "widescreen.boot", config = {widescreen = true}, frames = 60 * 60 * 2, seconds = 60, run = function()
     boot()
-    local s = t.state().widescreen
+    local s = state_of("widescreen")
     t.check(s.main_changed, "the main code wasn't recognized as the US ROM's")
     local made, total = changes_made(T.PATCH_FOR[T.MAIN])
     t.note("Main code: ", made, " of ", total, " changes made")
@@ -102,7 +102,7 @@ M.tests = {
     test.reset()
     require("mp3_states").make({"mp3/castle", "mp3/setup", "mp3/characters", "mp3/settings_ok", "mp3/chilly/opening"})
     h.steps("mash:A:board w30")
-    t.check(t.state().widescreen.main_changed, "the main code wasn't changed")
+    t.check(state_of("widescreen").main_changed, "the main code wasn't changed")
     local checked = check_overlays()
     t.note("Overlays changed: ", table.concat(checked, " "))
     local board_code = false

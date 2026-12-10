@@ -19,8 +19,8 @@ if (-not (Test-Path "$From\RMG.exe")) { throw "No RMG.exe in $From" }
 New-Item -ItemType Directory -Force $To | Out-Null
 
 # The binaries and RMG's own data (not a player's: a build has none of theirs but what this skips)
-robocopy $From $To /E /XJ /XD "$From\Config" "$From\Save" "$From\Screenshots" "$From\Cache" "$From\Data\GameMods" `
-    "$From\Data\DownloadedGameMods" "$From\TestStates" /XF *.json mupen64plus.cfg *.dmp /NFL /NDL /NJH /NJS /NP | Out-Null
+robocopy $From $To /E /XJ /XD "$From\Config" "$From\Save" "$From\Screenshots" "$From\Cache" "$From\Data\N64GameMods" `
+    "$From\Data\UserGameMods" "$From\Data\GameMods" "$From\Data\DownloadedGameMods" "$From\TestStates" /XF *.json mupen64plus.cfg *.dmp /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE)" }
 Set-Content -Path "$To\portable.txt" -Value "" -Encoding ascii
 foreach ($d in "Config", "TestStates", "Screenshots", "Save") { New-Item -ItemType Directory -Force "$To\$d" | Out-Null }

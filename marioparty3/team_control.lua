@@ -1,7 +1,7 @@
 -- A human's controller plays for their computer teammates (mp_lib's mp_team_control), except in the game setup
 -- and the final results
 local game = require "marioparty3"
-local shared = require "mp_team_control"
+local shared = require "mp_lib.mp_team_control"
 
 local M = {}
 

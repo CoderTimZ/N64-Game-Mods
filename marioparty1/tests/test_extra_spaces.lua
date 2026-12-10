@@ -13,8 +13,8 @@ local SLOT_9 = "Save/State/Mario Party (U) [!]-8BC27121.st9"
 
 -- The board's spaces once the custom ones are assigned (the spaces' first render, after the state loads)
 local function extras()
-  t.wait_until(function() return #t.state().mp_extra_spaces.spaces == data.spaceCount end, "the extra spaces", 60)
-  return t.state().mp_extra_spaces.spaces
+  t.wait_until(function() return #state_of("mp_lib.mp_extra_spaces").spaces == data.spaceCount end, "the extra spaces", 60)
+  return state_of("mp_lib.mp_extra_spaces").spaces
 end
 
 -- How many of the board's solid spaces each type has, and how many solid spaces there are
@@ -81,7 +81,7 @@ M.tests = {
     t.load_state(SLOT_9)
     t.wait(2)
     t.eq(players[3].maxCoins, marker, "the marker in slot 9 (made in this run)")
-    t.eq(t.show(t.state().mp_extra_spaces.spaces), saved, "the extra spaces after loading the state")
+    t.eq(t.show(state_of("mp_lib.mp_extra_spaces").spaces), saved, "the extra spaces after loading the state")
     t.eq(board_types(), types, "the board's spaces after loading the state")
   end},
 

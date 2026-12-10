@@ -33,7 +33,7 @@ local function placements(score)
   local placed, seen = {}, {}
   test.on_exec(0x8005A07C, function()
     if data.currentScene ~= SCENE.FINAL_RESULTS then return end
-    local i = state_of("mp_bingo_ranking").ranked
+    local i = state_of("mp_lib.mp_bingo_ranking").ranked
     if i > 3 then return end
     local ahead = 0
     for q = 0, 3 do

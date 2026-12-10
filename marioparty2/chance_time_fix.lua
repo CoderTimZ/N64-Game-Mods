@@ -1,7 +1,7 @@
 -- Chance Time picks two different players when two are the same character (see mp_lib's mp_chance_time_fix)
 local NAME = ...
 require "marioparty2"
-local shared = require "mp_chance_time_fix"
+local shared = require "mp_lib.mp_chance_time_fix"
 
 local M = {}
 

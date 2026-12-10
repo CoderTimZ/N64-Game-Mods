@@ -1,6 +1,6 @@
 -- The player in last place rolls twice (see mp_lib's mp_last_place_double_roll)
 require "marioparty2"
-local shared = require "mp_last_place_double_roll"
+local shared = require "mp_lib.mp_last_place_double_roll"
 
 local M = {}
 

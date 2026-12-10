@@ -4,7 +4,7 @@
 -- own, and the hidden blocks, kept off Lucky Spaces and drawn gold on the last turns (reveal_hidden_blocks).
 local mp = require "mp_lib"
 local game = require "marioparty2"
-local shared = require "mp_extra_spaces"
+local shared = require "mp_lib.mp_extra_spaces"
 
 local M = {}
 local SP, LUCKY, HIDDEN = game.SPACE, game.LUCKY, game.HIDDEN
@@ -78,7 +78,7 @@ end
 
 -- Whether space i is a Lucky Space
 function M.is_lucky(i)
-  return i >= 0 and state_of("mp_extra_spaces").spaces[i + 1] == LUCKY
+  return i >= 0 and state_of("mp_lib.mp_extra_spaces").spaces[i + 1] == LUCKY
 end
 
 -- Finish making the temp heap
@@ -184,7 +184,7 @@ function M.space_type()
   local i = gpr.s2
   if revealed(i) then
     gpr.v0 = HIDDEN
-  elseif state_of("mp_extra_spaces").spaces[i + 1] == LUCKY then
+  elseif state_of("mp_lib.mp_extra_spaces").spaces[i + 1] == LUCKY then
     gpr.v0 = LUCKY
   end
 end

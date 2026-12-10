@@ -8,7 +8,7 @@ local M = {}
 local data, game = h.data, h.game
 local HIDDEN = game.HIDDEN
 
-local function cs() return t.state().mp3_extra_spaces end
+local function cs() return state_of("mp3_extra_spaces") end
 
 -- (the spaces' first render after the state loads: the extra spaces are assigned, and the hidden blocks placed)
 local function rendered()

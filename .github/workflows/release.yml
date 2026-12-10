@@ -3,8 +3,8 @@ name: Game Mods
 on: [push, pull_request]
 
 jobs:
-  # Every push and pull request: every .lua file compiles, and every manifest loads and declares its API (with the
-  # repository's default, read-only token)
+  # Every push and pull request: every .lua file compiles, and every manifest (the samples' too) loads and declares its
+  # API (with the repository's default, read-only token)
   check:
     runs-on: ubuntu-24.04
     outputs:
@@ -19,6 +19,7 @@ jobs:
         id: check
         run: |
           find . -name '*.lua' -not -path './.git/*' -print0 | xargs -0 -n 50 luac5.4 -p
+          lua5.4 tools/check.lua samples/*/manifest.lua > /dev/null
           api=$(lua5.4 tools/check.lua */manifest.lua)
           echo "api=$api" >> "$GITHUB_OUTPUT"
 

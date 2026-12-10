@@ -136,8 +136,8 @@ end
 -- The extra spaces' types ({[space + 1] = type}), once they're assigned (the spaces' first render, after the state
 -- loads)
 function M.extra_spaces()
-  t.wait_until(function() return #t.state().mp_extra_spaces.spaces == data.spaceCount end, "the extra spaces", 60)
-  return t.state().mp_extra_spaces.spaces
+  t.wait_until(function() return #state_of("mp_lib.mp_extra_spaces").spaces == data.spaceCount end, "the extra spaces", 60)
+  return state_of("mp_lib.mp_extra_spaces").spaces
 end
 
 -- Spaces of a type a player can be moved one step onto (not first in their chain), in chain order

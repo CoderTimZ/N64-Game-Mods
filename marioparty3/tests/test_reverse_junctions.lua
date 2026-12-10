@@ -121,7 +121,7 @@ end
 
 -- The feature's memory of the step that walked P1 onto the junction, as a forward step onto it leaves it
 local function walked_onto(j)
-  t.state().reverse_junctions.walked_onto[1] = {j.chain, j.index - 1, j.chain, j.index}
+  state_of("reverse_junctions").walked_onto[1] = {j.chain, j.index - 1, j.chain, j.index}
 end
 
 -- Not asked: P1 goes back the way they came (the space before the junction in its chain)

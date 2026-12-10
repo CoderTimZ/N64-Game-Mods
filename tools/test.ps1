@@ -1,4 +1,4 @@
-# Runs Game Mods tests (see lib\test.lua) in the test RMG (tools\test-setup.ps1 makes it), and prints each result.
+﻿# Runs Game Mods tests (see lib\test.lua) in the test RMG (tools\test-setup.ps1 makes it), and prints each result.
 #
 #   tools\test.ps1 mp3 lucky_spaces            # a feature's tests
 #   tools\test.ps1 mp3 lucky_spaces.lands       # one test
@@ -47,6 +47,17 @@ $beat = "$serve\heartbeat"
 $infoFile = "$serve\server.json"
 $started = Get-Date
 
+# The test RMG's title bar names the test that's running (for watching or recording a run)
+Add-Type -Namespace TestRmg -Name Win32 -MemberDefinition @"
+[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern bool SetWindowText(IntPtr hWnd, string text);
+"@
+function Set-RmgTitle($process, [string]$text) {
+    try {
+        $process.Refresh()
+        if ($process.MainWindowHandle -ne [IntPtr]::Zero) { [TestRmg.Win32]::SetWindowText($process.MainWindowHandle, $text) | Out-Null }
+    } catch { }
+}
+
 function Get-Server {
     if (-not (Test-Path $infoFile)) { return $null }
     $info = Get-Content $infoFile -Raw | ConvertFrom-Json
@@ -74,7 +85,8 @@ function Start-Server([string]$romKey, [string[]]$names) {
     $env:N64TEST_LOG = $log
     $env:N64TEST_SERVE = $serve
     $env:N64TEST_HEARTBEAT = $beat
-    $env:N64TEST_GAME_MODS = $repo
+    # (the packages as they are here, and the samples: packages of other people's, which run with this repository's)
+    $env:N64TEST_GAME_MODS = "$repo;$repo\samples"
     $window = if ($Show) { "normal" } else { "minimized" }
     $env:N64TEST_WINDOW = $window
     $psi = New-Object Diagnostics.ProcessStartInfo
@@ -155,6 +167,7 @@ function Invoke-Tests([string]$romKey, [string[]]$names) {
                 Write-Host "$($queue.Count) tests"
             } elseif ($line -match '^START (.*)$') {
                 $current = $Matches[1]
+                Set-RmgTitle $server.process "$($Game.ToUpper()) test: $current"
             } elseif ($line -match '^PASS (\S+) \((\d+) frames, ([\d.]+) s\)') {
                 $done[$Matches[1]] = "PASS"; $current = $null; $aborts = 0
                 Write-Host ("PASS  {0}  {1} s" -f $Matches[1], $Matches[3]) -ForegroundColor Green

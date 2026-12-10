@@ -1,7 +1,7 @@
 -- How fast the board map scrolls (see mp_lib's mp_map_scroll_speed)
 local NAME = ...
 local game = require "marioparty3"
-local shared = require "mp_map_scroll_speed"
+local shared = require "mp_lib.mp_map_scroll_speed"
 
 local M = {}
 

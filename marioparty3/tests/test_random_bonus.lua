@@ -38,7 +38,7 @@ M.tests = {
     set_stats()
     wait_award(loaded, 3, 3200)
     t.screenshot("the third bonus star")
-    local bonus = state_of("mp_random_bonus").bonus
+    local bonus = state_of("mp_lib.mp_random_bonus").bonus
     t.eq(#bonus, 3, "bonus stars picked")
     local picked = {}
     for _, b in ipairs(bonus) do picked[b] = true end
@@ -74,7 +74,7 @@ M.tests = {
     set_stats()
     wait_award(loaded, 1, 2400)
     t.screenshot("the first bonus star")
-    t.check(#state_of("mp_random_bonus").bonus < 3, "bonus stars were picked")
+    t.check(#state_of("mp_lib.mp_random_bonus").bonus < 3, "bonus stars were picked")
     local text = loaded[AWARDS[1]]
     t.note("0x1403: ", text)
     t.check(text:find("Mini-Game", 1, true) and not text:find("Blue Star", 1, true),

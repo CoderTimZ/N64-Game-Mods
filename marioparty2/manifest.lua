@@ -28,8 +28,8 @@ local function bonusName(id, label, who, default)
 end
 
 local function spaceRatio(id, name)
-  return {id = id .. "_space_ratio", name = name, type = "number", min = 0, max = 1, percent = true,
-          step = 0.01, default = 0,
+  return {id = id .. "_space_ratio", name = name, type = "number", min = 0, max = 100, percent = true,
+          step = 1, default = 0,
           description = "How much of the board's spaces (all a player can land on, the board's own " .. name ..
                         " included) should be " .. name .. ": Blue Spaces become them, up to this."}
 end
@@ -57,7 +57,8 @@ local itemAndDuelMinigames = {
 
 return {
   name = "Mario Party 2",
-  api = 2,
+  api = 3,
+  version = 1, -- (what other packages can rely on: see init.lua's header)
   games = {
     {md5 = "04840612A35ECE222AFDB2DFBF926409"}, -- Mario Party 2 (U)
     {name = "MarioParty2"},                     -- (custom boards and other hacks: see above)
@@ -154,10 +155,10 @@ return {
                    "Spaces column. They're chosen with the extra spaces, from the Blue Spaces those leave, and stay " ..
                    "for the whole game. The hidden blocks are kept off them.",
      settings = {
-       {id = "lucky_space_ratio", name = "Lucky Spaces", type = "number", min = 0, max = 1, percent = true, step = 0.01,
-        default = 0.25, description = "How many of the board's Blue Spaces become Lucky Spaces: 25% is a quarter."},
-       {id = "lucky_space_item_chance", name = "Item Chance", type = "number", min = 0, max = 1, percent = true,
-        step = 0.01, default = 0.5,
+       {id = "lucky_space_ratio", name = "Lucky Spaces", type = "number", min = 0, max = 100, percent = true, step = 1,
+        default = 25, description = "How many of the board's Blue Spaces become Lucky Spaces: 25% is a quarter."},
+       {id = "lucky_space_item_chance", name = "Item Chance", type = "number", min = 0, max = 100, percent = true,
+        step = 1, default = 50,
         description = "The chance that a Lucky Space gives an item instead of coins: 0% always gives coins, " ..
                       "100% always an item (when the player has room for one)."}}},
     {id = "reveal_hidden_blocks", name = "Reveal Hidden Blocks",

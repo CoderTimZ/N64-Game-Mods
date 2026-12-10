@@ -2,7 +2,7 @@
 local NAME = ...
 local mp = require "mp_lib"
 require "marioparty2"
-local shared = require "mp_map_scroll_speed"
+local shared = require "mp_lib.mp_map_scroll_speed"
 
 local M = {}
 

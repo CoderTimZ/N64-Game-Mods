@@ -8,7 +8,7 @@ local M = {}
 
 local players, ITEM = h.players, h.ITEM
 
-local function items_of(i) return t.state().carry_three_items.items[i + 1] end
+local function items_of(i) return state_of("carry_three_items").items[i + 1] end
 
 local function names(list)
   local out = {}

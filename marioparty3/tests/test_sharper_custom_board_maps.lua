@@ -31,7 +31,7 @@ M.states = {
   end},
 }
 
-local function maps() return t.state().sharper_custom_board_maps end
+local function maps() return state_of("sharper_custom_board_maps") end
 
 -- P1 (made human) opens the zoomed-out map with Z as their turn starts (before(): just before Z), and it's shown a
 -- second

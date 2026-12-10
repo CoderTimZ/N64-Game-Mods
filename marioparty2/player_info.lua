@@ -3,7 +3,7 @@
 -- add_player_items).
 local mp = require "mp_lib"
 local game = require "marioparty2"
-local shared = require "mp_player_info"
+local shared = require "mp_lib.mp_player_info"
 
 local M = {}
 

@@ -6,7 +6,7 @@ local M = {}
 
 local data, game = h.data, h.game
 
-local function counter() return t.state().turn_counter end
+local function counter() return state_of("turn_counter") end
 
 -- (the counter is up: made, and not being made again)
 local function counter_up()
