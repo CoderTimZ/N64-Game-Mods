@@ -107,8 +107,9 @@ time a test needs one.
 .\tools\test.ps1 mp3                         # a game's tests
 ```
 
-The test RMG stays open, minimized, between runs, so a run starts at once with the scripts as they are on disk. The
-comments at the top of the scripts list their parameters.
+The test RMG runs minimized and quits when the run ends. With `-Keep` it stays open for the next run, which then starts
+at once with the scripts as they are on disk: handy for editing a test and running it again. The comments at the top of
+the scripts list their parameters.
 
 ### API version
 

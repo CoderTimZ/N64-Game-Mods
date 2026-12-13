@@ -4,10 +4,12 @@
 #   tools\test.ps1 mp3 lucky_spaces.lands       # one test
 #   tools\test.ps1 mp3                          # all of a game's tests
 #   tools\test.ps1 mp3 "lucky*" -Show           # watch them (the window isn't minimized)
+#   tools\test.ps1 mp3 lucky_spaces -Keep       # edit, run again, edit...: the test RMG stays open
 #
-# The game: mp1, mp2, mp3 or mg64 (its ROM is tests.local.json's). The test RMG stays open between runs (minimized,
-# waiting for the next tests, its game slowed to about 10 frames a second), so the next run starts at once and runs the
-# packages as they are now: it quits after 30 idle minutes, or with -Quit. It never takes the focus from you.
+# The game: mp1, mp2, mp3 or mg64 (its ROM is tests.local.json's). The test RMG starts minimized and never takes the
+# focus from you, and it quits when the run ends. With -Keep it stays open instead (minimized, its game slowed to about
+# 10 frames a second), so the next run starts at once (no 4 s RMG start) with the packages as they are then: it quits
+# after 30 idle minutes, or at the end of the next run without -Keep.
 #
 # A test that fails has a screenshot at the failure. If the emulator stops responding (no heartbeat for 5 s), or quits,
 # the test that was running fails, and the others go on in a new RMG.
@@ -15,11 +17,12 @@ param(
     [Parameter(Mandatory = $true, Position = 0)][ValidateSet("mp1", "mp2", "mp3", "mg64")][string]$Game,
     [Parameter(Position = 1, ValueFromRemainingArguments = $true)][string[]]$Tests = @(),
     [switch]$Show,          # the window isn't minimized
-    [switch]$Quit,          # the test RMG quits afterwards
+    [switch]$Keep,          # the test RMG stays open afterwards, for the next run
     [switch]$Restart,       # a new test RMG (the old one quits first)
     [switch]$Notes,         # print the tests' notes too
     [string]$Arg = "",      # an argument for the tests (N64TEST_ARG)
     [string]$Rmg = "",      # another test RMG's folder (a copy of tests.local.json's), to run tests alongside it
+    [string]$GameMods = "", # more folders of packages for the test RMG (";" between them): their tests run too
     [int]$HangSeconds = 5   # no heartbeat for this long: the emulator hung
 )
 $ErrorActionPreference = "Stop"
@@ -87,6 +90,7 @@ function Start-Server([string]$romKey, [string[]]$names) {
     $env:N64TEST_HEARTBEAT = $beat
     # (the packages as they are here, and the samples: packages of other people's, which run with this repository's)
     $env:N64TEST_GAME_MODS = "$repo;$repo\samples"
+    if ($GameMods) { $env:N64TEST_GAME_MODS += ";$GameMods" }
     $window = if ($Show) { "normal" } else { "minimized" }
     $env:N64TEST_WINDOW = $window
     $psi = New-Object Diagnostics.ProcessStartInfo
@@ -254,21 +258,25 @@ function Invoke-Tests([string]$romKey, [string[]]$names) {
 
 $script:results = @{}
 if (Test-Path "$rmg\Screenshots") { Get-ChildItem "$rmg\Screenshots" -File | Remove-Item -ErrorAction SilentlyContinue }
-$pending = @{ $Game = $Tests }
-$ran = @{}
-while ($pending.Count -gt 0) {
-    $romKey = @($pending.Keys)[0]
-    $names = $pending[$romKey]
-    $pending.Remove($romKey)
-    if ($ran[$romKey]) { continue }
-    $ran[$romKey] = $true
-    $more = Invoke-Tests $romKey $names
-    foreach ($k in $more.Keys) {
-        if (-not $settings.roms.$k) { foreach ($n in $more[$k]) { $script:results[$n] = "FAIL"; Write-Host "FAIL  ${n}: no ROM $k in tests.local.json" -ForegroundColor Red } }
-        else { $pending[$k] = @($more[$k]) }
+# (the test RMG quits at the end, even after an error or Ctrl+C, unless -Keep)
+try {
+    $pending = @{ $Game = $Tests }
+    $ran = @{}
+    while ($pending.Count -gt 0) {
+        $romKey = @($pending.Keys)[0]
+        $names = $pending[$romKey]
+        $pending.Remove($romKey)
+        if ($ran[$romKey]) { continue }
+        $ran[$romKey] = $true
+        $more = Invoke-Tests $romKey $names
+        foreach ($k in $more.Keys) {
+            if (-not $settings.roms.$k) { foreach ($n in $more[$k]) { $script:results[$n] = "FAIL"; Write-Host "FAIL  ${n}: no ROM $k in tests.local.json" -ForegroundColor Red } }
+            else { $pending[$k] = @($more[$k]) }
+        }
     }
+} finally {
+    if (-not $Keep) { Stop-Server (Get-Server) }
 }
-if ($Quit) { Stop-Server (Get-Server) }
 
 $passed = @($script:results.Values | Where-Object { $_ -eq "PASS" }).Count
 $failed = @($script:results.Values | Where-Object { $_ -eq "FAIL" }).Count
