@@ -5,14 +5,16 @@
 --
 -- Lua has one table for both: a table whose keys are 1..n is an array (an empty table too), any other an object.
 -- json.object(t) marks a table as an object, for an empty one (decode makes plain tables, which a script can keep in
--- its state: an empty object comes back as an empty array). json.null stands for null.
+-- its state: an empty object comes back as an empty array). json.object(t, first) also names keys to write first, in
+-- that order, before the rest (still sorted): json.object({text = "hi", f = 9}, {"f"}) is {"f":9,"text":"hi"}.
+-- json.null stands for null.
 local M = {}
 
 M.null = {}
 local OBJECT = {}
 
-function M.object(t)
-  return setmetatable(t or {}, {json = OBJECT})
+function M.object(t, first)
+  return setmetatable(t or {}, {json = OBJECT, first = first})
 end
 
 local function isObject(t)
@@ -82,6 +84,16 @@ local function encode(v, out)
         keys[#keys + 1] = k
       end
       table.sort(keys)
+      -- (the keys json.object named first, those the object has, in their order)
+      local mt = getmetatable(v)
+      if mt and mt.json == OBJECT and mt.first then
+        local named, ordered = {}, {}
+        for _, k in ipairs(mt.first) do
+          if v[k] ~= nil and not named[k] then named[k] = true; ordered[#ordered + 1] = k end
+        end
+        for _, k in ipairs(keys) do if not named[k] then ordered[#ordered + 1] = k end end
+        keys = ordered
+      end
       if #keys == 0 then
         out[#out + 1] = "{}"
         return
