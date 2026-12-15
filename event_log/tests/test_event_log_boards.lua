@@ -87,6 +87,54 @@ for board, name in ipairs(NAMES) do
   end}
 end
 
+-- Board menu code shares addresses with minigames. Hyper Hydrants runs the instruction at
+-- Waluigi's Island's menu address in a tight loop in its opening animation.
+M.tests[#M.tests + 1] = {name = "event_log_boards.hyper_hydrants", config = {event_log = true},
+ state = "mp3/chilly/round_end", run = function()
+  h.all_cpu()
+  t.eq(#state_of("event_log").choice_hooks, 2, "Chilly Waters menu hooks after a vanilla state load")
+  h.set_colors({1, 1, 2, 2})
+  h.force_minigame(SCENE.HYPER_HYDRANTS)
+  h.start_minigame(SCENE.HYPER_HYDRANTS)
+  local reached = false
+  t.once(0x8010B4C4, function() reached = true end)
+  t.wait_until(function() return reached end, "the opening animation", 600)
+  t.eq(#state_of("event_log").choice_hooks, 0, "no board menu hooks in the animation")
+  t.load("mp3/chilly/round_end")
+  t.eq(#state_of("event_log").choice_hooks, 2, "Chilly Waters menu hooks after returning to the board")
+end}
+
+-- Use a Reverse Mushroom and pick a target. The log must identify the caller from this board's overlay.
+local reverse_callers = {"80117860", "801173C8", "80117938", "80117400", "80116E0C", "80118BF0"}
+local menu_config = {event_log = true, ai_decide = true, decide_wait = true}
+for _, character in ipairs({"mario", "luigi", "peach", "yoshi", "wario", "dk", "waluigi", "daisy"}) do
+  menu_config["ai_" .. character .. "_on"] = true
+end
+for i, name in ipairs(NAMES) do
+  M.tests[#M.tests + 1] = {name = "event_log_boards.reverse_" .. name, config = menu_config,
+   state = "mp3/boards/" .. name, run = function()
+    h.all_cpu()
+    game.players[data.currentPlayerIndex].items[0] = game.ITEM.REVERSE_MUSHROOM
+    t.wait_until(function()
+      for _, text in ipairs(test.sent("decide")) do
+        local m = json.decode(text)
+        if m.type == "question" then
+          local choice = m.kind == "item_use" and 1 or 0
+          test.message(json.encode(json.object{type = "answer", id = m.id, choice = choice}), "decide")
+        end
+      end
+      for _, text in ipairs(test.sent("log")) do
+        local line = json.decode(text)
+        if line.choice ~= nil then
+          t.eq(line.at, reverse_callers[i], "Reverse Mushroom target caller")
+          t.eq(line.choice, 0, "the first target")
+          return true
+        end
+      end
+    end, "the target choice", 1200)
+  end}
+end
+
 -- Deep Bloober Sea's torpedo buttons: the all-CPU game up to the shark's first visit (P2, turn 6), with screenshots from
 -- its message until boardData's byte 1 (the buttons pressed, a bit each) changes, and after: which bit is which color
 M.tests[#M.tests + 1] = {name = "event_log_boards.dbs_buttons", config = {event_log = true}, state = "mp3/boards/dbs",

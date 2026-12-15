@@ -86,6 +86,7 @@ local S = state {
   load_n = -1, -- ... and the line count it was saved at (-1: it had no state of this package)
   junction = 0, -- Whose junction's arrows are open (1-4; 0 none)
   spaces_sent = "", -- The board whose spaces line was sent last (its index, space count and table's address)
+  choice_hooks = {}, -- Dynamic menu hooks for the current board, saved with the overlay
   ask = nil, -- The menu being asked: who called its wrapper (the return address, hex)
   shaken = {}, -- Coconut Conk: each tree (1..6) shaken, {x: the player's x, p: their index} (this game's)
 }
@@ -106,20 +107,16 @@ local CHOICE_GET = 0x8005E1D8    -- HuWinChoiceGet(win, start, noCancel): a menu
 -- The menu's window (TextWindow*s at WINDOWS, WINDOW_SIZE each): +0x30 its entries (s8), entry i's state at
 -- +0xF4 + 16i (2: disabled, greyed out: a target menu's players it can't be used on)
 local WINDOWS, WINDOW_SIZE = 0x800CC69C, 0x27C
--- The menus' wrappers, whose caller says which question it is (see mario-party-ai/docs/research/cpu-decisions/survey-events.md, section 0):
--- the item space's Toad/Baby Bowser "pick one" (shared board), the duel opponent (shared board), and Chilly Waters'
--- yes/no and target questions (Poison/Reverse Mushroom, Bowser Phone, Lucky Charm...) and the Plunder Chest's victim.
--- Each board's overlay has its own copy of that code at its own addresses (they all load at 0x801059A0): the value is
--- the board scene a wrapper is for (false: the shared board's, on any board). Deep Bloober Sea's: the same code as
--- Chilly Waters', 0x498 lower (matched in the US ROM: the same 8 item menus call 0x80109C98; no gate or snowman)
+-- The caller of a menu wrapper identifies the question (yes/no, item target, Plunder Chest...).
+-- The shared board's two wrappers are in setup. Each party board loads its own at these addresses.
 local CHOICE_WRAPPERS = {
-  [0x801098C8] = 74, [0x80109F44] = 74, [0x8011343C] = 74,
-  [0x80109690] = 75, [0x80109CD4] = 75, [0x80112F04] = 75,
-  [0x801096DC] = 76, [0x80112910] = 76,
-  [0x8010AE78] = 77, [0x8010B4C4] = 77, [0x801146F4] = 77,
-  [0x800F7240] = false, [0x800FA104] = false,
-                         [0x8010A134] = game.SCENE.CHILLY_WATERS_BOARD, [0x80113364] = game.SCENE.CHILLY_WATERS_BOARD,
-                         [0x80109C98] = game.SCENE.DEEP_BLOOBER_SEA_BOARD, [0x80112ECC] = game.SCENE.DEEP_BLOOBER_SEA_BOARD}
+  [game.SCENE.CHILLY_WATERS_BOARD]    = {0x8010A134, 0x80113364},
+  [game.SCENE.DEEP_BLOOBER_SEA_BOARD] = {0x80109C98, 0x80112ECC},
+  [game.SCENE.SPINY_DESERT_BOARD]     = {0x801098C8, 0x80109F44, 0x8011343C},
+  [game.SCENE.WOODY_WOODS_BOARD]      = {0x80109690, 0x80109CD4, 0x80112F04},
+  [game.SCENE.CREEPY_CAVERN_BOARD]    = {0x801096DC, 0x80112910},
+  [game.SCENE.WALUIGIS_ISLAND_BOARD]  = {0x8010AE78, 0x8010B4C4, 0x801146F4},
+}
 local MESSAGE_LOAD = 0x800364DC  -- func_800364DC(id): a window's message
 local MESSAGE_COPIED = 0x800365BC -- ... the message's copy, as shown: s2 (s1 bytes)
 -- The coin functions (the shared board overlay's; see the marioparty3 decomp, 105D50.c and 106A50.c):
@@ -522,9 +519,24 @@ end
 
 -- Menus: a known wrapper's caller, then the answer, when the menu returns to its wrapper. A line {f, choice: index,
 -- at: the wrapper's caller (hex: which question; "" if no wrapper we know)}
-function M.on_choice_wrapper(board)
-  if config.event_log and (not board or game.scene() == board) then S.ask = string.format("%08X", gpr.ra & 0xFFFFFFFF) end
+function M.on_choice_wrapper()
+  if config.event_log then S.ask = string.format("%08X", gpr.ra & 0xFFFFFFFF) end
 end
+
+-- Minigames reuse the board overlay's addresses. A scene check inside the callback still enters Lua
+-- for every iteration of Hyper Hydrants' opening loop at 0x8010B4C4.
+function M.scene_changed(scene)
+  local hooks = S.choice_hooks
+  for i = #hooks, 1, -1 do
+    remove_hook(hooks[i])
+    hooks[i] = nil
+  end
+  local wrappers = CHOICE_WRAPPERS[scene]
+  if wrappers and game.is_us() then
+    for i, addr in ipairs(wrappers) do hooks[i] = on_exec(addr, M.on_choice_wrapper) end
+  end
+end
+
 -- (ai_decide's hold of a menu sleeps a frame with ra = HuWinChoiceGet and comes
 -- back to its entry, again and again: those entries aren't calls, and their "return" isn't an answer. Only the real
 -- call's return to its caller is)
@@ -571,6 +583,8 @@ end
 -- state's, its line count and game id included. The next line has every field again, and says where it picks up. The
 -- server hears the state's game (another game's state goes on in that game's log).
 function M.on_state_loaded(restored)
+  -- RMG restores dynamic hooks with the state. Vanilla and older saves have none.
+  if #S.choice_hooks == 0 then M.scene_changed(game.scene()) end
   pending = {}
   S.load, S.load_n = true, restored and S.n or -1
   S.last, S.full, S.shown_now = {}, true, {}
@@ -693,7 +707,9 @@ function M.setup()
   on_exec(BOULDER_TOP, M.on_boulder_top)
   on_exec(COCONUT_SHAKE, M.on_coconut_shake)
   on_exec(COCONUT_CONK, M.on_coconut_conk)
-  for addr, board in pairs(CHOICE_WRAPPERS) do on_exec(addr, M.on_choice_wrapper, board) end
+  on_exec(0x800F7240, M.on_choice_wrapper) -- Item Space question
+  on_exec(0x800FA104, M.on_choice_wrapper) -- Duel opponent
+  on_write(game.data, "currentScene", M.scene_changed)
 end
 
 return M
