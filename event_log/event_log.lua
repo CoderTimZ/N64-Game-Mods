@@ -69,6 +69,7 @@ local json = require "rmg.json"
 local M = {}
 
 local S = state {
+  overlay_hooks = {}, overlay_scene = -1,
   game_id = "", -- The game's id, as the match server named it ("" until it has: a save state keeps it)
   last = {}, -- Field -> value, as last sent
   full = true, -- The next line has every field (the game started, or a save state loaded)
@@ -132,11 +133,10 @@ local COIN_COUNTS = 0x801055E8   -- each player's count going (an object, 0 if n
 -- decompiled; found in the test RMG). Each: the minigame's number, the hook, the word of an instruction near it (the
 -- overlay is the one loaded), and where the player's GwPlayer index is (`who`, below)
 local ELIMINATIONS = {
-  -- (Only numbers here: on_exec keeps its argument in save states)
-  {mg = 1, at = 0x801085C8, check = 0x801085D8, word = 0xA422C10C, who = 3}, -- Hand, Line and Sinker: the catch count
-  {mg = 5, at = 0x801099B8, check = 0x801099C8, word = 0xA022B997, who = 1}, -- Crazy Cogs: the count of those out
-  {mg = 6, at = 0x8010A138, check = 0x8010A14C, word = 0xA022E1AD, who = 2}, -- Hide and Sneak: the count of those found
-  {mg = 10, at = 0x80109D24, check = 0x80109D24, word = 0xA2A2002A, who = 4}, -- Tidal Toss: the player's "out" flag
+  [1] = {at = 0x801085C8, check = 0x801085D8, word = 0xA422C10C, who = 3}, -- Hand, Line and Sinker: the catch count
+  [5] = {at = 0x801099B8, check = 0x801099C8, word = 0xA022B997, who = 1}, -- Crazy Cogs: the count of those out
+  [6] = {at = 0x8010A138, check = 0x8010A14C, word = 0xA022E1AD, who = 2}, -- Hide and Sneak: the count of those found
+  [10] = {at = 0x80109D24, check = 0x80109D24, word = 0xA2A2002A, who = 4}, -- Tidal Toss: the player's "out" flag
 }
 -- The player, by `who`: 1, [s0] is the object, its index at +0x4C; 2, s0 is the object; 3, s0 is the object, the
 -- index the first byte of its work struct at +0x5C; 4, s3 is the work struct, the index at +0x59; 5, s0 is the object,
@@ -471,11 +471,12 @@ function M.on_four_out(mg)
 end
 
 -- A player of the 3 knocked out of a 1v3 elimination game
-function M.on_eliminated(e)
-  if not config.event_log or mem.s8(MINIGAME_INDEX) ~= e.mg or mem.u32(e.check) ~= e.word then return end
+function M.on_eliminated(mg)
+  local e = ELIMINATIONS[mg]
+  if not config.event_log or mem.s8(MINIGAME_INDEX) ~= mg or mem.u32(e.check) ~= e.word then return end
   local i = player_of(e.who)
   if i < 0 or i > 3 then return end
-  send({f = emu.frame(), out = i + 1, mg = e.mg})
+  send({f = emu.frame(), out = i + 1, mg = mg})
 end
 
 -- Boulder Ball: the first of the 3 up the hill
@@ -525,7 +526,7 @@ end
 
 -- Minigames reuse the board overlay's addresses. A scene check inside the callback still enters Lua
 -- for every iteration of Hyper Hydrants' opening loop at 0x8010B4C4.
-function M.scene_changed(scene)
+local function board_menus(scene)
   local hooks = S.choice_hooks
   for i = #hooks, 1, -1 do
     remove_hook(hooks[i])
@@ -583,8 +584,8 @@ end
 -- state's, its line count and game id included. The next line has every field again, and says where it picks up. The
 -- server hears the state's game (another game's state goes on in that game's log).
 function M.on_state_loaded(restored)
-  -- RMG restores dynamic hooks with the state. Vanilla and older saves have none.
-  if #S.choice_hooks == 0 then M.scene_changed(game.scene()) end
+  -- RMG restores dynamic hooks and their IDs together. Older saves need the current scene installed.
+  M.overlay_changed(game.scene())
   pending = {}
   S.load, S.load_n = true, restored and S.n or -1
   S.last, S.full, S.shown_now = {}, true, {}
@@ -681,8 +682,50 @@ function M.on_action(pc)
   send({f = emu.frame(), action = a[2], p = p + 1, value = value, detail = detail})
 end
 
+-- Only register instructions belonging to the overlay currently in memory. The scene
+-- store precedes its entry point, which can run before the next frame callback.
+function M.overlay_changed(scene)
+  if S.overlay_scene == scene then return end
+  S.overlay_scene = scene
+  local hooks = S.overlay_hooks
+  for i = #hooks, 1, -1 do
+    remove_hook(hooks[i])
+    hooks[i] = nil
+  end
+  local function hook(pc, handler, ...)
+    hooks[#hooks + 1] = on_exec(pc, handler, ...)
+  end
+  board_menus(scene)
+  -- The minigame engine also reuses the shared board area (Boulder Ball at 0x800D7518).
+  if game.is_board_scene(scene) then
+    hook(JUNCTION_OPEN, M.on_junction_open)
+    hook(JUNCTION_PICK, M.on_junction_pick)
+  end
+  local sc = game.SCENE
+  if scene == sc.CHILLY_WATERS_BOARD then
+    hook(SNOWBALL_START, M.on_snowball_start)
+  elseif scene == sc.BOULDER_BALL then
+    hook(BOULDER_TOP, M.on_boulder_top)
+  elseif scene == sc.COCONUT_CONK then
+    hook(COCONUT_SHAKE, M.on_coconut_shake)
+    hook(COCONUT_CONK, M.on_coconut_conk)
+  end
+  local site = four[scene]
+  if site then
+    hook(0x801059A0, M.on_four_start)
+    hook(site[1], M.on_four_out, scene)
+    if scene == sc.ICE_RINK_RISK then hook(0x80106F8C, M.on_four_out, scene) end
+    if scene == sc.SNOWBALL_SUMMIT then hook(0x8010C39C, M.on_four_out, scene) end
+  end
+  local elimination = ELIMINATIONS[scene]
+  if elimination then hook(elimination.at, M.on_eliminated, scene) end
+  for pc, action in pairs(action_sites) do
+    if action[1] == scene then hook(pc, M.on_action, pc) end
+  end
+end
+
 function M.setup()
-  for pc in pairs(action_sites) do on_exec(pc, M.on_action, pc) end
+  on_write(game.data, "currentScene", M.overlay_changed)
   on_frame(M.frame)
   on_server_message("log", M.on_server)
   on_exec(0x800FD228, M.begin_positioning) -- before the first temporary store
@@ -691,25 +734,13 @@ function M.setup()
   on_exec(0x800FD570, M.commit_step)
   on_exec(MESSAGE_LOAD, M.on_message_load)
   on_exec(MESSAGE_COPIED, M.on_message_copied)
-  on_exec(SNOWBALL_START, M.on_snowball_start)
   on_exec(CHOICE_GET, M.on_choice_get)
   on_exec(MAP_SCROLL, M.on_map_view, "scroll")
   on_exec(MAP_FULL, M.on_map_view, "full")
-  on_exec(JUNCTION_OPEN, M.on_junction_open)
-  on_exec(JUNCTION_PICK, M.on_junction_pick)
   on_exec(COIN_ADD, M.on_coin_call, "instant")
   on_exec(COIN_COUNT, M.on_coin_call, "gradual")
-  on_exec(0x801059A0, M.on_four_start)
-  for mg, site in pairs(four) do on_exec(site[1], M.on_four_out, mg) end
-  on_exec(0x80106F8C, M.on_four_out, 25) -- Ice Rink Risk's other knockout path
-  on_exec(0x8010C39C, M.on_four_out, 40) -- final survivor check
-  for _, e in ipairs(ELIMINATIONS) do on_exec(e.at, M.on_eliminated, e) end
-  on_exec(BOULDER_TOP, M.on_boulder_top)
-  on_exec(COCONUT_SHAKE, M.on_coconut_shake)
-  on_exec(COCONUT_CONK, M.on_coconut_conk)
   on_exec(0x800F7240, M.on_choice_wrapper) -- Item Space question
   on_exec(0x800FA104, M.on_choice_wrapper) -- Duel opponent
-  on_write(game.data, "currentScene", M.scene_changed)
 end
 
 return M

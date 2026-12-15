@@ -31,6 +31,7 @@ local json = require "rmg.json"
 local M = {}
 
 local S = state {
+  overlay_hooks = {}, overlay_scene = -1,
   travel = nil,    -- Committed walk since the preceding route decision
   n = 0,           -- Questions asked so far (their ids: "q1", "q2", ...)
   panels = nil,    -- The panels' colors (0..3: 1 blue, 2 red) when the game last decided the round's teams
@@ -1500,15 +1501,15 @@ function M.on_wheel_countdown()
   log.warn("ai_decide: Winner's Wheel: no press found for slot " .. plan.slot)
 end
 
+local function ahead_handler(scene, pc, point)
+  if pc == 0x80105E74 and scene == game.SCENE.SWING_N_SWIPE then return SWING_N_SWIPE end
+  if scene == game.SCENE[point[1]] then return point[3] end
+end
+
 function M.on_ahead_point(pc)
   local point = AHEAD_POINTS[pc]
-  local scene = game.scene()
-  local apply = point[3]
-  if pc == 0x80105E74 and scene == game.SCENE.SWING_N_SWIPE then
-    apply = SWING_N_SWIPE
-  elseif scene ~= game.SCENE[point[1]] then
-    return
-  end
+  local apply = ahead_handler(game.scene(), pc, point)
+  if not apply then return end
   local bet = GAME_GUY_BETS[point[2]]
   if bet then
     -- (not answered yet: the CPU's pick is made, and its cursor waits for the answer: see GAME_GUY_BETS)
@@ -1608,6 +1609,7 @@ end
 -- A save state was loaded: question ids start again from the state's, so the decider forgets the ones it has (what's
 -- open in the state is resent)
 function M.on_state_loaded()
+  M.overlay_changed(game.scene())
   send({type = "loaded"})
   S.board, S.board_pending = nil, nil
   local q = server_question()
@@ -1642,8 +1644,47 @@ function M.frame()
   end
 end
 
+-- Only register instructions belonging to the overlay currently in memory. The scene
+-- store precedes its entry point, which can run before the next frame callback.
+function M.overlay_changed(scene)
+  if S.overlay_scene == scene then return end
+  S.overlay_scene = scene
+  local hooks = S.overlay_hooks
+  for i = #hooks, 1, -1 do
+    remove_hook(hooks[i])
+    hooks[i] = nil
+  end
+  local function hook(pc, handler, ...)
+    hooks[#hooks + 1] = on_exec(pc, handler, ...)
+  end
+  local sc = game.SCENE
+  if scene == sc.CHILLY_WATERS_BOARD then
+    hook(SNOWBALL_START, M.on_snowball_start)
+    hook(SNOWBALL_ROLL, M.on_snowball)
+  elseif scene == sc.DEEP_BLOOBER_SEA_BOARD then
+    hook(BLOWFISH_PICKED, M.on_blowfish_arrow)
+    hook(BLOWFISH_CHECK, M.on_blowfish_check)
+    hook(SUSHI_WANDER, M.on_sushi_wander)
+    for pc, point in pairs(POINTS) do
+      if point[3] == DBS then hook(pc, M.on_point, pc) end
+    end
+  elseif scene == sc.MINIGAME_RULES then
+    hook(RULES_ITEMS_SET, M.on_item_game_items)
+  elseif scene == sc.WINNERS_WHEEL then
+    hook(0x80106114, M.on_wheel_countdown)
+  end
+  for pc, action in pairs(actions) do
+    if action[1] == scene then hook(pc, M.on_action, pc) end
+  end
+  for pc, point in pairs(AHEAD_POINTS) do
+    if ahead_handler(scene, pc, point) then
+      hook(pc, M.on_ahead_point, pc)
+    end
+  end
+end
+
 function M.setup()
-  for pc in pairs(actions) do on_exec(pc, M.on_action, pc) end
+  on_write(game.data, "currentScene", M.overlay_changed)
   on_exec(0x800FD570, M.on_walk_commit)
   on_exec(ARROWS_CREATE, M.on_arrows)
   on_exec(ARROWS_MESSAGE, M.on_arrow_message)
@@ -1653,20 +1694,14 @@ function M.setup()
   on_exec(WINDOW_MADE, M.on_window_made)
   on_exec(WINDOW_PORTRAIT_SET, M.on_window_portrait)
   on_exec(WINDOW_PORTRAIT_CHANGE, M.on_window_portrait_change)
-  on_exec(RULES_ITEMS_SET, M.on_item_game_items)
   on_exec(DUEL_OPPONENT, M.on_duel_opponent)
-  on_exec(0x80106114, M.on_wheel_countdown) -- (Winner's Wheel: each frame of the CPU's countdown)
-  for pc in pairs(AHEAD_POINTS) do on_exec(pc, M.on_ahead_point, pc) end
-  on_exec(SNOWBALL_START, M.on_snowball_start) -- (Chilly Waters' snowball: asked once it's known which way it rolls)
-  on_exec(SNOWBALL_ROLL, M.on_snowball) -- (and applied as it reaches each player: MBComTreeExec's result)
   on_exec(DETERMINE_TEAMS, M.on_determine_teams) -- (the round's teams: the panels' colors, for the level question)
-  on_exec(BLOWFISH_PICKED, M.on_blowfish_arrow) -- (Deep Bloober Sea's Blowfish: asked as its arrow is picked)
-  on_exec(BLOWFISH_CHECK, M.on_blowfish_check) -- (and applied: each player's presses, as they're checked)
   on_exec(MESSAGE_LOAD, M.on_message_load)
   on_exec(WINDOW_ARG_SET, M.on_window_arg) -- (which player each name argument is)
   on_exec(MESSAGE_COPIED, M.on_message_copied)
-  for pc in pairs(POINTS) do on_exec(pc, M.on_point, pc) end
-  on_exec(SUSHI_WANDER, M.on_sushi_wander) -- (a CPU's hand kept still at the Sushi's buttons until asked)
+  for pc, point in pairs(POINTS) do
+    if point[3] == BOARD then on_exec(pc, M.on_point, pc) end
+  end
   on_server_message("decide", M.message)
   on_frame(M.frame)
   on_input(M.input)

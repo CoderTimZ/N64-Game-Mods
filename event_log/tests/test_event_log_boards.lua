@@ -89,9 +89,17 @@ end
 
 -- Board menu code shares addresses with minigames. Hyper Hydrants runs the instruction at
 -- Waluigi's Island's menu address in a tight loop in its opening animation.
-M.tests[#M.tests + 1] = {name = "event_log_boards.hyper_hydrants", config = {event_log = true},
+M.tests[#M.tests + 1] = {name = "event_log_boards.hyper_hydrants", config = {event_log = true, ai_decide = true},
  state = "mp3/chilly/round_end", run = function()
   h.all_cpu()
+  local function check_hooks(scene, active)
+    for _, module in ipairs({"event_log", "ai_decide.ai_decide"}) do
+      local s = state_of(module)
+      t.eq(s.overlay_scene, scene, module .. " follows the scene")
+      t.eq(#s.overlay_hooks > 0, active, module .. " only hooks its own overlays")
+    end
+  end
+  check_hooks(SCENE.CHILLY_WATERS_BOARD, true)
   t.eq(#state_of("event_log").choice_hooks, 2, "Chilly Waters menu hooks after a vanilla state load")
   h.set_colors({1, 1, 2, 2})
   h.force_minigame(SCENE.HYPER_HYDRANTS)
@@ -99,8 +107,10 @@ M.tests[#M.tests + 1] = {name = "event_log_boards.hyper_hydrants", config = {eve
   local reached = false
   t.once(0x8010B4C4, function() reached = true end)
   t.wait_until(function() return reached end, "the opening animation", 600)
+  check_hooks(SCENE.HYPER_HYDRANTS, false)
   t.eq(#state_of("event_log").choice_hooks, 0, "no board menu hooks in the animation")
   t.load("mp3/chilly/round_end")
+  check_hooks(SCENE.CHILLY_WATERS_BOARD, true)
   t.eq(#state_of("event_log").choice_hooks, 2, "Chilly Waters menu hooks after returning to the board")
 end}
 
