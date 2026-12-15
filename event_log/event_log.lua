@@ -5,6 +5,7 @@
 --
 -- Field names (players are 1..4, as on screen):
 --   scene, turn, turns, cur (the player whose turn it is), used (the current player has used an item this turn),
+--   round_roulette (P4's end-of-round minigame list is on screen),
 --   mg (the minigame's number), pot (a battle's coins), ig (an item minigame's five items), chance (Chance Time:
 --   "player1,player2,prize"), bowser (Bowser's event)
 --   on a board: walk (steps left), rolls (dice blocks this turn), star (the Star's spawn index), bank (the Koopa Bank's coins, any board's)
@@ -95,6 +96,9 @@ local S = state {
 local MB_WALK_NUM = 0x800D41C0   -- mbWalkNum (s32): the steps left
 local USED_ITEM = 0x800CD0A8     -- GwSystem.cur_player_used_item (u16, bit 0)
 local MINIGAME_INDEX = 0x800CD068
+-- MBMgCallListCreate sets the category and creates the roulette object.
+-- MBMgCallClose clears the object, even when the next game repeats.
+local ROULETTE_OBJECT, ROULETTE_TYPE = 0x80102C04, 0x80102C0D
 local CURRENT_STAR_SPAWN, STAR_SPAWN_INDICES = 0x800CD05D, 0x800CD05E
 local BANK = 0x800CD0B4          -- GwSystem.bank_coins: the Koopa Bank's coins (every board's)
 local BOARD_DATA = 0x800CD096    -- GwSystem.boardData: 18 bytes each board keeps its own state in
@@ -236,6 +240,9 @@ local function fields()
   f.dice = table.concat(dice, ",")
   f.dmode = mem.s8(at + 5) -- (the record's +0x0A, the dice mode: the game picks it as the block is made)
   local board = on_board(scene)
+  -- Only the three normal round categories end P4's board turn.
+  f.round_roulette = board and f.cur == 4 and mem.u32(ROULETTE_OBJECT) ~= 0
+      and mem.u8(ROULETTE_TYPE) <= game.MINIGAME_TYPE.FOUR_PLAYER
   if board then
     f.walk = S.positioning >= 0 and S.before_walk or mem.s32(MB_WALK_NUM)
     f.rolls = d.numberOfRolls

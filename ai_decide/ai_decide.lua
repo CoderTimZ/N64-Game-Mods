@@ -45,15 +45,14 @@ local S = state {
   duel_with = nil, -- The duel's opponent (until back on the board)
   duel_coins = nil, -- The duelists' coins when the opponent was settled, by player (the wager: what they've paid since)
   wheel = nil,     -- Winner's Wheel's plan: {slot, error, ring (last frame's angle), done}
-  ahead = {},      -- Questions asked ahead (nothing waits for them), by id: {q..., use = what it's for, answer}
+  ahead = {},      -- Questions asked before the CPU makes its choice, by id: {q..., use, answer}
   levels = {},     -- The players' own CPU levels while a minigame is played lower, by player
   scene = -1,      -- The scene last frame
   junction = nil,  -- The junction being asked: {work (the arrow window), message, ra (the call's), q, answer}
   board = nil,     -- The board last sent (its JSON), and whether its code was sent: {text, code}
   board_check = 0, -- The frame the board was last looked at
   board_pending = nil, -- A board read that differs from the one sent, not yet steady: {text, since (its frame)}
-  held = nil,      -- An item game's player made a person on its rules screen until its item is chosen:
-                   -- {player, flags, controller, q (the question's id)}
+  held = nil,      -- Temporary human on the rules screen: {player, flags, controller, wait = {id = true, ...}}
   game = nil,      -- The game id last seen (game_id): when it changes, the new game's decisions get the board again
 }
 
@@ -983,17 +982,27 @@ local LEVEL_NAMES = {[0] = "Easy", "Normal", "Hard", "Super Hard"}
 local ROULETTE_BETS = {}
 for k = 0, 5 do ROULETTE_BETS[k + 1] = {value = k, times = 2 << k} end
 
--- The rules screen waits for a person, so the first player asked there is made one until every question asked on
--- the screen is answered (then a CPU again, for the game itself). With a real person in the game, nobody is held:
--- they say when the game starts, and answers in by then are used. A player on controller port 0 is moved to port 3
--- meanwhile: ai_match (on port 0) makes the people on its port CPUs on the rules screen.
+-- MP3 waits for a human participant. In an AI's solo item game everyone else
+-- is a spectator. Keep its player human until both difficulty and target are
+-- settled, then restore the CPU on leaving the rules screen. In shared games
+-- with humans, leave the start to them. Avoid port 0 while held (ai_match).
+local SKIP_EXPLANATIONS = 0x800CD06B
 local function hold_rules_screen(q)
+  if not config.decide_wait then return end
   if S.held ~= nil then S.held.wait[q.id] = true; return end
-  for i = 0, 3 do
-    if game.players[i].flags & 1 == 0 then return end -- (a person playing: the screen's timing is theirs)
+  local n = mem.s8(MINIGAME_INDEX) + MINIGAME_INDEX_BASE
+  local solo = game.minigame_type(n) == game.MINIGAME_TYPE.ITEM
+  if not solo then
+    for i = 0, 3 do
+      if game.players[i].flags & 1 == 0 then return end
+    end
   end
   local p = game.players[q.player]
   S.held = {player = q.player, flags = p.flags, controller = p.controller, wait = {[q.id] = true}}
+  if solo and mem.u8(SKIP_EXPLANATIONS) == 1 then
+    S.held.skip = true
+    mem.set_u8(SKIP_EXPLANATIONS, 0)
+  end
   if p.controller == 0 then p.controller = 3 end
   p.flags = p.flags & ~1
   log.info(string.format("ai_decide: %s held as a person on the rules screen until %s is answered",
@@ -1004,14 +1013,15 @@ local START = 0x0010
 function M.input(port, buttons)
   local h = S.held
   if h == nil or game.scene() ~= game.SCENE.MINIGAME_RULES then return nil end
+  for _ in pairs(h.wait) do return 0 end
   if port ~= game.players[h.player].controller then return nil end
-  for _ in pairs(h.wait) do return nil end
   return emu.frame() % 4 < 2 and START or 0
 end
 local function release_rules_screen(why)
   local h = S.held
   if h == nil then return end
   S.held = nil
+  if h.skip then mem.set_u8(SKIP_EXPLANATIONS, 1) end
   local p = game.players[h.player]
   p.flags, p.controller = h.flags, h.controller
   log.info(string.format("ai_decide: %s a CPU again (%s)", player_name(h.player), why))

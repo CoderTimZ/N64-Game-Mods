@@ -497,6 +497,15 @@ local function fullTurn(item,faces,menu)
 end
 live("goldwalk",fullTurn(10,{3,4,5},{1}))
 live("lampwalk",fullTurn(14,7,{1}))
+-- P4 finishes a lamp turn. Stop at the round roulette, before any rules
+-- screen or next-player handoff can make the test pass late.
+live("lampround",{usePlayer=4,menu={1},init=function()
+  multi({1,1,1,4},{2,2,2})
+  game.players[3].items[0]=14
+end,done=function()
+  return game.data.currentPlayerIndex==3 and game.is_board_scene(game.scene())
+    and mem.u32(0x80102C04)~=0 and mem.u8(0x80102C0D)<=game.MINIGAME_TYPE.FOUR_PLAYER
+end})
 live("luckwalk",fullTurn(9,7))
 live("backwalk",fullTurn(3,4,{1}))
 live("backlong",fullTurn(3,6,{1}))
@@ -1114,6 +1123,20 @@ end
 -- Walk from Start through the shop to the first Spiny Desert junction.
 live("policybuyroute",{board="spiny",dice=6,coins=10,menu={0,2},choose=routeTo(65)})
 live("policybackroute",{board="spiny",dice=6,coins=10,menu={0,-1,1},choose=routeTo(65)})
+live("policycactusshop",{board="spiny",space=71,dice=7,coins=10,menu={0,0},choose=routeTo(99)})
+live("policycactustwo",{board="spiny",space=114,dice=2,junction=2})
+for jumps=0,2 do
+  local exit = routeTo(({57,24,86})[jumps+1])
+  live("policycactusrev"..jumps,{board="spiny",dice=2,items={3},menu={0},
+    finishOn=jumps==0 and "chanceSpaces" or nil,init=function(me)
+    h.put(0,9,14,15) -- 75, after the fork at 114
+    me.prevChain,me.prevChainIndex=9,13
+  end,choose=function(m,c)
+    if m.kind~="junction" then return c end
+    if m.space==114 then return jumps end
+    return exit(m,c)
+  end})
+end
 live("policygate",{board="spiny",space=138,dice=5,items={1},skip=true,menu={0},choose=routeTo(49,50),finishOn="bowserSpaces"})
 live("policybank",{board="creepy",space=130,dice=7,choose=routeTo(67,73)})
 live("policykard",{board="creepy",space=130,dice=7,items={15},skip=true,menu={1},choose=routeTo(67,73)})
@@ -1294,4 +1317,33 @@ preview("back","chilly",3,{1},91,nil,0x80)
 preview("fork0","woodland",1,{1},40,0)
 preview("fork1","woodland",1,{1},40,1)
 preview("bounce","woodland",2,{0},40,0)
+-- Two external duels in one turn. Use the Glove on P2 and then land on
+-- P3. Submit both results through the same message handler as the site.
+local function external_duels(name, winner)
+  local mods = h.bingo(config)
+  mods.superstars_minigames = true
+  live(name, {config=mods, items={8}, coins=100, space=5, turn=19, menu={0},
+    choose=function(m,c)
+      if m.kind == "duel_wager" then return math.min(80,m.max) end
+      return c
+    end,
+    init=function()
+      game.data.totalTurns = 20
+      game.players[1].coins = 12
+      h.put(2,at(5))
+      local submitted = 0
+      return function()
+        local m = h.sent().superstars
+        if not m or m.game == "" or m.submitted then return end
+        submitted = submitted + 1
+        t.check(submitted <= 2 and m.players[1].participant and m.players[submitted+1].participant,
+                "Glove against P2, then landing duel against P3")
+        t.note("Superstars ", submitted, " ", m.game, " winner ", winner)
+        h.from_site({type="superstars-results", game=m.game, winner=winner})
+      end
+    end})
+end
+external_duels("repeatwin",1)
+external_duels("repeatdraw",0)
+
 return {tests=tests}

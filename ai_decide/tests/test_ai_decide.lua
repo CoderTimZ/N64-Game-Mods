@@ -205,8 +205,123 @@ local function briefing_test(name, enabled, connected, address, expected)
     end}
 end
 
+-- The other players are human spectators. Both requests must survive past
+-- the solo CPU's automatic start, whichever reply reaches the game first.
+local function mixed_item(name, scene, first, levels)
+  return {name = "ai_decide." .. name, state = "mp3/items_on_final_turn/item_space",
+    config = all_ai {ai_decide = true, decide_wait = true, decide_levels = levels, increase_item_game_variety = true},
+    frames = 9000, seconds = 60, run = function()
+      local p = game.players[0]
+      p.flags, p.cpuDifficulty = p.flags | 1, 3
+      for i = 1, 3 do game.players[i].flags = game.players[i].flags & ~1 end
+      local flags, port = p.flags, p.controller
+      mem.set_u8(0x800CD06E, 0)
+      local skip = levels and 0 or 1
+      mem.set_u8(0x800CD06B, skip)
+      test.on_exec(0x800FE478, function() gpr.v0 = 2 end)
+      test.sent("decide")
+      t.wait_until(function() return game.scene() == game.SCENE.MINIGAME_RULES end, "rules", 1800)
+      mem.set_u8(0x800CD068, scene)
+      local asked, used = {}, {}
+      local function drain()
+        for _, text in ipairs(test.sent("decide")) do
+          local m = json.decode(text)
+          if m.type == "question" then
+            t.eq(m.player, 1, "only the solo player is asked")
+            t.check(not asked[m.kind] or asked[m.kind].id == m.id, "one request per decision")
+            asked[m.kind] = m
+          elseif m.type == "answered" then
+            t.eq(m.by, "ai", "no CPU fallback for " .. m.id)
+            used[m.id] = m.choice
+          end
+        end
+      end
+      local item = scene ~= game.SCENE.BOBBING_BOW_LOONS
+      local function hold()
+        for frame = 1, 720 do
+          if frame % 60 == 0 then t.hold(0, t.PAD.START) end
+          if frame % 60 == 3 then t.release(0) end
+          t.wait(1)
+          drain()
+          t.eq(game.scene(), game.SCENE.MINIGAME_RULES, "pending reply keeps the help screen open")
+        end
+        t.release(0)
+      end
+      hold()
+      t.eq(asked.item_game ~= nil, item, "item target offered")
+      t.eq(asked.minigame_level ~= nil, levels, "difficulty offered")
+      local target = game.data.itemMinigameItems[2]
+      local function reply(kind)
+        answer(asked[kind], kind == "item_game" and 2 or 1)
+      end
+      reply(first)
+      if item and levels then
+        hold()
+        reply(first == "item_game" and "minigame_level" or "item_game")
+      end
+      t.wait_until(function() drain(); return game.scene() == scene end, "starts after all answers", 900)
+      t.eq(p.flags, flags, "CPU restored")
+      t.eq(p.controller, port, "controller restored")
+      t.eq(mem.u8(0x800CD06B), skip, "explanation preference restored")
+      t.eq(p.cpuDifficulty, levels and 2 or 3, "plays at selected level")
+      for i = 1, 3 do t.eq(game.players[i].flags & 1, 0, "spectators stay human") end
+      t.wait_until(function() drain(); return game.is_board_scene(game.scene()) end, "board", 4500)
+      if levels then t.eq(used[asked.minigame_level.id], 1, "level applied") end
+      if item then
+        t.eq(used[asked.item_game.id], 2, "target applied")
+        t.wait_until(function() return p.items[0] >= 0 end, "item delivered", 1200)
+        t.eq(p.items[0], target, "received selected item")
+      end
+      t.eq(p.cpuDifficulty, 3, "original difficulty restored")
+    end}
+end
+
+-- A human still starts their own game. With waiting disabled an AI's
+-- automatic start must also work if the server never answers.
+local function unheld_item(human)
+  return {name = human and "ai_decide.human_item" or "ai_decide.no_wait_item",
+    state = "mp3/items_on_final_turn/item_space",
+    config = all_ai {ai_decide = true, decide_wait = human, decide_levels = true},
+    frames = 4000, seconds = 40, run = function()
+      all_cpu()
+      local p = game.players[0]
+      p.cpuDifficulty = 3
+      if human then p.flags = p.flags & ~1 end
+      mem.set_u8(0x800CD06E, 0)
+      mem.set_u8(0x800CD06B, 0)
+      test.on_exec(0x800FE478, function() gpr.v0 = 2 end)
+      test.sent("decide")
+      t.wait_until(function()
+        if human then t.hold(p.controller, test.frame() % 10 < 3 and t.PAD.A or 0) end
+        return game.scene() == game.SCENE.MINIGAME_RULES
+      end, "stop the roulette and reach the rules", 1800)
+      if human then t.release(p.controller) end
+      mem.set_u8(0x800CD068, game.SCENE.DORRIE_DIP)
+      if human then
+        t.wait(720)
+        t.eq(game.scene(), game.SCENE.MINIGAME_RULES, "still waiting for human START")
+        t.press(p.controller, t.PAD.START)
+      end
+      t.wait_until(function() return game.scene() == game.SCENE.DORRIE_DIP end, "starts without answers", 1200)
+      t.eq(p.flags & 1, human and 0 or 1, "player control unchanged")
+      local asked = {}
+      for _, text in ipairs(test.sent("decide")) do
+        local m = json.decode(text)
+        if m.type == "question" then asked[m.kind] = true end
+      end
+      t.eq(asked.item_game ~= nil, not human, "item target only for CPU")
+      t.eq(asked.minigame_level ~= nil, not human, "level only for CPU")
+    end}
+end
+
 local room = "ws://127.0.0.1:9/test"
 M.tests = {
+  unheld_item(true),
+  unheld_item(false),
+  mixed_item("mixed_dorrie", game.SCENE.DORRIE_DIP, "minigame_level", true),
+  mixed_item("mixed_swipe", game.SCENE.SWING_N_SWIPE, "item_game", true),
+  mixed_item("mixed_target", game.SCENE.HEY_BATTER_BATTER, "item_game", false),
+  mixed_item("mixed_level", game.SCENE.BOBBING_BOW_LOONS, "minigame_level", true),
   briefing_test("superstars", true, true, room, true),
   briefing_test("mp3", false, true, room, false),
   briefing_test("disconnected", true, false, room, false),
@@ -528,6 +643,18 @@ M.tests = {
       end
     end)
     local seen, asked, levels, index, aimed = {}, {}, {}, nil, nil
+    -- Dorrie can miss even at Super Hard. Check the selected slot before
+    -- the vanilla miss roll, and the resulting command before the dive.
+    local dip_result
+    test.on_exec(0x80109A54, function()
+      if game.scene() ~= game.SCENE.DORRIE_DIP then return end
+      t.eq(mem.s32(0x8010A208 + 4 * gpr.s0), aimed, "Dorrie target before miss roll")
+      t.note("Dorrie miss roll ", gpr.v0 % 100)
+    end)
+    test.on_exec(0x80109B00, function()
+      if game.scene() ~= game.SCENE.DORRIE_DIP then return end
+      dip_result = gpr.s0 == mem.s32(0x8010A200) and -1 or aimed
+    end)
     local late, late_q = (t.arg() or ""):find("late") ~= nil, nil
     t.wait_until(function()
       if game.scene() == game.SCENE.MINIGAME_RULES and index == nil then
@@ -541,7 +668,7 @@ M.tests = {
           seen[key(m)] = true
           asked[m.kind] = (asked[m.kind] or 0) + 1
           t.note(string.format("%s %s P%d: %s: %s", m.id, m.kind, m.player, text_of(m), labels(m)))
-          -- (the item: the last offered; levels: Hard for P2, Easy for P3, their own for the others)
+          -- Default to the last offered item and play at Hard.
           local choice = 0
           if m.kind == "item_game" then
             local k = tonumber((t.arg() or ""):match("^(%d+)")) or 4
@@ -585,7 +712,11 @@ M.tests = {
     t.wait_until(function() return game.players[0].items[0] >= 0 or game.data.currentPlayerIndex ~= 0 end,
                  "P1's item", 60 * 30)
     t.note("P1's item: ", game.players[0].items[0], " (aimed for ", aimed, ")")
-    if steered and (aim or scene ~= game.SCENE.WINNERS_WHEEL) then t.eq(game.players[0].items[0], aimed, "P1's item") end
+    if scene == game.SCENE.DORRIE_DIP then
+      t.eq(game.players[0].items[0], dip_result, "Dorrie prize after miss roll")
+    elseif steered and (aim or scene ~= game.SCENE.WINNERS_WHEEL) then
+      t.eq(game.players[0].items[0], aimed, "P1's item")
+    end
   end},
 
   -- An item that can do nothing now (arg: BARTER_BOX, PLUNDER_CHEST, BOO_BELL, DUELING_GLOVE or CELLULAR_SHOPPER, held
