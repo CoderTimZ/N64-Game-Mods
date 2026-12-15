@@ -289,10 +289,10 @@ end
 -- The board's spaces, once each time a board is loaded (and after a load or the game's start): {f, spaces: "type,x,y,z;
 -- ..." (by space index, as pN.space; the map position rounded: x east, z south)}. Any board's, custom maps' too: the
 -- scorer reads where an event moved a player (up, down, left of something) from them
-local function send_spaces(f)
-  if not on_board(game.scene()) then return end
-  local n, at = game.data.spaceCount, game.data.spaces
-  local key = game.data.currentBoard .. ":" .. n .. ":" .. at
+local function send_spaces(f, board)
+  if not board then return end
+  local n, at = mem.u16(0x80105210), game.data.spaces
+  local key = mem.u8(0x800CD059) .. ":" .. n .. ":" .. at
   if key == S.spaces_sent or at < 0x80000000 or at >= 0x80800000 then return end
   -- A restored board can be visible before the extra-spaces mod assigns
   -- Lucky spaces. Send the base map once, then refresh on assignment.
@@ -320,6 +320,47 @@ local function finish_box(f)
   S.boxes_pick = -1
 end
 
+-- In a quiet board frame, compare the watched fields as bytes before
+-- allocating and sorting a table of over 100 named values. Keep following
+-- pointers and in-flight walks: the player record alone is not enough.
+local function player_fields()
+  local ranges = {
+    {0x800CE200, 4}, {0x800CD059, 3}, {0x800CD067, 2}, -- scene, board, turns, player, minigame
+    {USED_ITEM, 2}, {0x800CC698, 2}, {0x800A11D0, 10}, -- battle pot and item minigame
+    {MB_WALK_NUM, 4}, {0x8010570E, 1}, {BANK, 2}, {BOARD_DATA, 18},
+    {ROULETTE_OBJECT, 4}, {ROULETTE_TYPE, 1},
+  }
+  for i = 0, 3 do
+    local at = game.PLAYERS + i * game.PLAYER_SIZE
+    ranges[#ranges + 1] = {at + 3, 26}  -- character through panel color
+    ranges[#ranges + 1] = {at + 40, 13} -- bonus totals and space counts
+    ranges[#ranges + 1] = {0x801057E4 + i * game.PANEL_SIZE, 1}
+  end
+  if mem.reader then return mem.reader(ranges) end
+  return function()
+    local parts = {}
+    for i, r in ipairs(ranges) do parts[i] = mem.bytes(r[1], r[2]) end
+    return table.concat(parts)
+  end
+end
+local read_fields = player_fields()
+local function player_space(i)
+  if S.positioning == i then return S.origin end
+  local at = game.PLAYERS + i * game.PLAYER_SIZE
+  return chain_space(mem.s8(at + 15), mem.s8(at + 16))
+end
+
+local lucky_count = game.lucky_space_count or function() return -1 end
+local function board_sample()
+  local count = mem.u16(0x80105210)
+  if count == 0 or count >= 256 or not game.is_board_scene(mem.u32(0x800CE200)) then return end
+  local dice = DICE + DICE_SIZE * math.min(mem.u8(0x800CD067), 3)
+  return read_fields() .. mem.bytes(dice, 6) .. string.pack(">bi4i4i4i4i4i4i4i4i4i4",
+    mem.s8(STAR_SPAWN_INDICES + mem.s8(CURRENT_STAR_SPAWN)), S.positioning, S.before_walk,
+    player_space(0), player_space(1), player_space(2), player_space(3),
+    lucky_count(0) or -1, lucky_count(1) or -1, lucky_count(2) or -1, lucky_count(3) or -1)
+end
+
 function M.frame()
   if not config.event_log then return end
   local f = emu.frame()
@@ -344,6 +385,12 @@ function M.frame()
   else
     S.lucky7 = ""
   end
+  local sample = board_sample()
+  if sample and sample == S.sample and not S.full and not S.load and #S.steps == 0 and #S.shown_now == 0 then
+    send_spaces(f, true)
+    return
+  end
+  S.sample = sample
   local now = fields()
   local last = S.last
   local full = S.full
@@ -380,7 +427,7 @@ function M.frame()
   if m then send(m) end
   if any and full then S.spaces_sent = "" end
   if any then S.full = false end
-  send_spaces(f)
+  send_spaces(f, sample ~= nil)
 end
 
 -- The game's messages, as shown: {"f", "m": id, "text"} (the text without its markup: names and numbers put in
@@ -595,7 +642,7 @@ function M.on_state_loaded(restored)
   M.overlay_changed(game.scene())
   pending = {}
   S.load, S.load_n = true, restored and S.n or -1
-  S.last, S.full, S.shown_now = {}, true, {}
+  S.last, S.full, S.shown_now, S.sample = {}, true, {}, nil
   hello()
 end
 

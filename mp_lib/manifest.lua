@@ -3,5 +3,5 @@
 return {
   name = "mp_lib",
   api = 3, -- (config_of)
-  version = 1, -- (what other packages can rely on: see init.lua's header)
+  version = 2, -- (what other packages can rely on: see init.lua's header)
 }

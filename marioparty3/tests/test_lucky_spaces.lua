@@ -88,7 +88,7 @@ M.tests = {
       t.check(h.space_type(s) == SP.BLUE, "Lucky Space " .. s .. " isn't a Blue Space in the board's spaces")
     end
     local cs = state_of("mp3_extra_spaces")
-    t.wait_until(function() return cs.lucky_texture ~= 0 and cs.space_lists[LUCKY + 1] ~= nil end, "the drawing", 60)
+    t.wait_until(function() return cs.textures[LUCKY] ~= nil and cs.space_lists[LUCKY + 1] ~= nil end, "the drawing", 60)
     t.eq(#cs.space_lists[LUCKY + 1], #lucky, "the Lucky Spaces drawn")
     for _, s in ipairs({data.itemHiddenBlock, data.coinHiddenBlock, data.starHiddenBlock}) do
       t.check(h.extra_spaces()[s + 1] ~= LUCKY, "a hidden block is on Lucky Space " .. s)

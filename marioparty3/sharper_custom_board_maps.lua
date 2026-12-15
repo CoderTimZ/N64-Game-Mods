@@ -176,11 +176,25 @@ function M.info_copied(_, background)
   read_directory(S, S.background_dir, true)
 end
 
+-- A stock board needs no per-tile callback. Even a custom board only
+-- replaces tiles while it owns a map buffer.
+local function tile_hook()
+  if S.buffer ~= 0 and not S.tile_hook then
+    S.tile_hook = on_exec(DRAW_CALL, M.tile_drawn)
+  elseif S.buffer == 0 and S.tile_hook then
+    remove_hook(S.tile_hook)
+    S.tile_hook = nil
+  end
+end
+
+function M.on_state_loaded() tile_hook() end
+
 -- Puts the map's tiles' room in the N64's memory (zeros), with room for the display list after them
 local function release(s)
   local start = s.buffer - MARKER
   local valid = M.buffer_valid(s)
   s.buffer = 0
+  tile_hook()
   if not valid then return end
   mem.set_u32(start, 0)
   call_game(FREE, {start})
@@ -200,6 +214,7 @@ local function allocate(s, map)
   mem.set_u32(b, MAGIC)
   mem.set_u32(b + 4, s.buffer_stamp)
   s.buffer = b + MARKER
+  tile_hook()
   s.buffer_dir = s.background_dir
   s.display_list = s.buffer + tiles
   s.built, s.map_drawn = false, false
@@ -541,7 +556,7 @@ function M.tile_drawn()
   end
   local map = S.maps[S.background_dir]
   if not map or map.columns == 0 then return end -- Not a custom board's: the game's map
-  if S.buffer ~= 0 and not M.buffer_valid(S) then S.buffer = 0 end -- (a save state without it was loaded)
+  if S.buffer ~= 0 and not M.buffer_valid(S) then S.buffer = 0; tile_hook() end -- (a save state without it was loaded)
   if S.buffer == 0 or S.buffer_dir ~= S.background_dir then return end
   S.map_drawn = true
   if not S.built then return end -- The game's tile, until ours is made
@@ -571,7 +586,6 @@ end
 function M.setup()
   on_exec(SETUP, M.board_set_up)
   on_exec(MAP_VIEW, M.map_opened)
-  on_exec(DRAW_CALL, M.tile_drawn)
 end
 
 return M

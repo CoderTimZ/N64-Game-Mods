@@ -22,6 +22,23 @@ local MESSAGE = 0x2A0D
 local CODE = game.code(0x8004F074, 0x8005F364, 0x8005A9AC, 0x80060394, 0x8005A968, 0x8005BDFC, 0x8005BEE0, 0x8005B63C,
                        0x8005B43C, 0x80035934, 0x80035958, 0x800F1EC8, 0x8010067C)
 local s16 = game.s16
+local check_code = mem.word_check and mem.word_check(CODE)
+local screen_width = config.widescreen and game.SCREEN_WIDTH or game.OLD_SCREEN_WIDTH
+
+-- HuPrcVSleep runs once per process. Sample the scene, turn pair, window
+-- system and the font advances that can affect the counter in one call.
+local function display_reader()
+  local text = mp.format_text("<YELLOW>0123456789 / <RESET>")
+  local ranges = {{0x800CE200, 4}, {0x800CD05A, 2}, {0x800A2150, 1}, {0x800CC69C, 4}}
+  for i = 1, #text do ranges[#ranges + 1] = {0x800A2194 + text:byte(i), 1} end
+  if mem.reader then return mem.reader(ranges) end
+  return function()
+    local bytes = {}
+    for i, r in ipairs(ranges) do bytes[i] = mem.bytes(r[1], r[2]) end
+    return table.concat(bytes)
+  end
+end
+local display = display_reader()
 
 local S = state {
   counter = -1,   -- Its window
@@ -35,6 +52,12 @@ local S = state {
   busy = false,   -- Making it (see make)
   slot = 0,       -- The window it takes (see measured)
 }
+
+function M.on_state_loaded()
+  -- Recheck the window on the first sleep after a disk load. Rollback
+  -- restores the whole state, including the sample, without this callback.
+  S.display, S.font, S.turns = nil, nil, nil
+end
 
 function M.setup()
   game.on_message_text(NAME, M.change_message)
@@ -51,18 +74,19 @@ function M.change_message(id, text)
   return text
 end
 
--- The width of the game's screen, in pixels: the widescreen code draws a 424x240 picture instead of 320x240
-local function screen_width() return config.widescreen and game.SCREEN_WIDTH or game.OLD_SCREEN_WIDTH end
-
 -- HuPrcVSleep, after "addiu sp, sp, ..."
 function M.maintain()
   if S.busy then return end
+  local y = S.lowered > 0 and 40 or 15
+  if S.counter >= 0 and S.covered == 0 and y == S.shown_y and S.width == screen_width
+      and S.display == display() and game.window_group(S.counter) == S.group then return end
   if mem.u32(0x8004F074) & 0xFFFF0000 ~= 0x27BD0000 then return end -- HuPrcVSleep isn't "addiu sp, sp, ..."
-  if not game.is_board_scene() or mem.u8(0x800A2150) == 0 then return end -- Not on the board, or no windows set up
-  if not mp.known_code(NAME, CODE) then return end
+  if not game.is_board_scene(mem.u32(0x800CE200)) or mem.u8(0x800A2150) == 0 then return end -- Not on the board, or no windows set up
+  if not (check_code and check_code()) and not mp.known_code(NAME, CODE) then return end
 
   local exists = S.counter >= 0 and game.window_group(S.counter) == S.group
   if not exists then S.counter = -1 end
+  S.display = nil
 
   -- What it should show. The text is centered on the screen (320 pixels wide, or 424 in widescreen, so the same way as
   -- a 5-pixel "/" on pixels 158-162 or 210-214): func_8005A968 takes the window's left side, and the text starts 4
@@ -71,11 +95,13 @@ function M.maintain()
   local d = game.data
   local wanted = d.currentTurn >= 1 and S.covered == 0
   local text = "<YELLOW>" .. d.currentTurn .. " / " .. d.totalTurns .. "<RESET>"
-  local x = (screen_width() + 1 - game.message_text_width(text)) // 2 - 4
-  local y = S.lowered > 0 and 40 or 15
+  local x = (screen_width + 1 - game.message_text_width(text)) // 2 - 4
 
   if exists then
-    if wanted and text == S.shown and x == S.shown_x and y == S.shown_y then return end
+    if wanted and text == S.shown and x == S.shown_x and y == S.shown_y then
+      S.display, S.width = display(), screen_width
+      return
+    end
     local w = S.counter
     S.counter = -1
     call_game(0x8005F364, {w}) -- Closed; made again later if it's wanted

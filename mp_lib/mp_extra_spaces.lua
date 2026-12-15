@@ -5,7 +5,8 @@
 --       yet: when the game starts a board, they're cleared.
 --   assign(o)  picks the extra spaces the board doesn't have yet and sets the board's spaces to them. Call it
 --       from the game's space render function. o: ratios (a list of {type, ratio}, in increasing order of type: how
---       much of the board's solid spaces should be each type), lucky_ratio and LUCKY (the share of the Blue Spaces
+--       much of the board's solid spaces should be each type), blue_ratios (ordered {type, ratio}
+--       pairs applied to remaining Blue Spaces, v2), lucky_ratio and LUCKY (the share of the Blue Spaces
 --       that are lucky, and the custom value for them; or nil), is_solid(type), BLUE, keep (a set of types the board's
 --       spaces keep, like STAR), min_type and max_type (the space types the board can have).
 --   get(i): space i's custom value (EXTRA_SPACE.DEFAULT if none), board(): the board they're for (-1:
@@ -93,12 +94,16 @@ function M.assign(o)
     end
     convert(round(solidCount * math.min(ratio, 1.0)) - already, type)
   end
-  if o.lucky_ratio then
-    local lucky = 0
+  local function convert_blue(t, ratio)
+    local assigned = 0
     for i = 1, count do
-      if spaces[i] == o.LUCKY then lucky = lucky + 1 end
+      if spaces[i] == t then assigned = assigned + 1 end
     end
-    convert(round(#blueSpaces * math.min(o.lucky_ratio, 1.0)) - lucky, o.LUCKY)
+    convert(round(#blueSpaces * math.min(ratio, 1.0)) - assigned, t)
+  end
+  if o.lucky_ratio then convert_blue(o.LUCKY, o.lucky_ratio) end
+  if o.blue_ratios then
+    for _, r in ipairs(o.blue_ratios) do convert_blue(r[1], r[2]) end
   end
   for _, i in ipairs(blueSpaces) do
     if spaces[i + 1] == DEFAULT then spaces[i + 1] = LOCKED end

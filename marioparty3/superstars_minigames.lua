@@ -145,7 +145,6 @@ function M.setup()
   on_exec(0x800E11C0, M.duel_roulette)
   on_exec(0x80035AA8, M.landed)
   on_exec_done(0x800F5644, M.roulette_closed)
-  for i = 0, 3 do on_read(game.players[i], "flags", M.flags_read, i) end
   on_exec(0x80048128, M.overlay_called)
   on_message(M.server_message)
   on_input(M.input)
@@ -187,9 +186,22 @@ function M.send_info()
   mp.send_message(message)
 end
 
+-- Only the results dialog needs to see CPU flags as human input.
+local function watch_flags()
+  local active = S.phase == PHASE.WAITING and M.enabled()
+  if active and not S.flag_hooks then
+    S.flag_hooks = {}
+    for i = 0, 3 do S.flag_hooks[i+1] = on_read(game.players[i], "flags", M.flags_read, i) end
+  elseif not active and S.flag_hooks then
+    for _, id in ipairs(S.flag_hooks) do remove_hook(id) end
+    S.flag_hooks = nil
+  end
+end
+
 function M.reset()
   local was_active = S.phase ~= PHASE.NONE
   S.phase = PHASE.NONE
+  watch_flags()
   S.roulette = {}
   S.game = 0
   S.has_results = false
@@ -199,6 +211,7 @@ end
 
 -- After a save state is loaded: the bingo page gets the loaded minigame and whether it has results
 function M.on_state_loaded()
+  watch_flags()
   if M.enabled() then M.send_info() end
 end
 
@@ -427,6 +440,7 @@ function M.landed()
     S.game = selected
     S.has_results = false
     S.phase = PHASE.SELECTED
+    watch_flags()
     log.info("Superstars minigame: " .. name_of(S.game) .. " (" .. game.MINIGAME_TYPE_NAMES[S.type] .. ")")
     M.send_info()
   end
@@ -507,6 +521,7 @@ end
 
 function M.show_message()
   S.phase = PHASE.WAITING
+  watch_flags()
   fade_out_board_music()
   -- Coin minigames are yellow and Bowser minigames red, as on the roulette
   local color = is_coin(S.game) and "<YELLOW>" or is_bowser(S.game) and "<RED>" or "<CYAN>"
@@ -526,6 +541,7 @@ function M.message_closed()
   if S.phase ~= PHASE.WAITING then return end
   if have_results() then
     S.phase = PHASE.READY
+    watch_flags()
   else
     -- (input is blocked until the results come, so this shouldn't happen)
     log.warn("The Superstars message closed without results; playing the MP3 minigame instead")

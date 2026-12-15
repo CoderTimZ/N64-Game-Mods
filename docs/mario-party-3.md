@@ -414,6 +414,50 @@ never Baby Bowser or Whomp.
 
 ## Spaces
 
+### Adding a space type in Lua
+
+Require version 2 of this package in your manifest with `requires = {{"marioparty3", version = 2}}`.
+Register the type when your feature module loads, before setup. A feature that doubles the usual coin award on
+10% of Blue Spaces can be this small.
+
+```lua
+local name = ...
+local spaces = require "marioparty3.mp3_extra_spaces"
+
+spaces.register_type {
+  name = name,
+  texture = asset("double.rgba"),
+  ratio = 0.10,
+  on_coins = function(space, player, amount)
+    return amount * 2
+  end,
+}
+
+return {}
+```
+
+Put a 32 × 32 texture in `assets/double.rgba` with four bytes per pixel in red, green, blue, alpha order.
+Use a stable unique name such as the full module name from `...`. Append a suffix for a second type from the same
+module. The shared renderer assigns numeric IDs in a deterministic order, reserving the old Lucky and gold IDs.
+During gameplay, `spaces.type_id(name)` gives the current ID and `spaces.get(i)` gives the assignment at index
+`i`. Save names if you need persistent references. A save loaded without a type leaves those spaces blue.
+
+The ratio is a fraction from 0 to 1 of the board's Blue Spaces. Types draw from the available spaces in order
+after Extra Spaces. An existing assignment stays put, so use a fresh board to test a new type. The board keeps
+the native Blue Space for movement, events and minigame colours. The renderer handles textures, the map,
+hidden block placement, save states and rollback.
+
+The callbacks below are optional. Space and player indices start at zero. Returning nothing keeps the normal result.
+
+| Callback | Result |
+| --- | --- |
+| `on_land(space, player)` | Run custom logic. Optionally return `game.SPACE.BLUE`, `game.SPACE.RED` or `game.SPACE.ITEM` from `local game = require "marioparty3"` to choose the landing event. |
+| `on_coins(space, player, amount)` | Return a replacement coin award. The normal Blue Space award already includes the last-turn multiplier. |
+| `on_count(space, player)` | Return true if your feature counted this landing and wants to suppress the Blue Space count. |
+| `on_visitor(space, player)` | For an Item Space event, return 0 or 1 to select the visitor. |
+
+See [Lucky Spaces](../marioparty3/lucky_spaces.lua) for an example using all four callbacks.
+
 ### Extra Spaces
 
 Id: `extra_spaces`, off by default.

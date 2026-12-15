@@ -44,6 +44,7 @@
 --   Data:     mp.CHARACTER (by name: MARIO = 0 ...; UNDEFINED = -1), mp.CHARACTER_NAMES[c] ("Mario"), mp.CHARACTER_KEYS[c]
 --             ("MARIO"), mp.character_named(text) (a setting's choice: its value, or -1), mp.PANEL_COLOR,
 --             mp.PANEL_COLOR_NAMES, mp.EXTRA_SPACE (DEFAULT = -2, LOCKED = -1)
+--   v2: mp_lib.mp_extra_spaces.assign accepts blue_ratios (see mp_extra_spaces.lua).
 --   Text:     mp.format_text(markup) (game bytes), mp.unformat_text(bytes), mp.game_name(name), mp.FORMATTING
 --   Numbers:  mp.whole(x) (x, or the whole number it nearly is), mp.apportion(total, dist)
 --   Players:  mp.game(), mp.is_cpu(i), mp.current_player() (0..3, or nil), mp.team(i) (mp.RED_TEAM, mp.BLUE_TEAM, or

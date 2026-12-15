@@ -26,6 +26,15 @@ local ESCAPES = {['"'] = '\\"', ['\\'] = '\\\\', ['\b'] = '\\b', ['\f'] = '\\f',
                  ['\t'] = '\\t'}
 
 local function quote(s)
+  -- Long hex or base64 payloads rarely contain a character to escape.
+  -- Plain finds use the native byte search instead of the pattern engine.
+  if #s > 4096 and not s:find('"', 1, true) and not s:find(string.char(92), 1, true) then
+    local plain = true
+    for c = 0, 31 do
+      if s:find(string.char(c), 1, true) then plain = false; break end
+    end
+    if plain then return '"' .. s .. '"' end
+  end
   return '"' .. s:gsub('[\0-\31"\\]', function(c)
     return ESCAPES[c] or string.format("\\u%04x", c:byte())
   end) .. '"'

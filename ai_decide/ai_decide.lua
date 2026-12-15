@@ -49,7 +49,7 @@ local S = state {
   levels = {},     -- The players' own CPU levels while a minigame is played lower, by player
   scene = -1,      -- The scene last frame
   junction = nil,  -- The junction being asked: {work (the arrow window), message, ra (the call's), q, answer}
-  board = nil,     -- The board last sent (its JSON), and whether its code was sent: {text, code}
+  board = nil,     -- The board last sent (its binary key), and whether its code was sent: {text, code}
   board_check = 0, -- The frame the board was last looked at
   board_pending = nil, -- A board read that differs from the one sent, not yet steady: {text, since (its frame)}
   held = nil,      -- Temporary human on the rules screen: {player, flags, controller, wait = {id = true, ...}}
@@ -139,9 +139,9 @@ local function star_space(after)
 end
 
 -- Whether space i is a Lucky Space (the extra spaces' own value: in memory it stays a Blue Space)
-local function is_lucky(i)
+local function extra_spaces()
   local ok, st = pcall(state_of, "mp_lib.mp_extra_spaces")
-  return ok and st ~= nil and st.spaces ~= nil and st.spaces[i + 1] == LUCKY_TYPE
+  return ok and st and st.spaces
 end
 
 -- The board as it is now (board.json's format): {board, spaces: [{index, type, x, y, z, events}], chains}; nil when
@@ -153,10 +153,11 @@ local function board_now()
     return nil
   end
   local spaces, chains = {}, {}
+  local custom = extra_spaces()
   for i = 0, n - 1 do
     local at = base + i * SPACE_SIZE
     local t = mem.u8(at + 1)
-    if t == BLUE_TYPE and is_lucky(i) then t = LUCKY_TYPE end
+    if t == BLUE_TYPE and custom and custom[i + 1] == LUCKY_TYPE then t = LUCKY_TYPE end
     local events, e = {}, mem.u32(at + 0x20)
     while mem.valid(e) and mem.s16(e) ~= 0 and #events < 16 do
       events[#events + 1] = {mem.s16(e), mem.s16(e + 2), string.format("0x%08X", mem.u32(e + 4))}
@@ -175,6 +176,7 @@ end
 
 -- RAM as hex: size bytes from at
 local function hex_of(at, size)
+  if mem.hex and size > 0 then return mem.hex(at, size - size % 4) end
   local parts = {}
   for a = at, at + size - 4, 4 do parts[#parts + 1] = string.format("%08X", mem.u32(a)) end
   return table.concat(parts)
@@ -394,15 +396,42 @@ end
 -- BOARD_STEADY frames: as a board loads, the spaces the mods change read as the game's own (Blue) for up to about a
 -- second, until the mods set them again (seen in every game so far)
 local BOARD_CHECK, BOARD_PENDING_CHECK, BOARD_STEADY = 30, 10, 90
+-- Compare exactly the data that goes into a report, in a compact binary
+-- form. A pointer can change without changing a chain or event (and vice
+-- versa). Keep the contents and lengths, including custom Lucky Spaces.
+local function board_key()
+  local n, base = mem.u16(SPACE_COUNT), mem.u32(SPACES)
+  local count, links = mem.u16(CHAIN_COUNT), mem.u32(CHAINS)
+  if n == 0 or n > 512 or count == 0 or count > 64 or not mem.valid(base) or not mem.valid(links) then return end
+  local custom = extra_spaces()
+  local parts = {string.pack(">I2I2I2", game.data.currentBoard, n, count)}
+  for i = 0, n - 1 do
+    local at = base + i * SPACE_SIZE
+    local t = mem.u8(at + 1)
+    if t == BLUE_TYPE and custom and custom[i + 1] == LUCKY_TYPE then t = LUCKY_TYPE end
+    local e, size = mem.u32(at + 0x20), 0
+    while size < 128 and mem.valid(e + size) and mem.s16(e + size) ~= 0 do size = size + 8 end
+    parts[#parts + 1] = string.char(t, size)
+    parts[#parts + 1] = mem.bytes(at + 8, 12)
+    if size ~= 0 then parts[#parts + 1] = mem.bytes(e, size) end
+  end
+  for c = 0, count - 1 do
+    local link = links + c * 8
+    local len = math.max(0, mem.s16(link))
+    parts[#parts + 1] = string.pack(">I2", len)
+    if len > 0 then parts[#parts + 1] = mem.bytes(mem.u32(link + 4), len * 2) end
+  end
+  return table.concat(parts)
+end
+
 local function report_board(force)
   local every = S.board_pending ~= nil and BOARD_PENDING_CHECK or BOARD_CHECK
   if not force and emu.frame() - S.board_check < every then return end
   S.board_check = emu.frame()
   if not game.is_board_scene(game.scene()) then S.board_pending = nil; return end
-  local b = board_now()
-  if b == nil then S.board_pending = nil; return end
-  local text = json.encode(json.object(b))
-  local same_board = S.board ~= nil and S.board.number == b.board
+  local text = board_key()
+  if text == nil then S.board_pending = nil; return end
+  local same_board = S.board ~= nil and S.board.number == game.data.currentBoard
   if not force and same_board and S.board.text == text then S.board_pending = nil; return end
   if not force then
     if S.board_pending == nil or S.board_pending.text ~= text then
@@ -412,6 +441,7 @@ local function report_board(force)
     if emu.frame() - S.board_pending.since < BOARD_STEADY then return end
   end
   S.board_pending = nil
+  local b = board_now()
   local m = json.object({type = "board", board = b.board, spaces = b.spaces, chains = b.chains})
   if force or not same_board or not S.board.code then
     m.code = board_code(b)
@@ -1642,13 +1672,15 @@ function M.frame()
     q.sent = emu.frame()
     send(question_message(q))
   end
-  for _, a in pairs(S.ahead) do
-    if a.answer == nil and emu.frame() - a.sent >= RESEND then
-      a.sent = emu.frame()
-      send(question_message(a))
+  if not empty(S.ahead) then
+    for _, a in pairs(S.ahead) do
+      if a.answer == nil and emu.frame() - a.sent >= RESEND then
+        a.sent = emu.frame()
+        send(question_message(a))
+      end
     end
+    wait_for_bets()
   end
-  wait_for_bets()
   report_board(false)
   local scene = game.scene()
   if scene ~= S.scene then

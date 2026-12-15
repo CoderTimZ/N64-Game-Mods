@@ -15,6 +15,7 @@
 --   add_player_items, override_items
 --   The version and the board: is_us(), scene(), is_party_board_scene(...), custom_board(...), remaining_turns()
 --   Spaces: SPACE, space(i), is_solid(type)
+--   v2: marioparty3.mp3_extra_spaces.register_type(def) and type_id(name). See docs/mario-party-3.md.
 --   Items: ITEM, ITEM_KEYS, is_rare(item), is_common(item)
 --   Minigames: MINIGAME_TYPE, MINIGAME_TYPE_NAMES, MINIGAMES, MINIGAME, MINIGAME_KEYS, MINIGAME_NAMED,
 --   minigame_type(...), minigames_of(type)
@@ -59,7 +60,10 @@ local US_CODE = {{0x800364DC, 0x27BDFFB8}, {0x80036574, 0x0220A021}, {0x800365BC
                  {0x80009A1C, 0xA4E20000}}
 
 -- Whether the main code in memory is the US version's (false before the game boots)
+M.MAIN_CODE = US_CODE
+local us_code = mem.word_check and mem.word_check(US_CODE)
 function M.is_us()
+  if us_code then return us_code() end
   for _, w in ipairs(US_CODE) do
     if mem.u32(w[1]) ~= w[2] then return false end
   end
@@ -91,6 +95,8 @@ local US_CODE = {
   [0x800DF120] = 0xAE420054, [0x800DF3C0] = 0x3042000F, [0x800DFE90] = 0xA0222C08, [0x800DFED4] = 0x1490FFD4,
   [0x800DFF40] = 0x1464FFB9, [0x800DFF64] = 0x1062FFB0, [0x800DFF78] = 0x1062FFAB, [0x800EA4F0] = 0x27BDFFD8,
   [0x800EA6F4] = 0x27BDFF38, [0x800EA838] = 0x8C420000, [0x800EA8AC] = 0x8C420000, [0x800EA970] = 0x8C420000,
+  [0x800EA830] = 0x00131080, [0x800EA834] = 0x00571021, [0x800EAC60] = 0x8C4212C4, [0x800EAC64] = 0x001319C0,
+  [0x800EADB4] = 0x2A620010, [0x800EADBC] = 0x00131080, [0x800EADC0] = 0x97A8007E,
   [0x800EAA3C] = 0x8C420000, [0x800EAC70] = 0x90640000, [0x800EADB8] = 0x1440FE9E, [0x800EC6C8] = 0x27BDFFE8,
   [0x800EC6EC] = 0x27BDFFE8, [0x800EC92C] = 0x27BDFFD8, [0x800ECA38] = 0x27BDFFE8, [0x800ECB14] = 0x27BDFFE8,
   [0x800ECD00] = 0x27BDFFE0, [0x800ECEDC] = 0x03E00008, [0x800EEA50] = 0x03E00008, [0x800EEA78] = 0x14400005,

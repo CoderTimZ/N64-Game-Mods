@@ -3,7 +3,7 @@
 local NAME = ...
 local mp = require "mp_lib"
 local game = require "marioparty3"
-require "mp3_extra_spaces"
+local extra = require "mp3_extra_spaces"
 
 local M = {}
 local CODE = game.code(0x800FC3C8)
@@ -19,6 +19,7 @@ function M.battle_done()
   local spaces = state_of("mp_lib.mp_extra_spaces").spaces
   if index >= #spaces or index >= game.data.spaceCount then return end
   spaces[index + 1] = game.SPACE.BLUE
+  extra.assignments_changed()
   game.space(index).type = game.SPACE.BLUE
 end
 

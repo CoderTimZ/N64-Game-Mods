@@ -91,13 +91,13 @@ local superstarsMinigames = {
 return {
   name = "Mario Party 3",
   api = 3,
-  version = 1, -- (what other packages can rely on: see init.lua's header)
+  version = 2, -- (what other packages can rely on: see init.lua's header)
   games = {
     {md5 = "76A8BBC81BC2060EC99C9645867237CC"}, -- Mario Party 3 (U)
     {md5 = "F45CA74E738C2261D7A7303463120DCF"}, -- Mario Party 3 - Shiver Blossom Shore Fix (a PartyPlanner64 board)
     {name = "MarioParty3"},                     -- (custom boards; other versions have their features off)
   },
-  requires = {"mp_lib"},
+  requires = {{"mp_lib", version = 2}},
   server = "bingo_url",
   features = {
     {id = "configured_characters", name = "Set Characters",
