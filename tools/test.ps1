@@ -50,17 +50,6 @@ $beat = "$serve\heartbeat"
 $infoFile = "$serve\server.json"
 $started = Get-Date
 
-# The test RMG's title bar names the test that's running (for watching or recording a run)
-Add-Type -Namespace TestRmg -Name Win32 -MemberDefinition @"
-[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern bool SetWindowText(IntPtr hWnd, string text);
-"@
-function Set-RmgTitle($process, [string]$text) {
-    try {
-        $process.Refresh()
-        if ($process.MainWindowHandle -ne [IntPtr]::Zero) { [TestRmg.Win32]::SetWindowText($process.MainWindowHandle, $text) | Out-Null }
-    } catch { }
-}
-
 function Get-Server {
     if (-not (Test-Path $infoFile)) { return $null }
     $info = Get-Content $infoFile -Raw | ConvertFrom-Json
@@ -171,7 +160,6 @@ function Invoke-Tests([string]$romKey, [string[]]$names) {
                 Write-Host "$($queue.Count) tests"
             } elseif ($line -match '^START (.*)$') {
                 $current = $Matches[1]
-                Set-RmgTitle $server.process "$($Game.ToUpper()) test: $current"
             } elseif ($line -match '^PASS (\S+) \((\d+) frames, ([\d.]+) s\)') {
                 $done[$Matches[1]] = "PASS"; $current = $null; $aborts = 0
                 Write-Host ("PASS  {0}  {1} s" -f $Matches[1], $Matches[3]) -ForegroundColor Green
