@@ -1111,6 +1111,9 @@ local function routeTo(a,b)
     return c
   end
 end
+-- Walk from Start through the shop to the first Spiny Desert junction.
+live("policybuyroute",{board="spiny",dice=6,coins=10,menu={0,2},choose=routeTo(65)})
+live("policybackroute",{board="spiny",dice=6,coins=10,menu={0,-1,1},choose=routeTo(65)})
 live("policygate",{board="spiny",space=138,dice=5,items={1},skip=true,menu={0},choose=routeTo(49,50),finishOn="bowserSpaces"})
 live("policybank",{board="creepy",space=130,dice=7,choose=routeTo(67,73)})
 live("policykard",{board="creepy",space=130,dice=7,items={15},skip=true,menu={1},choose=routeTo(67,73)})

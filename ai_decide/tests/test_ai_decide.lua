@@ -178,7 +178,39 @@ local function check_board(m)
   return lucky
 end
 
+local function briefing_test(name, enabled, connected, address, expected)
+  return {name = "ai_decide.briefing_" .. name, state = "mp3/chilly/turn1", frames = 1200,
+    config = all_ai {ai_decide = true, decide_wait = true, superstars_minigames = enabled,
+                     connect_to_bingo = connected, bingo_url = address},
+    run = function()
+      all_cpu()
+      game.players[0].items[0] = game.ITEM.DUELING_GLOVE
+      test.sent("decide")
+      local function check(reason)
+        local q = next_question({}, 600)
+        t.eq(q.superstars_minigames, expected, reason)
+        t.check(q.bingo == nil and q.bingo_url == nil, "no room address on questions")
+        return q.id
+      end
+      local id = check("initial question")
+      if not expected then return end
+      test.message(json.encode(json.object {type = "hello"}), "decide")
+      t.eq(check("after reconnect"), id, "same pending question")
+      local file = "TestStates/ai-briefing.st"
+      t.check(test.save_state(file, false), "save pending decision")
+      t.wait(15)
+      test.sent("decide")
+      t.load_state(file)
+      t.eq(check("after load"), id, "restored pending question")
+    end}
+end
+
+local room = "ws://127.0.0.1:9/test"
 M.tests = {
+  briefing_test("superstars", true, true, room, true),
+  briefing_test("mp3", false, true, room, false),
+  briefing_test("disconnected", true, false, room, false),
+  briefing_test("no_room", true, true, "", false),
   -- The board as the game has it, to the decider (the paths tool's board): sent on the board with its code, again
   -- when a space changes (without the code), and every question's Star space is the board's STAR
   -- With event_log loaded, every message says the game: event_log's game id (the match server's), and when it comes or

@@ -1,6 +1,6 @@
 -- AI Players (see manifest.lua). The protocol, on the "decide" server:
 --   package -> {"type": "question", "id": "q1", "kind": "junction", "player": 1..4, "character": "MARIO",
---               "turn": n, "text": "Which way at this junction?", "choices": [{"index": 0, "label": "...", ...}, ...],
+--               "superstars_minigames": true | false, "turn": n, "text": "Which way at this junction?", "choices": [{"index": 0, "label": "...", ...}, ...],
 --               "players": [{"player": 1, "character", "coins", "stars", "items", "space"}, ...],
 --               "ai": {"provider": "openai" | "anthropic", "cap": "large" | "medium" | "small"}, ...the kind's facts}
 --              or, for a number ("kind": "duel_wager"): "min" and "max" instead of "choices"; a menu in a dialog
@@ -453,6 +453,9 @@ local function question_message(q)
   local m = {type = "question", id = q.id, kind = q.kind, player = q.player + 1,
              character = mp.CHARACTER_KEYS[p.character] or "UNDEFINED", turn = game.data.currentTurn,
              turns = game.data.totalTurns, game_text = q.game_text, players = players_facts(), ai = ai_of(q.player)}
+  -- Match the roulette's enabled check. Recompute on resends, including after a load.
+  local mods = config_of("marioparty3") or {}
+  m.superstars_minigames = mods.superstars_minigames == true and mp.bingo_on()
   -- (where the Star is, on every question asked on the board: a junction's facts give it too)
   if in_place(BOARD) then
     m.star_space = star_space()
