@@ -52,9 +52,13 @@ and set their settings there. Restart the game for changes to take effect.
 RMG keeps the settings in `mupen64plus.cfg`, in a section for each package named `Game Mods - <package name>`, such as
 `[Game Mods - Mario Golf]`. The ids in that section are the feature and setting ids on each game's page.
 
+## Mario Party 3 match server
+
+[AI Players and Automatic Marking](docs/mario-party-3.md#ai-players-and-automatic-marking) run alongside the other Mario Party 3 mods. Both are optional and require a running match server.
+
 ## Netplay
 
-The Game Mods work in RMG's netplay. The host's RMG sends its Game Mods (the packages and their settings) to the
+The Game Mods work in RMG's netplay. The host's RMG sends its Game Mods (the packages and their shared settings) to the
 guests, who keep them in memory only, and everyone plays with the host's mods and settings: the guests' own files are
 never changed. Only one machine talks to the bingo site, for everyone.
 
@@ -65,7 +69,7 @@ folder (in its data folder; in a portable RMG, `Data\N64GameMods`) after each ch
 `mods.json` whose version isn't a release's, such as
 
 ```json
-{"version": "dev", "commit": "...", "api": 2}
+{"version": "dev", "commit": "...", "api": 5}
 ```
 
 RMG doesn't check for updates on its own while `N64GameMods` holds a development build, so a release doesn't replace

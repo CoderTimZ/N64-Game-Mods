@@ -16,7 +16,7 @@ Restart the game to run your changes.
 ## What's in it
 
 - `manifest.lua`: what the package is. It returns a table of plain data: its `name` (what the player sees), the
-  `api` it needs (3 for everything here), its `version`, the `games` it's for, the packages it `requires`, its
+  `api` it needs (3 for package dependencies, 4 for named servers, 5 for sensitive text fields), its `version`, the `games` it's for, the packages it `requires`, its
   `features` with their settings, and optionally `sections` (tabs). The format is documented at the top of
   `Source/RMG-GameMods/Manifest.hpp` in [RMG](https://github.com/CoderTimZ/RMG).
 - A `.lua` module for each feature, named after its id (`starting_coins.lua` for the feature `starting_coins`). Its
@@ -54,9 +54,19 @@ doesn't know. Everything else in a package can change with any release.
 - `state_of("x")` and `call("x", ...)` find modules the way `require` does. In tests, `state_of("x")` is how you
   read a module's state.
 
+## Sensitive text fields
+
+Use `api = 5` and set `sensitive = true` on a text setting to mask it in RMG. The **Hold to show** button reveals the value only while pressed. This controls the dialog display only. The value still lives in the normal settings file and the package can read it.
+
+For local credentials also set `host = false` so netplay leaves them out of the host's shared settings.
+
+```lua
+{id = "key", name = "API Key", type = "text", default = "", sensitive = true, host = false}
+```
+
 ## Netplay
 
-In netplay, everyone plays with the host's packages and settings, yours included: the guests don't need to have them.
+In netplay, everyone plays with the host's packages and shared settings. Guests keep their own values for settings with `host = false`.
 
 ## Testing
 

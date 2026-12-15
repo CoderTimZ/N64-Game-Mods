@@ -698,3 +698,14 @@ background between turns, like Seasonal Woodland's four seasons, but their map a
 shows the current one.
 
 The original boards keep their own maps, which are drawn by hand (their routes and arrows over a darkened board).
+
+## AI Players and Automatic Marking
+
+These two packages are off by default. Use RMG with Game Mods API 5 or later. Start the Mario Party AI match server before enabling either feature. The default server runs on the same machine as RMG. In netplay the host runs the server for everyone.
+
+- **AI Players** (`ai_decide`) connects to `ws://127.0.0.1:8770/decide`. Choose CPU characters in the game and enable AI control for each one on the AI Players tab. Choose OpenAI or Anthropic, model size and effort. Untimed decisions wait by default. Timed events use the game's deadline and fall back to the CPU if necessary.
+- **Automatic Marking** (`event_log`) on the Bingo tab sends gameplay events to `ws://127.0.0.1:8770/log`. Set the room address in Connect to Bingo for automatic marks. Without a room the match server only records the game.
+
+Leave API Keys blank to use credentials configured on the server. RMG masks keys in the dialog and excludes both fields from shared netplay settings. Keys entered here are saved in RMG's settings file and sent to the chosen match server. Use a server you trust.
+
+When upgrading from standalone copies, remove the old `UserGameMods/ai_decide` and `UserGameMods/event_log` packages. The package IDs and existing saved settings carry over.
