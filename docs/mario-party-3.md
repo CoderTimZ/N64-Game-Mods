@@ -740,7 +740,10 @@ This replaces the original boards' hand-drawn maps and PartyPlanner64's 320x240 
 backgrounds between turns, the map follows along, including the seasons in Seasonal Woodland.
 
 Requires the Expansion Pak. The extra detail is visible when the emulator renders above the N64's resolution.
-The first time you open an original board's map, it can take a couple of seconds to load.
+On original and PartyPlanner64 boards, the game uses its own tile decoders to prepare the sharper map
+while you play. Visible board tiles take priority. Opening the map early, changing backgrounds or loading
+an older save state can leave some work to finish when you press Z. If a custom board has too little
+free memory to keep a map ready, the game builds it on demand.
 
 ### Player Faces on the Full Map
 
