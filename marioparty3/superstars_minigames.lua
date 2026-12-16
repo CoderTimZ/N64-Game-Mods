@@ -1,6 +1,6 @@
 -- Mario Party Superstars minigames instead of Mario Party 3's: the 4-player, 1 vs 3,
--- 2 vs 2, Battle and duel roulettes show Mario Party Superstars minigames, which the players play in Superstars and
--- enter the results of on the bingo page. It needs Connect to Bingo.
+-- 2 vs 2, Battle and human-only duel roulettes show Mario Party Superstars minigames. Players enter results
+-- on the bingo page. It needs Connect to Bingo.
 --
 -- A roulette (prevent_repeat_minigames' populate, which this calls first) gets Superstars minigames, from a queue for
 -- each kind as prevent_repeat_minigames' (blocked_superstars_minigames are skipped), with MP3 minigames of the type
@@ -297,11 +297,19 @@ function M.scene_changed(scene)
   if scene == SCENE.START_BOARD or scene == SCENE.CASTLE_GROUNDS or scene == SCENE.TITLE_SCREEN then M.reset() end
 end
 
+-- Only the two duelists need to be human to play a duel in Superstars.
+local function human_duel()
+  return #S.duelists == 2 and not mp.is_cpu(S.duelists[1]) and not mp.is_cpu(S.duelists[2])
+end
+
 -- MBMgCallListCreate: a buffer on the board's temporary heap for this roulette's names. (One for each roulette,
 -- instead of when the board loads, also works right after a save state loads.)
 function M.roulette_made()
   if not on_party_board() then return end
+  local duel = gpr.a0 == 2
+  if duel and not human_duel() then return end
   S.name_buffer = mp.malloc_temp(NAME_SLOT_SIZE * 5)
+  if not duel then return end
   -- The duel roulette (5) 3 long, laid out like the other 3-long roulettes (1). These tables are the board
   -- overlay's data, which is loaded again with the board.
   mem.set_u8(0x80100E1D, 3)                         -- Number of entries
@@ -315,6 +323,7 @@ end
 -- Returns false if the roulette should be filled as usual instead.
 function M.populate_roulette(type, count)
   S.roulette = {}
+  if type == T.DUEL and not human_duel() then return false end
   local all = games_for(type)
   if #all == 0 or count == 0 or count > 5 then return false end
 

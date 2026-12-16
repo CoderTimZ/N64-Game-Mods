@@ -1,13 +1,12 @@
--- sharper_custom_board_maps: sharper zoomed-out maps for custom boards made with PartyPlanner64 (Mario Party 3, US): the
+-- sharper_custom_board_maps: sharper zoomed-out maps for original and PartyPlanner64 boards (Mario Party 3, US). The
 -- map (Z on a turn) is the board's background shrunk to 640x480 (from 1152x864 for most boards, averaging the area
--- each pixel covers) instead of PartyPlanner64's 320x240 copy, drawn in the same place: 2 texels for each of the
+-- each pixel covers) instead of the 320x240 map, drawn in the same place: 2 texels for each of the
 -- 320x240 pixels. It's made from the background the board uses this turn, so boards whose background changes (like
 -- Seasonal Woodland's seasons, PartyPlanner64's "additional backgrounds") get a matching map. It looks sharper when the
 -- emulator renders above the N64's resolution.
 --
--- The original boards' maps are drawn by hand (their routes and arrows over a darkened background), so they're kept.
--- A custom board is told apart by its background's tiles: PartyPlanner64 writes them compressed with the game's type
--- 3 (sliding window) compression, while the original boards' are HVQ.
+-- PartyPlanner64 writes tiles with type 3 (sliding window) compression. The original boards use HVQ, decoded by
+-- the game with the current background's tables before it switches to the map.
 --
 -- How the game draws a board: the board code (overlay 128) shows a background from the HVQ file system, a directory
 -- of 64x48 tiles (an info file: tile width, height, columns, rows; an HVQ-MPS file; then the tiles, from the bottom
@@ -16,10 +15,8 @@
 -- names the background's directory and the map's. The zoomed-out map (func_800D7F5C) switches the background shown
 -- to the map's directory, drawn the same way (its 5 x 5 tiles 1:1), and back when it's closed.
 --
--- The background's tiles are read (copied from the ROM by the game, a chunk at a time) each time the map is opened,
--- so the game does the same whether the map was made before or not; each tile is decompressed as it's copied, into
--- the host's cache (outside the state: never saved or rolled back), and the map is made from them once they're all
--- there (image.shrink) and kept in the cache too, which is only ever what the ROM makes.
+-- The game copies chunks of tiles from ROM. The host cache holds the decoded pixels for image.shrink, but is
+-- outside save states and rollback, so only a finished map still in N64 memory lets us skip game calls.
 local game = require "marioparty3"
 
 local M = {}
@@ -44,9 +41,11 @@ local DRAW_CALL, AFTER_DRAW = 0x800E8B80, 0x800E8B88
 -- one shown, SHOWN_DIR), and the background again when it's closed
 local MAP_VIEW, MAP_DIR, SHOWN_DIR = 0x800D7F5C, 0x80102700, 0x80105990
 
-local MALLOC, FREE = game.TEMP_ALLOC, game.TEMP_FREE -- HuMemMemoryAllocTemp, HuMemMemoryFreeTemp
+local HVQS, DECODE = 0x48565153, 0x800698E8 -- "HVQS", hvqMpsDecode1(data, pixels, stride, work)
+local MALLOC, FREE = game.TEMP_ALLOC, game.TEMP_FREE
 local DMA = game.COPY_ROM                           -- (ROM, address, size), returns once it's copied
 local BUFFER = 0x10000                              -- The ROM is copied through a buffer this big
+local PERM_HEAP, STOCK_HEAP, EXPANSION = 0x800B1A10, 0x80140000, 0x80400000
 
 local MAGIC = 0x4D50334D -- "MP3M"
 local MARKER = 16        -- Before the tiles (keeping them 16-byte aligned)
@@ -61,7 +60,7 @@ local function overlay128() return mem.u32(DECODE_CALL) == DECODE_CALL_WORD and 
 -- A 32-bit word at any address (the ROM's bytes copied to the buffer may be at an odd one)
 local function u32_at(a) return (unpack(">I4", mem.bytes(a, 4))) end
 
--- A shrunk background: its size in 64x48 tiles and in pixels (columns 0 for a background that isn't a custom board's)
+-- A shrunk background: its size in 64x48 tiles and in pixels
 local function map_size(columns, rows)
   local width, height = math.min(columns * TILE_W, MAP_W * MAP_SCALE), math.min(rows * TILE_H, MAP_H * MAP_SCALE)
   return {columns = (width + TILE_W - 1) // TILE_W, rows = (height + TILE_H - 1) // TILE_H, width = width,
@@ -75,10 +74,9 @@ local S = state {
   map_tiles = {0, 0},         -- The map's tiles' ROM range
   map_columns = 0, map_rows = 0,
   map_tile_indices = {},      -- ROM offset -> the map's tile
-  maps = {}, -- The backgrounds seen, by directory (columns 0 for one that isn't a custom board's)
-  -- While the directories and tiles are read (see prepare()): whether the map is made too (build), the buffer the
-  -- ROM is copied to, the file system's ROM offset, the directory being read, and the next of its tiles
-  preparing = false, build = false,
+  maps = {}, -- The backgrounds seen, by directory
+  preparing = false,
+  workspace = 0,              -- Fixed room for the ROM buffer and map, or 0 to use the temporary heap
   rom_buffer = 0,
   fs = 0,
   reading = nil,
@@ -113,9 +111,9 @@ local function tile_end(r, i) return r.files[4 + i] end
 local function finish(s)
   s.reading = nil
   s.next_tile = 0
-  call_game(FREE, {s.rom_buffer})
+  if s.workspace == 0 then call_game(FREE, {s.rom_buffer}) end
   s.rom_buffer = 0
-  s.preparing, s.build = false, false
+  s.preparing = false
 end
 
 -- A directory of the file system (at `fs` in the ROM): where the file system's table says it is, its own table of
@@ -124,21 +122,23 @@ local function read_directory(s, index, background)
   copy_rom(s, s.fs, 4 + 4 * (index + 2), M.table_copied, index, background)
 end
 
--- Reads the file system's table, the map's directory, then (for a background not seen yet, or to make the map) the
--- background's directory and, for a custom board, its tiles (making the map from them, with `build`), through a
--- buffer the ROM is copied to. Started from a hook at the start of a function (the board's setup, the map's), which
--- goes on once they're read. Each copy waits for the game (about 20 frames in all to make a map), so each step is a
--- game call's handler.
-local function prepare(build)
-  S.preparing, S.build = true, build
-  S.fs = ((mem.u16(HVQ_FS_HI) << 16) + s16(mem.u16(HVQ_FS_LO))) & 0xFFFFFFFF
-  S.rom_buffer = call_game(MALLOC, {BUFFER})
-  if S.rom_buffer == 0 then
-    S.preparing, S.build = false, false
-    return
+-- The original temporary heap is only 96 KB. Use the unused Expansion Pak, or the space the main heap left
+-- when widescreen moved it there. PartyPlanner64 enlarges the temporary heap into that space (the lui a1 at
+-- startup and at the heap reset), so keep allocating from that heap on those ROMs.
+local function prepare()
+  if not mem.valid(EXPANSION) then return end
+  local heap = mem.u32(PERM_HEAP)
+  S.workspace = 0
+  if heap == STOCK_HEAP then
+    S.workspace = EXPANSION
+  elseif heap == EXPANSION and mem.u16(0x80035502) == 1 and mem.u16(0x800489D6) == 1 then
+    S.workspace = STOCK_HEAP
   end
-  -- (the map's directory again only if it changed: a custom board's map is made each time it's opened)
-  if build and S.ready and S.prepared_map_dir == S.map_dir then return read_directory(S, S.background_dir, true) end
+  S.rom_buffer = S.workspace ~= 0 and S.workspace or call_game(MALLOC, {BUFFER})
+  if S.rom_buffer == 0 then return end
+  S.preparing = true
+  S.fs = ((mem.u16(HVQ_FS_HI) << 16) + s16(mem.u16(HVQ_FS_LO))) & 0xFFFFFFFF
+  if S.ready and S.prepared_map_dir == S.map_dir then return read_directory(S, S.background_dir, true) end
   read_directory(S, S.map_dir, false)
 end
 
@@ -156,7 +156,7 @@ function M.directory_copied(_, background)
   copy_rom(S, r.files[1], 16, M.info_copied, background)
 end
 
--- The map's directory, then the background's if it isn't known yet or the map is made
+-- The map's directory, then the background's
 function M.info_copied(_, background)
   local r = S.reading
   local info = rom_at(S, r.files[1])
@@ -171,13 +171,10 @@ function M.info_copied(_, background)
   S.map_tiles = {tile(r, 0), tile_end(r, S.map_columns * S.map_rows - 1)}
   S.prepared_map_dir = S.map_dir
   S.ready = true
-  local known = S.maps[S.background_dir]
-  if known and (not S.build or known.columns == 0) then return finish(S) end
   read_directory(S, S.background_dir, true)
 end
 
--- A stock board needs no per-tile callback. Even a custom board only
--- replaces tiles while it owns a map buffer.
+-- Only intercept tile draws while the map has a buffer.
 local function tile_hook()
   if S.buffer ~= 0 and not S.tile_hook then
     S.tile_hook = on_exec(DRAW_CALL, M.tile_drawn)
@@ -189,13 +186,13 @@ end
 
 function M.on_state_loaded() tile_hook() end
 
--- Puts the map's tiles' room in the N64's memory (zeros), with room for the display list after them
+-- Leave a fixed map in place for the next opening. Heap allocations belong to this opening only.
 local function release(s)
   local start = s.buffer - MARKER
   local valid = M.buffer_valid(s)
   s.buffer = 0
   tile_hook()
-  if not valid then return end
+  if not valid or s.workspace ~= 0 then return end
   mem.set_u32(start, 0)
   call_game(FREE, {start})
 end
@@ -208,16 +205,18 @@ end
 local function allocate(s, map)
   if s.buffer ~= 0 then release(s) end
   local tiles = map.columns * map.rows * TILE_BYTES
-  local b = call_game(MALLOC, {MARKER + tiles + display_list_size(map)})
+  local b = s.workspace ~= 0 and s.workspace + BUFFER or call_game(MALLOC, {MARKER + tiles + display_list_size(map)})
   if b == 0 then return false end
+  s.buffer = b + MARKER
+  tile_hook()
+  s.map_drawn = false
+  if s.workspace ~= 0 and s.built and s.buffer_dir == s.background_dir and M.buffer_valid(s) then return true end
   s.buffer_stamp = s.buffer_stamp + 1
   mem.set_u32(b, MAGIC)
   mem.set_u32(b + 4, s.buffer_stamp)
-  s.buffer = b + MARKER
-  tile_hook()
   s.buffer_dir = s.background_dir
   s.display_list = s.buffer + tiles
-  s.built, s.map_drawn = false, false
+  s.built = false
   s.built_x, s.built_y = math.mininteger, math.mininteger
   return true
 end
@@ -240,16 +239,12 @@ end
 
 function M.first_tile_copied()
   local r = S.reading
-  if u32_at(rom_at(S, tile(r, 0))) ~= 3 then -- HVQ: an original board
-    S.maps[S.background_dir] = {columns = 0, rows = 0, width = 0, height = 0}
-    return finish(S)
-  end
-  local map = S.maps[S.background_dir]
-  if not map or map.columns == 0 then
-    map = map_size(r.columns, r.rows)
-    S.maps[S.background_dir] = map
-  end
-  if not S.build or not allocate(S, map) then return finish(S) end
+  local format = u32_at(rom_at(S, tile(r, 0)))
+  if format ~= 3 and format ~= HVQS then return finish(S) end
+  r.hvq = format == HVQS
+  local map = map_size(r.columns, r.rows)
+  S.maps[S.background_dir] = map
+  if not allocate(S, map) or S.built then return finish(S) end
   S.next_tile = 0
   copy_tiles(S)
 end
@@ -380,6 +375,17 @@ local function make_map(s, map)
   return table.concat(out)
 end
 
+-- Decode one HVQ tile at a time. The map buffer is still empty, so use its first tile for output and the next
+-- for the decoder's 0x300 bytes of work space. Always make the same game calls, even with a warm host cache.
+function M.hvq_decoded(_, start, last, finish_at)
+  local r = S.reading
+  if cache.get(map_key(S)) == nil then
+    cache.set(tile_key(tile(r, S.next_tile)), mem.bytes(S.buffer, TILE_BYTES))
+  end
+  S.next_tile = S.next_tile + 1
+  M.tiles_copied(nil, start, last, finish_at)
+end
+
 -- Tiles next_tile to last are in the buffer (the ROM's bytes from start to end): decompressed into the cache (unless
 -- the map is there already), then the next chunk. Once they're all read, the map is made (or taken from the cache)
 -- and put in the buffer. If the map was closed since (or a save state without the buffer was loaded), it's no longer
@@ -389,7 +395,10 @@ function M.tiles_copied(_, start, last, finish_at)
   if S.buffer == 0 or not M.buffer_valid(S) then return finish(S) end
   local count = r.columns * r.rows
   local key = map_key(S)
-  if cache.get(key) == nil then
+  if r.hvq and S.next_tile <= last then
+    local src = rom_at(S, start) + tile(r, S.next_tile) - start
+    return start_call(DECODE, {src + 4, S.buffer, TILE_W, S.buffer + TILE_BYTES}, M.hvq_decoded, start, last, finish_at)
+  elseif not r.hvq and cache.get(key) == nil then
     local data = rom_at(S, start)
     for t = S.next_tile, last do
       local from, to = tile(r, t), math.min(tile_end(r, t), finish_at)
@@ -519,28 +528,13 @@ end
 
 -- --- Hooks ---
 
--- The board's setup (overlay 128): note the background and map, and whether the background is a custom board's
-function M.board_set_up()
-  if not overlay128() then return end
-  local background, map = gpr.a0, gpr.a2
-  if background > 0xFF or map > 0xFF or S.preparing then return end
-  S.background_dir, S.map_dir = background, map
-  prepare(false)
-end
-
 -- Opening the map: the background it's for is the one shown (the setup's, or another a board's code chose since).
--- This also covers a save state loaded since the setup. A custom board's map is made here (about 20 frames).
 function M.map_opened()
   if not overlay128() or S.preparing then return end
   local background, map = mem.u32(SHOWN_DIR), mem.u32(MAP_DIR)
   if background > 0xFF or map > 0xFF then return end
-  local known = S.maps[background]
-  if S.ready and S.prepared_map_dir == map and known and known.columns == 0 then
-    S.background_dir = background
-    return
-  end
   S.background_dir, S.map_dir = background, map
-  prepare(true)
+  prepare()
 end
 
 -- Drawing the map's tiles: our map instead (once, at its top left tile), or the game's until ours is ready
@@ -555,7 +549,7 @@ function M.tile_drawn()
     return
   end
   local map = S.maps[S.background_dir]
-  if not map or map.columns == 0 then return end -- Not a custom board's: the game's map
+  if not map or map.columns == 0 then return end
   if S.buffer ~= 0 and not M.buffer_valid(S) then S.buffer = 0; tile_hook() end -- (a save state without it was loaded)
   if S.buffer == 0 or S.buffer_dir ~= S.background_dir then return end
   S.map_drawn = true
@@ -580,11 +574,10 @@ end
 function M.use_background(background, map)
   if not overlay128() or S.preparing then return end
   S.background_dir, S.map_dir = background, map
-  prepare(true)
+  prepare()
 end
 
 function M.setup()
-  on_exec(SETUP, M.board_set_up)
   on_exec(MAP_VIEW, M.map_opened)
 end
 

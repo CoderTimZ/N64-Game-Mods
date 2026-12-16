@@ -44,7 +44,52 @@ local function until_waiting()
   return v.shown, h.sent().superstars
 end
 
+-- Let the CPUs arrange a duel on turn 1, then set who plays as the duel roulette starts.
+local function duel(first_cpu, second_cpu)
+  h.all_cpu()
+  local space = h.reachable_spaces(game.SPACE.BLUE)[1]
+  h.put(1, h.find_reachable(space))
+  h.move_before(0, space)
+  h.force_roll(1)
+  h.watch_landing()
+  test.on_exec_done(0x800E11C0, function()
+    h.set_cpu(0, first_cpu)
+    h.set_cpu(1, second_cpu)
+  end)
+  t.wait_until(function() return #s().duelists == 2 end, "the duel roulette", 2400)
+  t.eq(s().duelists, {0, 1}, "the duelists")
+  h.sent()
+  for i = 1, 120 do
+    if test.vars().landed then break end
+    h.steps("A")
+  end
+  local landed = h.wait_landing(60)
+  t.eq(game.minigame_type(landed.game), game.MINIGAME_TYPE.DUEL, "the roulette type")
+end
+
+local function cpu_duel(name, first_cpu, second_cpu)
+  return {name = "superstars_minigames." .. name, config = h.bingo{superstars_minigames = true, always_duel = true},
+          state = "mp3/chilly/turn1", seconds = 30, run = function()
+    duel(first_cpu, second_cpu)
+    t.wait_until(function() return data.currentScene == h.SCENE.MINIGAME_RULES or game.is_minigame_scene(data.currentScene) end,
+                 "the MP3 duel", 900)
+    t.eq(s().phase, 0, "the Superstars phase")
+    t.check(s().queues[tostring(game.MINIGAME_TYPE.DUEL)] == nil, "the Superstars duel queue advanced")
+    t.check(h.sent().superstars == nil, "a Superstars message")
+  end}
+end
+
 M.tests = {
+  cpu_duel("cpu_first", true, false),
+  cpu_duel("cpu_second", false, true),
+  cpu_duel("both_cpu", true, true),
+  {name = "superstars_minigames.human_duel", config = h.bingo{superstars_minigames = true, always_duel = true},
+   state = "mp3/chilly/turn1", seconds = 30, run = function()
+    duel(false, false)
+    t.wait_until(function() return s().phase == WAITING end, "the Superstars message", 900)
+    t.check(s().game >= 90 and s().game <= 94, "not a Superstars duel")
+    t.eq(h.sent().superstars.category, "DUEL", "the bingo message")
+  end},
   -- The roulette shows Superstars 4-player minigames and lands on one of them, the bingo page gets it, and the board
   -- waits for its results
   {name = "superstars_minigames.picks", config = ON, state = "mp3/chilly/round_end", seconds = 20,

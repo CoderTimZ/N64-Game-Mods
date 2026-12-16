@@ -15,7 +15,8 @@ that the game's main code is the US version's, and stay off, with a warning in t
 | [Last Place Rolls Twice](#last-place-rolls-twice) | `last_place_double_roll` | off |
 | [Team Control](#team-control) | `team_control` | off |
 | [Widescreen](#widescreen) | `widescreen` | off |
-| [Sharper Custom Board Maps](#sharper-custom-board-maps) | `sharper_custom_board_maps` | off |
+| [Sharper Board Maps](#sharper-board-maps) | `sharper_custom_board_maps` | off |
+| [Player Faces on the Full Map](#player-faces-on-the-full-map) | `map_player_faces` | off |
 | [Reverse Mushroom Choice at Junctions](#reverse-mushroom-choice-at-junctions) | `reverse_junctions` | off |
 | [Turn Counter](#turn-counter) | `turn_counter` | on |
 | [Duels on Any Turn](#duels-on-any-turn) | `always_duel` | off |
@@ -667,7 +668,8 @@ Plays the minigames in Mario Party Superstars instead. The 4-player, 1 vs 3, 2 v
 Mario Party Superstars minigames, going through all of each kind before repeating, as [No Repeated
 Minigames](#no-repeated-minigames) does. Battles use the 4-player minigames other than the coin minigames, in the
 same order as the 4-player roulette. A roulette shows at most one coin minigame (in yellow) and one Bowser minigame
-(in red); the duel roulette shows 3. Item, Game Guy and special minigames stay Mario Party 3's.
+(in red). Duels between two humans show three Superstars choices. If either duelist is a CPU, the game plays
+a Mario Party 3 duel without waiting for bingo results. Item, Game Guy and special minigames stay Mario Party 3's.
 
 When the roulette stops, the game tells the players which minigame to play in Mario Party Superstars, and who's on
 which side, then waits. Enter the results on the bingo page, and the game carries on with them:
@@ -729,19 +731,25 @@ game runs ([`widescreen.lua`](../marioparty3/widescreen.lua) and
   never showed.
 - The night sky at the end of a game (where the results are announced) fills the wider screen.
 
-### Sharper Custom Board Maps
+### Sharper Board Maps
 
 Id: `sharper_custom_board_maps`, off by default.
 
-On boards made with PartyPlanner64, the zoomed-out map (Z on a turn) is made from the board's own background shrunk to
-640x480 instead of the 320x240 copy PartyPlanner64 saves. It's sharper when the emulator renders above the N64's
-resolution (like Parallel's upscaling).
+On original and PartyPlanner64 boards, press Z on a turn to see the current board background at 640x480.
+This replaces the original boards' hand-drawn maps and PartyPlanner64's 320x240 copies. If the board changes
+backgrounds between turns, the map follows along, including the seasons in Seasonal Woodland.
 
-The map is also made from the background the board is showing that turn. PartyPlanner64 boards can change their
-background between turns, like Seasonal Woodland's four seasons, but their map always showed the first one; now it
-shows the current one.
+Requires the Expansion Pak. The extra detail is visible when the emulator renders above the N64's resolution.
+The first time you open an original board's map, it can take a couple of seconds to load.
 
-The original boards keep their own maps, which are drawn by hand (their routes and arrows over a darkened board).
+### Player Faces on the Full Map
+
+Id: `map_player_faces`, off by default.
+
+Replaces the four corner labels on the full map (Z) with each player's face near their space. The selected
+player's background flashes red and the others stay blue. Each line points to the center of the player's
+space, even when several players share it. The game looks for nearby room clear of spaces, board icons and
+other faces. This option works with or without [Sharper Board Maps](#sharper-board-maps).
 
 ## AI Players and Automatic Marking
 

@@ -32,8 +32,8 @@ Most features are off until you turn them on, so the games play as normal. Some 
   pick random bonus stars, and keep the minigame roulette from repeating minigames or choosing ones you've blocked.
 - **Board:** faster map scrolling, the board without its black border, duels on any turn, and a double roll for the
   player in last place.
-- **Mario Party 3:** widescreen (16:9), sharper maps on custom boards, a turn counter, and changes to items, Chance Time
-  and minigames.
+- **Mario Party 3:** widescreen (16:9), sharper maps on original and custom boards, player face markers, a turn counter,
+  and changes to items, Chance Time and minigames.
 - **Mario Golf:** the shot's real percentages, more even meet areas, and an automatic impact press.
 
 ## Installing and updating

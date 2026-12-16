@@ -129,11 +129,14 @@ return {
                    "the Expansion Pak, and works with custom boards made with PartyPlanner64. Restart the game " ..
                    "after changing it, and don't load save states made with it set the other way. An adaptation " ..
                    "of gamemasterplc's widescreen patch (CC BY 3.0)."},
-    {id = "sharper_custom_board_maps", name = "Sharper Custom Board Maps",
-     description = "On boards made with PartyPlanner64, the zoomed-out map (Z on a turn) is the board's own " ..
-                   "background, as it is that turn, shrunk to 640x480, instead of the 320x240 copy PartyPlanner64 " ..
-                   "saves: sharper when the emulator renders above the N64's resolution. The original boards keep " ..
-                   "their hand-drawn maps."},
+    {id = "sharper_custom_board_maps", name = "Sharper Board Maps",
+     description = "Uses the current board background at 640x480 for the full map (Z) on original and " ..
+                   "PartyPlanner64 boards. Replaces the original boards' hand-drawn maps. Needs the Expansion Pak " ..
+                   "and looks sharper when the emulator renders above the N64's resolution."},
+    {id = "map_player_faces", name = "Player Faces on the Full Map",
+     description = "Shows each player's face near their space on the full map (Z), with a red background for the " ..
+                   "selected player and blue for the others. A line points to the center of each player's space. " ..
+                   "Tries to keep spaces, icons and other faces clear."},
     {id = "reverse_junctions", name = "Reverse Mushroom Choice at Junctions",
      description = "A player who uses a Reverse Mushroom on a space where paths join chooses which way to go back " ..
                    "(the game only asks a player walking backward through the space). Only spaces where paths " ..
@@ -327,8 +330,9 @@ return {
                    "and duel roulettes show Mario Party Superstars minigames, going through all of each kind " ..
                    "before repeating, as \"No Repeated Minigames\" does (Battles use the 4-player ones but the " ..
                    "coin minigames, in the same order as the 4-player roulette). A roulette shows at most one coin " ..
-                   "minigame (in yellow) and one Bowser minigame (in red); the duel roulette shows 3. Item, Game " ..
-                   "Guy and special minigames stay Mario Party 3's. When the roulette stops, the game tells the " ..
+                   "minigame (in yellow) and one Bowser minigame (in red). Duels between humans show 3 choices. " ..
+                   "Duels involving a CPU, Item, Game Guy and special minigames stay Mario Party 3's. " ..
+                   "When the Superstars roulette stops, the game tells the " ..
                    "players which minigame to play in Mario Party Superstars, and who's on which side, then " ..
                    "waits. Enter the results on the bingo page, and the game carries on with them: each player's " ..
                    "coins (4-player, 1 vs 3 and 2 vs 2, shown on the usual results screen), each player's place " ..
@@ -383,8 +387,8 @@ return {
     {name = "Chance Time",
      items = {"chance_time_fix", "random_chance_order", "chance_swap_instead_of_transfer", "chance_prize_replace"}},
     {name = "Quality of Life",
-     items = {"widescreen", "sharper_custom_board_maps", "turn_counter", "map_scroll_speed", "no_board_black_bars",
-              "enhanced_taunts",
+     items = {"widescreen", "sharper_custom_board_maps", "map_player_faces", "turn_counter", "map_scroll_speed",
+              "no_board_black_bars", "enhanced_taunts",
               "final_results_do_not_proceed", "auto_start_next_board", "unlock_everything",
               "save_state_before_each_player_turn"}},
     {name = "Bingo",
