@@ -39,6 +39,7 @@ local function scenario(name, s)
     if script then for n in script:gmatch("%d+") do answers[#answers+1]=tonumber(n) end end
     local windows,closed,drive,opened=0,0,nil,nil
     local handedOff = false
+    local hold, replied, callerDone
     local boxes, spins, menus, wheel = {}, {}, {}, {}
     local function drain()
       for _,text in ipairs(test.sent("log")) do
@@ -73,6 +74,12 @@ local function scenario(name, s)
         if s.rom and not s.score and m.type == "board" and m.code then
           for k=1,#text,4000 do t.note("LAYOUT ",text:sub(k,k+3999)) end
         end
+        if s.caller and m.type=="answered" and hold and m.id==hold.id then
+          t.eq(m.by,"human","caller released")
+          t.release(me.controller)
+          me.flags=me.flags | 1
+          callerDone=true
+        end
         if m.type == "question" and not seen[m.id] then
           seen[m.id] = true
           if s.boxes and m.kind=="magic_box" then
@@ -85,6 +92,11 @@ local function scenario(name, s)
             t.check(ai.open.facts.wheel ~= ai.wheel_options,"rollback needs a separate wheel for the pending question")
             t.eq(m.broke,s.coins==0,"gift vs spin")
             spins[#spins+1]=m.player
+            if s.caller and m.player==p+1 then
+              t.check(m.human_caller and not m.ai,"human caller never asks a model")
+              hold={id=m.id,start=test.frame()}
+              test.message(json.encode(json.object{type="bowser-notice",id=m.id,squares={"E6"}}),"decide")
+            end
           elseif s.ticket and m.kind=="menu" then menus[#menus+1]=m.game_text end
           if s.levelFacts and m.kind=="minigame_level" then
             s.levelFacts(m,p+1)
@@ -113,7 +125,22 @@ local function scenario(name, s)
             t.note("DECIDE ",c," ",text)
           end
           t.note("Q ", m.kind, " ", table.concat(labels,"/"), " -> ",c)
-          test.message(json.encode(json.object{type="answer", id=m.id, choice=c}),"decide")
+          if not m.human_caller then
+            test.message(json.encode(json.object{type="answer", id=m.id, choice=c}),"decide")
+          end
+        end
+      end
+      if s.caller and not callerDone then
+        if not hold and game.scene()==game.SCENE.BOWSER_EVENT then
+          me.flags=me.flags & ~1
+        elseif hold and not replied then
+          local open=state_of("ai_decide.ai_decide").open
+          t.check(open and open.id==hold.id,"roulette held for caller")
+          if test.frame()-hold.start>=180 then
+            replied=true
+            if s.caller=="skip" then t.hold(me.controller,t.PAD.Z)
+            else test.message(json.encode(json.object{type="answer",id=hold.id,choice=0}),"decide") end
+          end
         end
       end
       if drive and test.frame()>=drive then
@@ -137,6 +164,7 @@ local function scenario(name, s)
     if script then t.eq(#answers,0,"unused answers") end
     if not s.handoff then t.wait(5) end
     if s.boxes then t.eq(table.concat(boxes,","),s.boxes,"actual cursor choices") end
+    if s.caller then t.check(callerDone,"human caller waited and continued") end
     if s.spins then t.eq(table.concat(spins,","),s.spins,"spinner then caller") end
     if s.ticket then
       t.check(menus[1]:find("Taxi Ticket"),"ticket offer")
@@ -706,6 +734,11 @@ live("phonegift",{board="spiny",space=29,init=function()
   end)
 end})
 live("aiphone",{spins="2,1",items={7},menu={1},space=3})
+for _,mode in ipairs({"guess","skip"}) do
+  live("phonecaller_"..mode,{spins="2,1",items={7},menu={1},space=3,caller=mode,init=function()
+    test.message(json.encode(json.object{type="hello",human_bowser=true}),"decide")
+  end})
+end
 local function rightWins()
   -- Set the winning side independently of the CPU cursor.
   test.on_write(0x800CD068,"s8",function(v) if v>=67 and v<=70 then return 69 end end)

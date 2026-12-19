@@ -356,8 +356,10 @@ local function prediction(caller)
   if spinner < 0 or spinner > 3 or not config.decide_wait then return end
   local player = caller and current_player() or spinner
   if caller and player == spinner then return end
+  local human = game.players[player].flags & 1 == 0
+  if human and (not caller or game.players[spinner].flags & 1 == 0 or not S.human_bowser) then return end
   return {kind="bowser_guess", player=player, cpu=0, choices={{value=0}},
-          facts={spinner=spinner+1, broke=game.players[spinner].coins==0, wheel={table.unpack(S.wheel_options or {})}}}
+          facts={human_caller=human or nil, spinner=spinner+1, broke=game.players[spinner].coins==0, wheel={table.unpack(S.wheel_options or {})}}}
 end
 local POINTS = {
   [0x80108F40] = {prediction, nil, "bowser"},
@@ -498,6 +500,7 @@ local function question_message(q)
   local m = {type = "question", id = q.id, kind = q.kind, player = q.player + 1,
              character = mp.CHARACTER_KEYS[p.character] or "UNDEFINED", turn = game.data.currentTurn,
              turns = game.data.totalTurns, game_text = q.game_text, players = players_facts(), ai = ai_of(q.player)}
+  if q.facts and q.facts.human_caller then m.ai=nil end
   if q.kind=="menu" or q.kind=="item_game" then
     m.seats={}
     for i=0,3 do
@@ -1050,7 +1053,7 @@ function M.on_point(pc)
   end
   if q == nil then
     local asked = point[1]()
-    if asked == nil or not asks_for(asked.player) then return end
+    if asked == nil or not (asks_for(asked.player) or (asked.facts and asked.facts.human_caller)) then return end
     S.n = S.n + 1
     q = {id = "q" .. S.n, pc = pc, kind = asked.kind, player = asked.player, cpu = asked.cpu,
          min = asked.min, max = asked.max, facts = asked.facts, sent = emu.frame()}
@@ -1067,7 +1070,8 @@ function M.on_point(pc)
   if q.answer ~= nil then
     local value = value_of(q, q.answer)
     if point[2] then set_register(point[2], value) end
-    send({type = "answered", id = q.id, choice = q.answer, value = value, cpu = q.cpu, by = "ai"})
+    send({type = "answered", id = q.id, choice = q.answer, value = value, cpu = q.cpu,
+          by = q.facts and q.facts.human_caller and "human" or "ai"})
     log.info(string.format("ai_decide: %s answered %d: value %s", q.id, q.answer, tostring(value)))
     S.open = nil
     return
@@ -1181,6 +1185,13 @@ end
 -- (the held player's controller: START pressed every other two frames once every question is answered)
 local START = 0x0010
 function M.input(port, buttons)
+  local q = S.open
+  if q and q.facts and q.facts.human_caller and port == game.players[q.player].controller then
+    -- A fresh Z press continues with the current prediction (or none).
+    if buttons & 0x0020 == 0 then q.z_released = true
+    elseif q.z_released then q.answer = 0 end
+    return 0
+  end
   local h = S.held
   if h == nil or game.scene() ~= game.SCENE.MINIGAME_RULES then return nil end
   for _ in pairs(h.wait) do return 0 end
@@ -1793,7 +1804,13 @@ function M.message(text)
     return
   end
   local q = server_question()
+  if m.type == "bowser-notice" and q and m.id == q.id and q.facts and q.facts.human_caller then
+    local notice = player_name(q.player) .. ": Guess " .. table.concat(m.squares, "/") .. " on mp.bingo or press Z to continue"
+    if log.osd then log.osd(notice) else log.info(notice) end
+    return
+  end
   if m.type == "hello" then
+    S.human_bowser = m.human_bowser == true
     -- (the package's own hello first: the bingo room's address, for the match server to know whose game this is)
     local c = config_of("marioparty3") or {}
     local h = {type = "hello", package = "ai_decide"}
