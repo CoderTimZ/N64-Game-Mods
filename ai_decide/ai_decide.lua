@@ -1185,13 +1185,6 @@ end
 -- (the held player's controller: START pressed every other two frames once every question is answered)
 local START = 0x0010
 function M.input(port, buttons)
-  local q = S.open
-  if q and q.facts and q.facts.human_caller and port == game.players[q.player].controller then
-    -- A fresh Z press continues with the current prediction (or none).
-    if buttons & 0x0020 == 0 then q.z_released = true
-    elseif q.z_released then q.answer = 0 end
-    return 0
-  end
   local h = S.held
   if h == nil or game.scene() ~= game.SCENE.MINIGAME_RULES then return nil end
   for _ in pairs(h.wait) do return 0 end
@@ -1805,7 +1798,7 @@ function M.message(text)
   end
   local q = server_question()
   if m.type == "bowser-notice" and q and m.id == q.id and q.facts and q.facts.human_caller then
-    local notice = player_name(q.player) .. ": Guess " .. table.concat(m.squares, "/") .. " on mp.bingo or press Z to continue"
+    local notice = player_name(q.player) .. ": Guess " .. table.concat(m.squares, "/") .. " on mp.bingo to continue"
     if log.osd then log.osd(notice) else log.info(notice) end
     return
   end

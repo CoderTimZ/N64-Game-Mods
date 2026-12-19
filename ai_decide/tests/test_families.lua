@@ -136,10 +136,10 @@ local function scenario(name, s)
         elseif hold and not replied then
           local open=state_of("ai_decide.ai_decide").open
           t.check(open and open.id==hold.id,"roulette held for caller")
+          if s.caller=="buttons" then t.hold(me.controller,test.frame()%2==0 and (t.PAD.Z | t.PAD.A) or 0) end
           if test.frame()-hold.start>=180 then
             replied=true
-            if s.caller=="skip" then t.hold(me.controller,t.PAD.Z)
-            else test.message(json.encode(json.object{type="answer",id=hold.id,choice=0}),"decide") end
+            test.message(json.encode(json.object{type="answer",id=hold.id,choice=0}),"decide")
           end
         end
       end
@@ -734,7 +734,7 @@ live("phonegift",{board="spiny",space=29,init=function()
   end)
 end})
 live("aiphone",{spins="2,1",items={7},menu={1},space=3})
-for _,mode in ipairs({"guess","skip"}) do
+for _,mode in ipairs({"guess","buttons"}) do
   live("phonecaller_"..mode,{spins="2,1",items={7},menu={1},space=3,caller=mode,init=function()
     test.message(json.encode(json.object{type="hello",human_bowser=true}),"decide")
   end})
