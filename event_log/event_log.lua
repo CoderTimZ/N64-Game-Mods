@@ -361,6 +361,19 @@ local function board_sample()
     lucky_count(0) or -1, lucky_count(1) or -1, lucky_count(2) or -1, lucky_count(3) or -1)
 end
 
+-- MBItemSel calls MBItemFunctions[item + 1] only on confirmation. The
+-- empty-slot handler can return to the menu. B and item help skip the call.
+-- Read the slot before any handler can consume or rearrange the inventory.
+function M.on_item_dispatch()
+  if not config.event_log then return end
+  local p, slot = game.data.currentPlayerIndex, mem.u32(0x80100F90)
+  if p < 0 or p > 3 or slot > 2 then return end
+  local item = game.players[p].items[slot]
+  if item >= 0 and item <= 18 then
+    S.use = {p = p + 1, slot = slot + 1, item = item}
+  end
+end
+
 function M.frame()
   if not config.event_log then return end
   local f = emu.frame()
@@ -386,7 +399,7 @@ function M.frame()
     S.lucky7 = ""
   end
   local sample = board_sample()
-  if sample and sample == S.sample and not S.full and not S.load and #S.steps == 0 and #S.shown_now == 0 then
+  if sample and sample == S.sample and not S.full and not S.load and not S.use and #S.steps == 0 and #S.shown_now == 0 then
     send_spaces(f, true)
     return
   end
@@ -404,7 +417,11 @@ function M.frame()
   for _, k in ipairs(SCENE_KEYS) do
     if now[k] == nil then last[k] = nil end -- (off the board: the field comes back as a change)
   end
-  local m = (any or #S.steps > 0) and {f = f, c = json.object(changes)} or nil
+  local m = (any or S.use or #S.steps > 0) and {f = f, c = json.object(changes)} or nil
+  if S.use then
+    m.use = json.object(S.use)
+    S.use = nil
+  end
   if #S.steps > 0 then
     m.steps = {}
     for i, step in ipairs(S.steps) do m.steps[i] = json.object(step) end
@@ -412,7 +429,7 @@ function M.frame()
   end
   -- (a full line says what this version logs that older ones didn't: "map", the map views. A log without it may have
   -- had views it didn't see)
-  if m and full then m.full, m.logs = true, "map,junction,color,panel,bd,spaces,boxes,lucky7" end
+  if m and full then m.full, m.logs = true, "map,junction,color,panel,bd,spaces,boxes,lucky7,use" end
   if m and S.load then
     -- (after a load, its line comes first: the frame's messages are the new timeline's)
     m.load = json.object(S.load_n >= 0 and {n = S.load_n} or {})
@@ -762,6 +779,7 @@ function M.overlay_changed(scene)
   board_menus(scene)
   -- The minigame engine also reuses the shared board area (Boulder Ball at 0x800D7518).
   if game.is_board_scene(scene) then
+    hook(0x800E3CBC, M.on_item_dispatch)
     hook(JUNCTION_OPEN, M.on_junction_open)
     hook(JUNCTION_PICK, M.on_junction_pick)
   end
