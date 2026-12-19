@@ -81,6 +81,8 @@ local function scenario(name, s)
           elseif s.spins and m.kind=="bowser_guess" then
             t.eq(table.concat(m.wheel,","),table.concat(wheel,","),"displayed wheel")
             t.check(#wheel>0,"prediction after options")
+            local ai = state_of("ai_decide.ai_decide")
+            t.check(ai.open.facts.wheel ~= ai.wheel_options,"rollback needs a separate wheel for the pending question")
             t.eq(m.broke,s.coins==0,"gift vs spin")
             spins[#spins+1]=m.player
           elseif s.ticket and m.kind=="menu" then menus[#menus+1]=m.game_text end

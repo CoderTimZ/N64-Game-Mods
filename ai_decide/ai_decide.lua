@@ -357,7 +357,7 @@ local function prediction(caller)
   local player = caller and current_player() or spinner
   if caller and player == spinner then return end
   return {kind="bowser_guess", player=player, cpu=0, choices={{value=0}},
-          facts={spinner=spinner+1, broke=game.players[spinner].coins==0, wheel=S.wheel_options or {}}}
+          facts={spinner=spinner+1, broke=game.players[spinner].coins==0, wheel={table.unpack(S.wheel_options or {})}}}
 end
 local POINTS = {
   [0x80108F40] = {prediction, nil, "bowser"},
