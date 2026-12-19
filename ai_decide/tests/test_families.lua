@@ -1541,4 +1541,77 @@ seasonal("rareplant",0,{score=true,items={15,16,17},skip=true,space=6,menu={0,0,
 -- Three successive replacement prompts for a single Slots win.
 seasonal("fullbet",2,{score=true,items={0,1,10},skip=true,space=107,dice=3,coins=60,
   menu={0,0,0,0},init=function(me) me.stars=1 end})
+-- Use real practice and scored games. Dorrie fixtures fix accuracy
+-- (not the prize). Other games retain their native CPU outcomes.
+local function aiPractice(name,mixed,mode,gameId)
+  local cfg={decide_levels=mode~="fixed"}
+  for k,v in pairs(config) do cfg[k]=v end
+  live("aipractice"..name,{config=cfg,space=1,
+    choose=function(m,c)
+      if m.kind=="item_game" then
+        if not m.practice_result then return 5 end
+        return (mode=="different" or gameId==61) and 1 or 0
+      end
+      if m.kind=="minigame_level" then
+        if mode=="nativeEasy" then return m.practice_result and 3 or 0 end
+        return m.practice_result and 0 or 2
+      end
+      return c
+    end,
+    init=function(me)
+      me.cpuDifficulty=3
+      local port=me.controller
+      if mixed then for i=1,3 do h.set_cpu(i,false,i) end end
+      test.on_exec(0x800FE478,function() gpr.v0=2 end)
+      itemPool({1,0,4,8,2})
+      local played,scene=0,0
+      local shots=0
+      if gameId==61 then
+        test.on_exec(0x801077FC,function()
+          if game.scene()~=61 then return end
+          local balloon=mem.s32(0x80109B14)
+          shots=shots+1
+          t.eq(balloon,played==1 and 4 or 3,"balloon aimed at")
+          t.eq(mem.s32(0x80109B40+4*balloon),game.data.itemMinigameItems[played-1],"selected balloon prize")
+        end)
+      end
+      if gameId then
+        -- Select the game before the first help screen and logger snapshot.
+        test.on_write(0x800CD068,"s8",function(v) if v>=59 and v<=64 then return gameId end end)
+      else
+        test.on_exec(0x80109A54,function()
+          if game.scene()~=62 then return end
+          local miss=(mode=="miss" and played==2) or (mode=="empty" and played==1)
+          gpr.v0=miss and 0 or 99
+        end)
+      end
+      return function()
+        if scene==game.scene() then return end
+        scene=game.scene()
+        if scene==(gameId or 62) then
+          played=played+1
+          t.check(played<=2,"no second practice")
+          t.eq(me.flags & 1,1,"AI plays as CPU")
+          t.eq(me.controller,port,"CPU port restored")
+          local expected=played==1 and cfg.decide_levels and 1 or 3
+          if mode=="nativeEasy" then expected=played==1 and 3 or 0 end
+          t.eq(me.cpuDifficulty,expected,"independent difficulty")
+          for i=1,3 do t.eq(game.players[i].flags & 1,mixed and 0 or 1,"spectator") end
+        elseif game.is_board_scene(scene) and played>0 then
+          if gameId==61 then t.eq(shots,2,"both targets applied") end
+          t.eq(played,2,"one practice and one scored game")
+          t.eq(me.cpuDifficulty,3,"difficulty restored")
+        end
+      end
+    end})
+end
+for _,mode in ipairs({"match","miss"}) do
+  aiPractice(mode,false,mode)
+  aiPractice(mode.."mixed",true,mode)
+end
+aiPractice("different",true,"different")
+aiPractice("empty",false,"empty")
+aiPractice("fixed",true,"fixed")
+aiPractice("native",false,"nativeEasy",62)
+for _,n in ipairs({59,60,61,63,64}) do aiPractice(tostring(n),true,"native",n) end
 return {tests=tests}

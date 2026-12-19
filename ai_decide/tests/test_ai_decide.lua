@@ -207,10 +207,10 @@ end
 
 -- The other players are human spectators. Both requests must survive past
 -- the solo CPU's automatic start, whichever reply reaches the game first.
-local function mixed_item(name, scene, first, levels)
+local function mixed_item(name, scene, first, levels, practice)
   return {name = "ai_decide." .. name, state = "mp3/items_on_final_turn/item_space",
     config = all_ai {ai_decide = true, decide_wait = true, decide_levels = levels, increase_item_game_variety = true},
-    frames = 9000, seconds = 60, run = function()
+    frames = practice and 14000 or 9000, seconds = 60, run = function()
       local p = game.players[0]
       p.flags, p.cpuDifficulty = p.flags | 1, 3
       for i = 1, 3 do game.players[i].flags = game.players[i].flags & ~1 end
@@ -236,7 +236,6 @@ local function mixed_item(name, scene, first, levels)
           end
         end
       end
-      local item = scene ~= game.SCENE.BOBBING_BOW_LOONS
       local function hold()
         for frame = 1, 720 do
           if frame % 60 == 0 then t.hold(0, t.PAD.START) end
@@ -248,14 +247,29 @@ local function mixed_item(name, scene, first, levels)
         t.release(0)
       end
       hold()
-      t.eq(asked.item_game ~= nil, item, "item target offered")
+      t.check(asked.item_game ~= nil, "item target offered")
       t.eq(asked.minigame_level ~= nil, levels, "difficulty offered")
       local target = game.data.itemMinigameItems[2]
       local function reply(kind)
         answer(asked[kind], kind == "item_game" and 2 or 1)
       end
+      if practice then
+        answer(asked.item_game, 7)
+        hold()
+        answer(asked.minigame_level, 2)
+        t.wait_until(function() drain(); return game.scene()==scene end,"practice started",900)
+        t.eq(p.cpuDifficulty,1,"practice difficulty")
+        t.eq(p.flags,flags,"practice CPU restored")
+        asked={}
+        t.wait_until(function() return game.scene()==112 end,"return from practice",3500)
+        hold()
+        t.check(asked.item_game.practice_result~=nil,"target sees practice")
+        t.eq(asked.minigame_level.practice_result,asked.item_game.practice_result,"same result")
+        t.eq(p.cpuDifficulty,3,"fresh starting level")
+        target=game.data.itemMinigameItems[2]
+      end
       reply(first)
-      if item and levels then
+      if levels then
         hold()
         reply(first == "item_game" and "minigame_level" or "item_game")
       end
@@ -267,8 +281,8 @@ local function mixed_item(name, scene, first, levels)
       for i = 1, 3 do t.eq(game.players[i].flags & 1, 0, "spectators stay human") end
       t.wait_until(function() drain(); return game.is_board_scene(game.scene()) end, "board", 4500)
       if levels then t.eq(used[asked.minigame_level.id], 1, "level applied") end
-      if item then
-        t.eq(used[asked.item_game.id], 2, "target applied")
+      t.eq(used[asked.item_game.id], 2, "target applied")
+      if scene ~= game.SCENE.BOBBING_BOW_LOONS then
         t.wait_until(function() return p.items[0] >= 0 end, "item delivered", 1200)
         t.eq(p.items[0], target, "received selected item")
       end
@@ -318,6 +332,7 @@ local room = "ws://127.0.0.1:9/test"
 M.tests = {
   unheld_item(true),
   unheld_item(false),
+  mixed_item("mixed_practice", game.SCENE.DORRIE_DIP, "minigame_level", true, true),
   mixed_item("mixed_dorrie", game.SCENE.DORRIE_DIP, "minigame_level", true),
   mixed_item("mixed_swipe", game.SCENE.SWING_N_SWIPE, "item_game", true),
   mixed_item("mixed_target", game.SCENE.HEY_BATTER_BATTER, "item_game", false),
@@ -697,8 +712,7 @@ M.tests = {
     end
     local scene = game.scene()
     t.note("minigame: ", game.SCENE_NAMES[scene], ", the rules screen's index ", tostring(index))
-    local steered = scene ~= game.SCENE.BOBBING_BOW_LOONS -- (Bobbing Bow-loons' item is left to the game)
-    t.check(asked.item_game == (steered and 1 or nil), "the item was asked (when it's steered)")
+    t.eq(asked.item_game, 1, "one target question")
     t.check(asked.minigame_level == 1, "only P1's level was asked: " .. tostring(asked.minigame_level))
     t.check(game.players[0].flags & 1 == 1, "P1 is a CPU again for the game")
     t.wait(30)
@@ -714,7 +728,7 @@ M.tests = {
     t.note("P1's item: ", game.players[0].items[0], " (aimed for ", aimed, ")")
     if scene == game.SCENE.DORRIE_DIP then
       t.eq(game.players[0].items[0], dip_result, "Dorrie prize after miss roll")
-    elseif steered and (aim or scene ~= game.SCENE.WINNERS_WHEEL) then
+    elseif scene ~= game.SCENE.BOBBING_BOW_LOONS and (aim or scene ~= game.SCENE.WINNERS_WHEEL) then
       t.eq(game.players[0].items[0], aimed, "P1's item")
     end
   end},

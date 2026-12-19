@@ -52,6 +52,7 @@ local S = state {
   board = nil,     -- The board last sent (its binary key), and whether its code was sent: {text, code}
   board_check = 0, -- The frame the board was last looked at
   board_pending = nil, -- A board read that differs from the one sent, not yet steady: {text, since (its frame)}
+  practice = nil,  -- Item practice: player, last observed prize, then result on return to rules
   held = nil,      -- Temporary human on the rules screen: {player, flags, controller, wait = {id = true, ...}}
   game = nil,      -- The game id last seen (game_id): when it changes, the new game's decisions get the board again
 }
@@ -514,6 +515,9 @@ local function question_message(q)
   end
   rules.rank_players_by_bingo_score = rules.rank_players_by_bingo_score and mp.bingo_on()
   m.game_rules = rules
+  if S.practice and S.practice.result and (q.use == "level" or q.use == "item_game") then
+    m.practice_result = S.practice.result
+  end
   m.superstars_minigames = mods.superstars_minigames == true and mp.bingo_on()
   -- (where the Star is, on every question asked on the board: a junction's facts give it too)
   if in_place(BOARD) then
@@ -1097,7 +1101,17 @@ function M.input(port, buttons)
   local h = S.held
   if h == nil or game.scene() ~= game.SCENE.MINIGAME_RULES then return nil end
   for _ in pairs(h.wait) do return 0 end
-  if port ~= game.players[h.player].controller then return nil end
+  if port ~= game.players[h.player].controller then
+    if S.practice then return 0 end
+    return nil
+  end
+  if S.practice and not S.practice.result then
+    -- Rules overlay: R opens practice, A accepts the confirmation.
+    local handler = mem.u32(0x8010DCA4)
+    if handler == 0x8010C124 then return 0x1000 end
+    if handler == 0x8010C5C4 and emu.frame() % 4 < 2 then return 0x0080 end
+    return 0
+  end
   return emu.frame() % 4 < 2 and START or 0
 end
 local function release_rules_screen(why)
@@ -1422,6 +1436,11 @@ local function minigame_facts(n)
   return {turn = turn, minigame = f}
 end
 
+local function restore_levels()
+  for i, level in pairs(S.levels) do game.players[i].cpuDifficulty = level end
+  S.levels = {}
+end
+
 local function ask_levels()
   if not config.decide_levels then return end
   local n = mem.s8(MINIGAME_INDEX) + MINIGAME_INDEX_BASE
@@ -1452,6 +1471,9 @@ function M.answered_ahead(q)
     S.held.wait[q.id] = nil
     log.info(string.format("ai_decide: %s answered on the rules screen (held: %s)", q.id, player_name(S.held.player)))
   end
+  if S.held and q.use == "item_game" and q.extras[q.answer + 1].practice then
+    S.practice = {player=q.player}
+  end
   if q.use == "level" and game.scene() == game.SCENE.MINIGAME_RULES then
     S.ahead[q.id] = nil
     local level, p = q.values[q.answer + 1], game.players[q.player]
@@ -1480,10 +1502,15 @@ function M.scene_changed(from, to)
   if to ~= game.SCENE.MINIGAME_RULES then release_rules_screen("rules screen left") end
   if to == game.SCENE.MINIGAME_RULES then
     log.info(string.format("ai_decide: rules screen, minigame index %d", mem.s8(MINIGAME_INDEX)))
+    if S.practice then
+      restore_levels()
+      S.practice.result = ITEM_NAMES[S.practice.prize] or "no item"
+      take_ahead("item_game", S.practice.player)
+    end
     ask_levels()
   elseif game.is_board_scene(to) then
-    for i, level in pairs(S.levels) do game.players[i].cpuDifficulty = level end
-    S.levels = {}
+    restore_levels()
+    S.practice = nil
     -- (an answer kept for reuse, like a snowball's for each time the ball reaches the player, was used: not late)
     for id, a in pairs(S.ahead) do
       if a.answer == nil then send({type = "answered", id = id, by = "cpu", late = true}) end
@@ -1492,10 +1519,7 @@ function M.scene_changed(from, to)
   end
 end
 
--- (Not Bobbing Bow-loons: setting the CPU's balloon at 0x80109B14 doesn't decide the item, since its timing windows
--- mostly hit a neighbour, and aiming by simulating the shot finds no clear path to the back balloons; it stays the
--- game's.)
-local ITEM_GAMES = {WINNERS_WHEEL = true, HEY_BATTER_BATTER = true, DORRIE_DIP = true, SWINGING_WITH_SHARKS = true,
+local ITEM_GAMES = {WINNERS_WHEEL = true, BOBBING_BOW_LOONS = true, HEY_BATTER_BATTER = true, DORRIE_DIP = true, SWINGING_WITH_SHARKS = true,
                     SWING_N_SWIPE = true}
 
 -- The rules screen is ready (an item minigame's five items are set): the questions for an item minigame (which item
@@ -1514,11 +1538,17 @@ function M.on_item_game_items()
   end
   -- (Magic Boxes' "Try to double your money?" and Lucky 7's "hit the Dice Block again?" are the game's own menus, asked
   -- as they come, with the bet: the box picked and the roll are chance)
+  local offer = config.decide_wait and not S.practice
   if not ITEM_GAMES[key] then return end
   local choices = {}
   for k = 0, 4 do
     local item = game.data.itemMinigameItems[k]
     choices[#choices + 1] = {value = k, item = ITEM_NAMES[item] or ("item " .. item)}
+  end
+  if offer then
+    for k = 0, 4 do
+      choices[#choices + 1] = {value=k, item=choices[k+1].item, practice=true}
+    end
   end
   local q = ask_ahead({kind = "item_game", player = current_player(), cpu = -1, choices = choices,
                        facts = {minigame = key}}, "item_game")
@@ -1551,6 +1581,8 @@ AHEAD_POINTS = {
   end},
   -- (Hey, Batter, Batter!'s pitches 20..24 are the items backwards: checked in the test RMG)
   [0x80105F04] = {"HEY_BATTER_BATTER", "item_game", function(k) mem.set_u16(0x80109ED6, 24 - k) end},
+  -- Reverse display order. MP3 still times the shot, including jitter and obstructions.
+  [0x801077F8] = {"BOBBING_BOW_LOONS", "item_game", function(k) gpr.v1 = 4 - k end},
   [0x80109A4C] = {"DORRIE_DIP", "item_game", function(k) gpr.s0 = slot_of(k, 0x8010A208, mem.s32(0x8010A200)) end},
   [0x80105E74] = {"SWINGING_WITH_SHARKS", "item_game", function(k) gpr.v0 = 52 * k end},
   -- (Swing 'n' Swipe's store is at the same address as Swinging with Sharks' rand8 return: the scene tells them apart)
@@ -1736,6 +1768,10 @@ function M.frame()
   end
   report_board(false)
   local scene = game.scene()
+  if S.practice and not S.practice.result and game.minigame_type(scene) == game.MINIGAME_TYPE.ITEM then
+    -- Same final pre-return field used by the event logger (gc2).
+    S.practice.prize = game.players[S.practice.player].gameCoinsMain
+  end
   if scene ~= S.scene then
     M.scene_changed(S.scene, scene)
     S.scene = scene
