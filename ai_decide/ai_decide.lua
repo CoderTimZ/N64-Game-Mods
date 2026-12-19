@@ -53,7 +53,7 @@ local S = state {
   board_check = 0, -- The frame the board was last looked at
   board_pending = nil, -- A board read that differs from the one sent, not yet steady: {text, since (its frame)}
   practice = nil,  -- Item practice: player, last observed prize, then result on return to rules
-  held = nil,      -- Temporary human on the rules screen: {player, flags, controller, wait = {id = true, ...}}
+  held = nil,      -- Rules screen barrier. Only an automatic start needs a temporary human.
   game = nil,      -- The game id last seen (game_id): when it changes, the new game's decisions get the board again
 }
 
@@ -1156,27 +1156,31 @@ local LEVEL_NAMES = {[0] = "Easy", "Normal", "Hard", "Super Hard"}
 local ROULETTE_BETS = {}
 for k = 0, 5 do ROULETTE_BETS[k + 1] = {value = k, times = 2 << k} end
 
--- MP3 waits for a human participant. In an AI's solo item game everyone else
--- is a spectator. Keep its player human until both difficulty and target are
--- settled, then restore the CPU on leaving the rules screen. In shared games
--- with humans, leave the start to them. Avoid port 0 while held (ai_match).
+-- Only human participants prevent MP3 from starting automatically. If
+-- everyone playing is a CPU, temporarily make one human until the rules
+-- screen closes. Avoid port 0 for this temporary seat (ai_match).
 local SKIP_EXPLANATIONS = 0x800CD06B
-local function hold_rules_screen(q)
+local function hold_rules_screen(q, playing)
   if not config.decide_wait then return end
   if S.held ~= nil then S.held.wait[q.id] = true; return end
-  local n = mem.s8(MINIGAME_INDEX) + MINIGAME_INDEX_BASE
-  local solo = game.minigame_type(n) == game.MINIGAME_TYPE.ITEM
-  if not solo then
+  local h = {player = q.player, wait = {[q.id] = true}}
+  S.held = h
+  if mem.u8(SKIP_EXPLANATIONS) == 1 then
+    h.skip = true
+    mem.set_u8(SKIP_EXPLANATIONS, 0)
+  end
+  -- With a human at the controls, keep their seat intact. Block input
+  -- until every reply arrives, then give Start back to the human.
+  if playing then
     for i = 0, 3 do
-      if game.players[i].flags & 1 == 0 then return end
+      if playing[i] and game.players[i].flags & 1 == 0 then
+        h.human = game.players[i].controller
+        return
+      end
     end
   end
   local p = game.players[q.player]
-  S.held = {player = q.player, flags = p.flags, controller = p.controller, wait = {[q.id] = true}}
-  if solo and mem.u8(SKIP_EXPLANATIONS) == 1 then
-    S.held.skip = true
-    mem.set_u8(SKIP_EXPLANATIONS, 0)
-  end
+  h.flags, h.controller = p.flags, p.controller
   if p.controller == 0 then p.controller = 3 end
   p.flags = p.flags & ~1
   log.info(string.format("ai_decide: %s held as a person on the rules screen until %s is answered",
@@ -1188,6 +1192,10 @@ function M.input(port, buttons)
   local h = S.held
   if h == nil or game.scene() ~= game.SCENE.MINIGAME_RULES then return nil end
   for _ in pairs(h.wait) do return 0 end
+  if h.human ~= nil then
+    if h.skip and port == h.human then return emu.frame() % 4 < 2 and START or 0 end
+    return nil
+  end
   if port ~= game.players[h.player].controller then
     if S.practice then return 0 end
     return nil
@@ -1206,6 +1214,7 @@ local function release_rules_screen(why)
   if h == nil then return end
   S.held = nil
   if h.skip then mem.set_u8(SKIP_EXPLANATIONS, 1) end
+  if h.human ~= nil then return end
   local p = game.players[h.player]
   p.flags, p.controller = h.flags, h.controller
   log.info(string.format("ai_decide: %s a CPU again (%s)", player_name(h.player), why))
@@ -1541,7 +1550,7 @@ local function ask_levels()
       end
       local q = ask_ahead({kind = "minigame_level", player = i, cpu = p.cpuDifficulty, choices = choices,
                            facts = minigame_facts(n)}, "level")
-      hold_rules_screen(q)
+      hold_rules_screen(q, playing)
     end
   end
 end
@@ -1553,10 +1562,8 @@ function M.answered_ahead(q)
     return
   end
   if S.held ~= nil and S.held.wait[q.id] then
-    -- (the rules screen waits for its person's START once it has seen one: pressed for them once nothing is left to
-    -- answer, and the player is a CPU again as the screen closes)
     S.held.wait[q.id] = nil
-    log.info(string.format("ai_decide: %s answered on the rules screen (held: %s)", q.id, player_name(S.held.player)))
+    log.info(string.format("ai_decide: %s answered on the rules screen (%s)", q.id, player_name(q.player)))
   end
   if S.held and q.use == "item_game" and q.extras[q.answer + 1].practice then
     S.practice = {player=q.player}
@@ -1587,7 +1594,17 @@ end
 
 function M.scene_changed(from, to)
   M.close_foe_window()
-  if to ~= game.SCENE.MINIGAME_RULES then release_rules_screen("rules screen left") end
+  if from == game.SCENE.MINIGAME_RULES then
+    release_rules_screen("rules screen left")
+    -- A level can only be applied on the rules screen. Retire any
+    -- unresolved requests now, even if a reply raced the scene change.
+    for id, a in pairs(S.ahead) do
+      if a.use == "level" then
+        S.ahead[id] = nil
+        send({type = "answered", id = id, by = "cpu", late = true})
+      end
+    end
+  end
   if to == game.SCENE.MINIGAME_RULES then
     log.info(string.format("ai_decide: rules screen, minigame index %d", mem.s8(MINIGAME_INDEX)))
     if S.practice then
