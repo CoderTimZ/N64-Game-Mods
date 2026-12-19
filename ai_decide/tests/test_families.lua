@@ -1525,6 +1525,22 @@ for n=0,3 do
     for i=1,3 do game.players[i].cpuDifficulty=0 end
     for i=0,4 do mem.set_u16(0x80101E44+2*i,20) end
   end,handoff=2})
+  -- Last player of day five, a real 1v3 and payout, then the next board.
+  -- A 10-coin solo win creates or breaks matching digits. P2 retains 22.
+  seasonal("boundary",n,{score=true,turn=25,init=function()
+    game.data.currentPlayerIndex=3
+    h.set_colors({2,1,1,1})
+    for i=0,3 do
+      local player=game.players[i]
+      player.cpuDifficulty=i==0 and 3 or 0
+      player.stars=2
+      player.coins=(i==2 or (i==0 and n%2==0)) and 12 or 22
+    end
+    h.force_minigame(1)
+    dice.land(3,17)
+  end,done=function()
+    return game.data.currentTurn==26 and game.data.currentPlayerIndex==0 and game.is_board_scene(game.scene())
+  end})
   seasonal("team",n,{score=true,init=function()
     game.data.currentPlayerIndex=3
     h.set_colors({2,1,1,1})
