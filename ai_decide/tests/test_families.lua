@@ -1496,4 +1496,49 @@ for left=5,7 do
   seasonal("paid"..left.."_",0,{score=true,space=51,dice=left+1,junction=1,menu={0},done=reached(54)})
 end
 seasonal("theft",0,{score=true,turn=16,items={6},foes={1},menu={-1},done=rolled})
+-- Compare the actual board questions to the gold spaces drawn by the mod.
+local function goldblocks(name, turn, threshold, visible, woodland, collect)
+  local cfg={reveal_hidden_blocks=threshold>0,reveal_hidden_blocks_on_remaining_turns=math.max(1,threshold),lucky_spaces=true}
+  for k,v in pairs(config) do cfg[k]=v end
+  local s={config=cfg,turn=turn,items={1},foes={1},skip=true,
+    init=function()
+      game.data.totalTurns=40
+      if not collect then return end
+      h.extra_spaces()
+      local target=game.data.coinHiddenBlock
+      t.check(h.find_reachable(target)>=0,"reachable coin block "..target)
+      dice.land(0,target)
+    end,
+    choose=function(m,c)
+      if m.kind~="item_use" then return c end
+      local draw=state_of("marioparty3.mp3_extra_spaces")
+      local gold=draw.active and draw.space_lists[game.HIDDEN+1] or {}
+      t.eq(#gold,visible and 3 or 0,"gold spaces drawn")
+      if visible then
+        t.eq(#m.revealed_blocks,#gold,"visible count")
+        for i,space in ipairs(gold) do t.eq(m.revealed_blocks[i],space,"gold space") end
+      else t.eq(m.revealed_blocks,nil,"no hidden information") end
+      return c
+    end,
+    done=function() return game.data.currentPlayerIndex==(collect and 1 or 0) and rolled() end}
+  if woodland then
+    s.rom="mp3_seasonal_woodland"
+    s.state="mp3/sharper_custom_board_maps/sw_turn1"
+  else s.state="mp3/chilly/turn1" end
+  live("goldblocks_"..name,s)
+end
+goldblocks("off",40,0,false,true)
+goldblocks("before",35,5,false,true)
+goldblocks("first",36,5,true,true)
+goldblocks("last",40,5,true,true)
+goldblocks("short",36,1,false,true)
+goldblocks("chilly",40,1,true,false)
+goldblocks("collect",36,5,true,true,true)
+seasonal("fulltree",3,{score=true,items={0,1,10},skip=true,space=29,dice=2,menu={0}})
+seasonal("fullkeep",3,{score=true,items={0,1,10},skip=true,space=29,dice=2,menu={3}})
+seasonal("fullgift",3,{score=true,items={0,1,10},foes={0,1,10},skip=true,space=6})
+seasonal("rareplant",0,{score=true,items={15,16,17},skip=true,space=6,menu={0,0,0}})
+-- Three successive replacement prompts for a single Slots win.
+seasonal("fullbet",2,{score=true,items={0,1,10},skip=true,space=107,dice=3,coins=60,
+  menu={0,0,0,0},init=function(me) me.stars=1 end})
 return {tests=tests}

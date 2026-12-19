@@ -518,6 +518,13 @@ local function question_message(q)
   -- (where the Star is, on every question asked on the board: a junction's facts give it too)
   if in_place(BOARD) then
     m.star_space = star_space()
+    -- Use the renderer's ordered space list, never the individual prize
+    -- addresses. The turn check also protects a question during a reload.
+    if mods.reveal_hidden_blocks and m.turns-m.turn+1 <= (mods.reveal_hidden_blocks_on_remaining_turns or 1) then
+      local ok, draw = pcall(state_of, "marioparty3.mp3_extra_spaces")
+      local gold = ok and draw and draw.active and draw.space_lists[game.HIDDEN+1]
+      if gold and #gold > 0 then m.revealed_blocks = {table.unpack(gold)} end
+    end
     -- A question may arrive before the logger's board snapshot. Only the two
     -- clock bytes are needed. The server checks the layout before using them.
     if game.custom_board() and mem.u16(SPACE_COUNT)==147 then
