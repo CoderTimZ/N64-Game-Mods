@@ -349,7 +349,19 @@ end
 -- pc = {ask, the register the answer goes into, where (CHILLY: Chilly Waters' code; BOARD: the shared board code;
 -- DBS: Deep Bloober Sea's)}
 local CHILLY, BOARD, DBS = "chilly", "board", "dbs"
+-- Bowser's process after the wheel is drawn, before greeting the spinner.
+-- A Phone call can qualify two different players. Neither controls the wheel.
+local function prediction(caller)
+  local spinner = mem.s32(0x801094F4)
+  if spinner < 0 or spinner > 3 or not config.decide_wait then return end
+  local player = caller and current_player() or spinner
+  if caller and player == spinner then return end
+  return {kind="bowser_guess", player=player, cpu=0, choices={{value=0}},
+          facts={spinner=spinner+1, broke=game.players[spinner].coins==0, wheel=S.wheel_options or {}}}
+end
 local POINTS = {
+  [0x80108F40] = {prediction, nil, "bowser"},
+  [0x80108F48] = {function() return prediction(true) end, nil, "bowser"},
   [0x800FB1A4] = {ask_duel_wager, "s3", BOARD},       -- MBKettouExec: the wager, clamped to 1..s2
   [0x800FF344] = {ask_item_use, "v0", BOARD},         -- func_800FF158: MBComItemDecide's result (slot, or -1)
   [0x801181F0] = {ask_sushi_button, "s1", DBS},       -- func_80117E70: the button a CPU presses
@@ -361,6 +373,7 @@ local CHILLY_CODE = {
 }
 local function in_place(where, pc)
   local scene = game.scene()
+  if where == "bowser" then return scene == game.SCENE.BOWSER_EVENT end
   if where == CHILLY then
     return scene == game.SCENE.CHILLY_WATERS_BOARD and (pc == nil or mem.u32(pc) == CHILLY_CODE[pc])
   end
@@ -671,7 +684,12 @@ function M.on_board_text()
   end
 end
 
-function M.on_message_load() S.loading = gpr.a0 & 0xFFFF end
+function M.on_message_load()
+  S.loading = gpr.a0 & 0xFFFF
+  if S.wheel_options and S.loading >= 16896 and S.loading <= 16905 then
+    table.insert(S.wheel_options, S.loading - 16896)
+  end
+end
 
 function M.on_message_copied()
   if gpr.s2 == 0 then return end
@@ -849,7 +867,7 @@ function M.on_choice_window()
   -- so far. "Want to hear the rules?" (11265) starts each of his games)
   local msg = q.facts.message
   if msg == 11265 then S.magic_wins = 0 end
-  if mg == 69 and msg == 11270 and (me.gameCoinsExtra or 0) > 0 then
+  if mg == 69 and msg == 11270 and game.scene() == game.SCENE.GAME_GUYS_MAGIC_BOXES then
     S.magic_wins = (S.magic_wins or 0) + 1
     q.facts.rounds_won = S.magic_wins
   end
@@ -872,6 +890,18 @@ function M.on_choice_window()
         log.warn("ai_decide: unknown Little Chomp payout, leaving the bet to the CPU")
       end
     end
+  end
+  -- Choose the side while the preceding dialog can still wait. The double
+  -- offer combines continuing and choosing a side in a single decision.
+  if mg == 69 and game.scene() == game.SCENE.GAME_GUYS_MAGIC_BOXES and config.decide_wait
+      and (q.auto or msg == 11270) then
+    local round = q.auto and 1 or S.magic_wins + 1
+    local entry = q.auto and q.values[decline_rules(q)+1] or 0
+    local options = {{value=entry,label="Left"},{value=entry,label="Right"}}
+    if not q.auto then options[3]={value=1,label="Stop"} end
+    q = {kind="magic_box",player=player,pc=CHOICE_GET,sent=emu.frame(),cpu=q.cpu,
+         facts={box_round=round},game_text="Magic Boxes round "..round}
+    set_choices(q,options)
   end
   if not q.auto then
     S.n = S.n + 1
@@ -921,7 +951,11 @@ function M.on_choice_move()
   gpr.s4 = KEY_A
   if not q.auto then
     local value = h.entry
-    if q.kind == "sweet_surprise" then
+    if q.kind == "magic_box" and q.answer >= 0 then
+      -- CPU cursor target array, read at 80107EF4. Leave chest contents alone.
+      if q.answer < 2 then mem.set_u8(0x8010C9E3 + q.facts.box_round - 1, q.answer) end
+      value = q.answer
+    elseif q.kind == "sweet_surprise" then
       -- The game reads its CPU target at 0x80106A80, after confirming No.
       value = q.values[q.answer + 1]
       mem.set_u16(0x8010CF6A, value)
@@ -1032,7 +1066,7 @@ function M.on_point(pc)
   end
   if q.answer ~= nil then
     local value = value_of(q, q.answer)
-    set_register(point[2], value)
+    if point[2] then set_register(point[2], value) end
     send({type = "answered", id = q.id, choice = q.answer, value = value, cpu = q.cpu, by = "ai"})
     log.info(string.format("ai_decide: %s answered %d: value %s", q.id, q.answer, tostring(value)))
     S.open = nil
@@ -1594,8 +1628,7 @@ function M.on_item_game_items()
   if key == "GAME_GUYS_ROULETTE" then
     ask_ahead({kind = "roulette_bet", player = player, cpu = -1, choices = ROULETTE_BETS}, "roulette")
   end
-  -- (Magic Boxes' "Try to double your money?" and Lucky 7's "hit the Dice Block again?" are the game's own menus, asked
-  -- as they come, with the bet: the box picked and the roll are chance)
+  -- Magic Boxes and Lucky 7 use their own dialogs inside the game.
   local offer = config.decide_wait and not S.practice
   if not ITEM_GAMES[key] then return end
   local choices = {}
@@ -1859,7 +1892,12 @@ function M.overlay_changed(scene)
     hooks[#hooks + 1] = on_exec(pc, handler, ...)
   end
   local sc = game.SCENE
-  if scene == sc.CHILLY_WATERS_BOARD then
+  S.wheel_options = nil
+  if scene == sc.BOWSER_EVENT then
+    S.wheel_options = {}
+    hook(0x80108F40, M.on_point, 0x80108F40)
+    hook(0x80108F48, M.on_point, 0x80108F48)
+  elseif scene == sc.CHILLY_WATERS_BOARD then
     hook(SNOWBALL_START, M.on_snowball_start)
     hook(SNOWBALL_ROLL, M.on_snowball)
   elseif scene == sc.DEEP_BLOOBER_SEA_BOARD then

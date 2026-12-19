@@ -39,10 +39,13 @@ local function scenario(name, s)
     if script then for n in script:gmatch("%d+") do answers[#answers+1]=tonumber(n) end end
     local windows,closed,drive,opened=0,0,nil,nil
     local handedOff = false
+    local boxes, spins, menus, wheel = {}, {}, {}, {}
     local function drain()
       for _,text in ipairs(test.sent("log")) do
         local line = json.decode(text)
         if line.f then t.note("LOG ", text) end
+        if s.boxes and line.boxes then boxes[#boxes+1]=line.boxes end
+        if s.spins and line.m and line.m>=16896 and line.m<=16905 then wheel[#wheel+1]=line.m-16896 end
         -- Match the replay's turn boundary. An item can temporarily change
         -- the current player, but only the new dice menu confirms a handoff.
         if s.handoff and line.m == 12290 and game.data.currentPlayerIndex+1 == s.handoff then
@@ -72,6 +75,15 @@ local function scenario(name, s)
         end
         if m.type == "question" and not seen[m.id] then
           seen[m.id] = true
+          if s.boxes and m.kind=="magic_box" then
+            t.eq(m.box_round,#boxes+1,"next box")
+            t.eq(#m.choices,m.box_round==1 and 2 or 3,"stop after a win")
+          elseif s.spins and m.kind=="bowser_guess" then
+            t.eq(table.concat(m.wheel,","),table.concat(wheel,","),"displayed wheel")
+            t.check(#wheel>0,"prediction after options")
+            t.eq(m.broke,s.coins==0,"gift vs spin")
+            spins[#spins+1]=m.player
+          elseif s.ticket and m.kind=="menu" then menus[#menus+1]=m.game_text end
           if s.levelFacts and m.kind=="minigame_level" then
             s.levelFacts(m,p+1)
             levels[m.player]=true
@@ -122,6 +134,13 @@ local function scenario(name, s)
     end, "next player", 15500)
     if script then t.eq(#answers,0,"unused answers") end
     if not s.handoff then t.wait(5) end
+    if s.boxes then t.eq(table.concat(boxes,","),s.boxes,"actual cursor choices") end
+    if s.spins then t.eq(table.concat(spins,","),s.spins,"spinner then caller") end
+    if s.ticket then
+      t.check(menus[1]:find("Taxi Ticket"),"ticket offer")
+      if s.ticket~="save" then t.check(menus[2]:find("Select your dice roll"),"roll selector") end
+      if s.ticket=="back" then t.check(menus[3]:find("Taxi Ticket"),"back to offer") end
+    end
     if s.verify then s.verify(me,p) end
     drain()
   end}
@@ -684,7 +703,20 @@ live("phonegift",{board="spiny",space=29,init=function()
     if game.scene()==game.SCENE.BOWSER_EVENT and v>=0 and v<8 then return 3 end
   end)
 end})
-live("shuffle",{board="dbs",space=37,init=function()
+live("aiphone",{spins="2,1",items={7},menu={1},space=3})
+local function rightWins()
+  -- Set the winning side independently of the CPU cursor.
+  test.on_write(0x800CD068,"s8",function(v) if v>=67 and v<=70 then return 69 end end)
+  test.on_exec(0x80105D8C,function() if game.scene()==game.SCENE.GAME_GUYS_MAGIC_BOXES then gpr.v0=0 end end)
+end
+live("aiboxstop",{boxes="right",space=37,coins=50,init=rightWins,choose=function(m,c)
+  if m.kind=="magic_box" then return m.box_round==1 and 1 or 2 end
+  return c
+end,verify=function(me) t.eq(me.coins,100,"cash out at double") end})
+live("aiboxlose",{boxes="left",space=37,coins=50,magic_box=0,init=rightWins,
+  verify=function(me) t.eq(me.coins,0,"wrong side loses stake") end})
+live("aibroke",{spins="1",board="dbs",space=37,coins=0})
+live("shuffle",{spins="1",board="dbs",space=37,init=function()
   test.on_write(0x80109568,"s32",function(v)
     if game.scene()==game.SCENE.BOWSER_EVENT and v>=0 and v<8 then return 6 end
   end)
@@ -919,12 +951,12 @@ end
 -- Magic Boxes picks the winning side and the CPU's planned choices
 -- during setup. Exercise the actual animation, dialogs and payout.
 for side=0,1 do
-  live("boxrun"..side,{space=37,coins=50,init=function()
+  live("boxrun"..side,{space=37,coins=50,magic_box=side,boxes=side==0 and "left,left,left" or "right,right,right",init=function()
     test.on_write(0x800CD068,"s8",function(v) if v>=67 and v<=70 then return 69 end end)
     for _,addr in ipairs({0x80105D8C,0x80105E2C,0x80105E50,0x80105E8C}) do
       test.on_exec(addr,function()
         if game.scene()==game.SCENE.GAME_GUYS_MAGIC_BOXES then
-          gpr.v0=addr==0x80105D8C and 1-side or addr==0x80105E8C and side or 2
+          gpr.v0=addr==0x80105D8C and 1-side or addr==0x80105E8C and 1-side or 2
         end
       end)
     end
@@ -1560,6 +1592,10 @@ goldblocks("last",40,5,true,true)
 goldblocks("short",36,1,false,true)
 goldblocks("chilly",40,1,true,false)
 goldblocks("collect",36,5,true,true,true)
+for _,mode in ipairs({"use","back","save"}) do
+  seasonal("ticket"..mode,1,{ticket=mode,turn=36,menu=mode=="use" and {0,3} or mode=="back" and {0,5,1} or {1},
+    init=function() mem.set_u8(0x800CD09C,game.data.currentPlayerIndex) end})
+end
 seasonal("fulltree",3,{score=true,items={0,1,10},skip=true,space=29,dice=2,menu={0}})
 seasonal("fullkeep",3,{score=true,items={0,1,10},skip=true,space=29,dice=2,menu={3}})
 seasonal("fullgift",3,{score=true,items={0,1,10},foes={0,1,10},skip=true,space=6})
