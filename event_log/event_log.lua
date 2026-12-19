@@ -658,6 +658,16 @@ end
 local function on_shared_board()
   return mem.u32(SHARED_BOARD_CHECK) == SHARED_BOARD_WORD and game.is_board_scene(game.scene())
 end
+-- Direct text bypasses the message loader. Capture only the displayed board window.
+function M.on_board_text()
+  if not config.event_log or not on_shared_board() or not game.custom_board() then return end
+  local ptr = gpr.a1 & 0xFFFFFFFF
+  if ptr < 0x80000000 or ptr >= 0x80800000 then return end
+  local bytes = mem.bytes(ptr, math.min(1024, 0x80800000-ptr)):match("^[^%z]*")
+  if not bytes or #bytes == 0 then return end
+  local text = mp.unformat_text(bytes):gsub("<[%u_%d]+>", " "):gsub("%s+", " "):match("^%s*(.-)%s*$")
+  if text ~= "" then S.shown_now[#S.shown_now + 1] = {id = -1, text = text} end
+end
 function M.on_junction_open()
   if not config.event_log or not on_shared_board() then return end
   S.junction = (gpr.a0 & 0xFF) + 1
@@ -786,6 +796,7 @@ function M.setup()
   on_exec(0x800FD268, M.end_positioning)   -- after both fields are restored
   on_exec(0x800FD4A8, M.begin_positioning) -- commit writes clink and cidx separately
   on_exec(0x800FD570, M.commit_step)
+  on_exec(0x8005B43C, M.on_board_text)
   on_exec(MESSAGE_LOAD, M.on_message_load)
   on_exec(MESSAGE_COPIED, M.on_message_copied)
   on_exec(CHOICE_GET, M.on_choice_get)

@@ -484,10 +484,45 @@ local function question_message(q)
              turns = game.data.totalTurns, game_text = q.game_text, players = players_facts(), ai = ai_of(q.player)}
   -- Match the roulette's enabled check. Recompute on resends, including after a load.
   local mods = config_of("marioparty3") or {}
+  -- Only gameplay options travel with a question. Exclude addresses, names and credentials.
+  local rules = json.object{ai_decide=true, decide_wait=config.decide_wait, decide_levels=config.decide_levels}
+  for _, key in ipairs({
+    "extra_spaces","lucky_spaces","lucky_space_ratio","lucky_space_item_chance","reveal_hidden_blocks",
+    "reveal_hidden_blocks_on_remaining_turns","reverse_junctions","reverse_junctions_mode","random_bonus",
+    "prevent_repeat_minigames","blocked_minigames","single_use_battle_spaces","last_place_double_roll",
+    "always_duel","double_coin_minigames","mpiq_permadeath","balance_super_hard_cpu","battle_coin_distribution",
+    "random_chance_order","chance_swap_instead_of_transfer","chance_time_fix","chance_prize_replace",
+    "toad_shop_chance","toad_chance","random_item_shop_rank_and_phase","items_on_final_turn",
+    "increase_item_game_variety","replace_wacky_watch","replace_wacky_watch_before_remaining_turns",
+    "improve_last_five_turns_bonus","uniform_random_targets","team_scores","team_minigames","rank_players_by_bingo_score"
+  }) do rules[key] = mods[key] end
+  for _, k in ipairs({"red","happening","chance","item","bank","battle","bowser","game_guy"}) do
+    rules[k.."_space_ratio"] = mods[k.."_space_ratio"]
+  end
+  for _, k in ipairs({"1st","2nd","3rd","4th"}) do rules["battle_coins_"..k] = mods["battle_coins_"..k] end
+  for _, k in ipairs({"coins_all","coins_30","coins_20","coins_10","coins_1","stars_all","stars_3","stars_2","stars_1"}) do
+    rules["chance_prize_"..k] = mods["chance_prize_"..k]
+  end
+  if rules.random_bonus then
+    for i=0,11 do
+      local k = "bonus_"..game.BONUS_KEYS[i]:lower()
+      rules[k] = mods[k]
+    end
+  end
+  if mods.superstars_minigames and mp.bingo_on() then
+    rules.blocked_superstars_minigames = mods.blocked_superstars_minigames
+  end
+  rules.rank_players_by_bingo_score = rules.rank_players_by_bingo_score and mp.bingo_on()
+  m.game_rules = rules
   m.superstars_minigames = mods.superstars_minigames == true and mp.bingo_on()
   -- (where the Star is, on every question asked on the board: a junction's facts give it too)
   if in_place(BOARD) then
     m.star_space = star_space()
+    -- A question may arrive before the logger's board snapshot. Only the two
+    -- clock bytes are needed. The server checks the layout before using them.
+    if game.custom_board() and mem.u16(SPACE_COUNT)==147 then
+      m.season_clock = string.format("%02x%02x",mem.u8(0x800CD099),mem.u8(0x800CD09A))
+    end
     -- Two identical visible Star spaces in Spiny Desert. Keep them in map
     -- index order so the question gives no clue which one is the mirage.
     if game.scene() == 74 and m.star_space >= 0 then
@@ -602,6 +637,17 @@ local function parse_choices(text)
   local entries = {}
   for entry in text:gmatch("<CHOICE>(.-)<CHOICE_END>") do entries[#entries + 1] = plain(entry) end
   return plain(text:sub(1, first - 1)), entries
+end
+
+function M.on_board_text()
+  if not in_place(BOARD) or not game.custom_board() then return end
+  local ptr = gpr.a1 & 0xFFFFFFFF
+  if ptr < 0x80000000 or ptr >= 0x80800000 then return end
+  local bytes = mem.bytes(ptr, math.min(1024, 0x80800000-ptr)):match("^[^%z]*")
+  if not bytes or #bytes == 0 then return end
+  if bytes:find("\x0C", 1, true) then
+    S.text = {id = -1, text = mp.unformat_text(bytes), frame = emu.frame()}
+  end
 end
 
 function M.on_message_load() S.loading = gpr.a0 & 0xFFFF end
@@ -1741,6 +1787,8 @@ function M.setup()
   on_exec(WINDOW_PORTRAIT_CHANGE, M.on_window_portrait_change)
   on_exec(DUEL_OPPONENT, M.on_duel_opponent)
   on_exec(DETERMINE_TEAMS, M.on_determine_teams) -- (the round's teams: the panels' colors, for the level question)
+  -- Custom boards can hand the window raw text instead of a message ID.
+  on_exec(0x8005B43C, M.on_board_text)
   on_exec(MESSAGE_LOAD, M.on_message_load)
   on_exec(WINDOW_ARG_SET, M.on_window_arg) -- (which player each name argument is)
   on_exec(MESSAGE_COPIED, M.on_message_copied)

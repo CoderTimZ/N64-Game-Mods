@@ -53,7 +53,7 @@ local function scenario(name, s)
       drain()
       for _,text in ipairs(test.sent("decide")) do
         local m = json.decode(text)
-        if s.rom and m.type == "board" and m.code then
+        if s.rom and not s.score and m.type == "board" and m.code then
           for k=1,#text,4000 do t.note("LAYOUT ",text:sub(k,k+3999)) end
         end
         if m.type == "question" and not seen[m.id] then
@@ -1346,4 +1346,154 @@ end
 external_duels("repeatwin",1)
 external_duels("repeatdraw",0)
 
+-- Seasonal Woodland. The save starts on turn one, before the roll.
+local function seasonal(name, season, s)
+  s.rom="mp3_seasonal_woodland"
+  s.state="mp3/sharper_custom_board_maps/sw_turn1"
+  local setup=s.init
+  s.init=function(me)
+    mem.set_u8(0x800CD099,season)
+    mem.set_u8(0x800CD09A,((s.turn or 1)-1)%5)
+    if s.turn then game.data.totalTurns=40 end
+    if s.reverse then
+      h.put(0,at(s.reverse[1]))
+      me.prevChain,me.prevChainIndex=at(s.reverse[2])
+      me.directionFlags=128
+    end
+    if setup then return setup(me) end
+  end
+  live((s.score and "season_" or "sw_")..name..season,s)
+end
+for season=0,3 do
+  seasonal("fork",season,{space=21,dice=2,done=function(me)
+    local at=h.chain_space(me.chain,me.chainIndex)
+    return at==33 or at==34 or at==35 or at==123
+  end})
+  seasonal("fork2_",season,{space=22,dice=2,done=function(me)
+    local at=h.chain_space(me.chain,me.chainIndex)
+    return at==63 or at==64 or at==77 or at==122
+  end})
+  seasonal("event",season,{space=6,dice=1,skip=true,items={0,10,1},menu={0,0,0,0}})
+  seasonal("tree",season,{space=29,dice=2,skip=true,items={1}})
+  seasonal("river",season,{space=51,dice=3,junction=1,menu={0}})
+  seasonal("boo",season,{space=111,dice=2,foes={12,0},menu={0,0,0}})
+end
+seasonal("refuse",0,{space=6,skip=true,items={5,1},menu={2}})
+seasonal("one",0,{space=6,skip=true,items={1,5},menu={0,1}})
+seasonal("decline",0,{space=51,dice=3,junction=1,menu={1}})
+seasonal("clear",2,{space=51,dice=9,junction=1,menu={0}})
+seasonal("slip",3,{space=51,dice=9,junction=1})
+seasonal("taxi",1,{space=55,dice=1})
+seasonal("bet",2,{space=6,dice=1,menu={0}})
+seasonal("gift",3,{space=6,dice=1})
+-- The two bridges, both seasonal closures and their open alternatives.
+for season=0,3 do
+  seasonal("upper",season,{space=90,dice=2,junction=0,menu={0}})
+  seasonal("west",season,{space=69,dice=2,junction=0})
+  seasonal("east",season,{space=47,dice=2,junction=0})
+end
+seasonal("winterblock",3,{space=69,dice=2,junction=1})
+seasonal("ice",3,{space=51,dice=5,junction=1})
+seasonal("jump",2,{space=51,dice=6,junction=1})
+seasonal("fruit",2,{space=29,dice=6})
+seasonal("empty",0,{space=6,dice=1})
+seasonal("red",1,{space=108,dice=1})
+seasonal("blue",1,{space=109,dice=1})
+seasonal("bell",3,{space=17,items={11},menu={0,-1}})
+seasonal("poor",0,{space=51,dice=3,junction=1,coins=5})
+for season=0,3 do
+  seasonal("back",season,{reverse={35,34},dice=2})
+  seasonal("backtree",season,{reverse={30,29},dice=2})
+end
+local mixed={}
+for k,v in pairs(config) do mixed[k]=v end
+mixed.toad_shop_chance=true
+mixed.toad_chance=0.75
+mixed.items_on_final_turn=true
+mixed.random_bonus=true
+mixed.bonus_blue="Ocean"
+seasonal("mixed",0,{config=mixed,items={0,10},skip=true,space=6})
+-- A second cycle in a 40-turn game. A 15 with one counted step to
+-- the river leaves 14 on the ice in the final tier.
+seasonal("middle",3,{turn=21,space=51,dice=10,junction=1})
+seasonal("late",3,{turn=39,space=51,dice={7,8},items={0},junction=1})
+seasonal("end",1,{turn=40,space=21,dice=2})
+-- Landing scripts select the next reverse predecessor for these endpoints.
+seasonal("endpoint",0,{reverse={34,24},dice=2})
+seasonal("endpoint",2,{reverse={34,35},dice=2})
+seasonal("endpoint",1,{reverse={54,55},dice=2})
+seasonal("endpoint",3,{reverse={55,54},dice=3})
+-- Play the round and Battle all the way through the results screen.
+for n=0,3 do
+  -- On turn 11 P3 owns the current season. Use the normal roulette
+  -- and CPU result, with a nonzero wager in every slot.
+  seasonal("battle",n,{score=true,space=84,turn=n==1 and 11 or nil,init=function(me)
+    me.cpuDifficulty=3
+    for i=1,3 do game.players[i].cpuDifficulty=0 end
+    for i=0,4 do mem.set_u16(0x80101E44+2*i,20) end
+  end,handoff=2})
+  seasonal("team",n,{score=true,init=function()
+    game.data.currentPlayerIndex=3
+    h.set_colors({2,1,1,1})
+    game.players[0].cpuDifficulty=3
+    for i=1,3 do game.players[i].cpuDifficulty=0 end
+    h.force_minigame(1)
+    dice.land(3,17)
+  end,done=function() return game.data.currentTurn==2 and game.data.currentPlayerIndex==0 and game.is_board_scene(game.scene()) end})
+  seasonal("lucky",n,{score=true,config=luckyConfig,init=function()
+    local extra=h.extra_spaces()
+    for _,space in ipairs(h.reachable_spaces(game.SPACE.BLUE)) do
+      if extra[space+1]==game.LUCKY then dice.land(0,space) return end
+    end
+    t.fail("no reachable Lucky Space")
+  end,done=function() return game.lucky_space_count(0)>0 end})
+end
+-- Aim the legal die faces before the dice appear. MP3 must spend the
+-- items, apply the curse, walk, land and settle the rewards itself.
+for n=0,3 do
+  seasonal("three",n,{score=true,items={2},menu={0},dice=3,done=rolled})
+  seasonal("five",n,{score=true,reverse={115,114},dice=5,done=rolled})
+  seasonal("suit",n,{score=true,items={13},space=16,finishOn="redSpaces"})
+  -- Use is complete when the game hands off to the Genie or duel.
+  seasonal("lamp",n,{score=true,items={14},done=function() return game.scene()==game.SCENE.GENIE end})
+  seasonal("glove",n,{score=true,items={8},coins=60,menu={1},
+    done=n==0 and rolled or function() return game.scene()==game.SCENE.MINIGAME_RULES end})
+  seasonal("star",n,{score=true,items={11},coins=60,menu={1,0},init=function()
+    game.players[1].stars=1
+  end,done=rolled})
+  seasonal("digits",n,{score=true,space=17,coins=8,init=function(me) me.stars=1 end})
+  seasonal("bowser",n,{score=true,space=87,finishOn="bowserSpaces"})
+  seasonal("item",n,{score=true,space=97,finishOn="itemSpaces"})
+  seasonal("chance",n,{score=true,space=13,finishOn="chanceSpaces"})
+  if n~=2 then
+    seasonal("bag",n,{score=true,items={4},menu={0,0},buyBag=true,space=29,dice=2})
+  end
+end
+-- The existing combined-value threshold occurs only in the 40-turn
+-- pool. Start at 297 and let MP3 apply the blue-space award.
+seasonal("total",1,{score=true,turn=40,space=17,coins=97,init=function(me) me.stars=4 end})
+seasonal("owner",0,{score=true,turn=6,items={11},menu={0,-1},init=function()
+  game.players[2].coins=0
+  game.players[3].coins=0
+end,done=rolled})
+seasonal("other",0,{score=true,turn=6,items={6},menu={-1},init=function()
+  game.players[1].items[0]=0
+end,done=rolled})
+-- Distinct sets of three from real Barter Box exchanges before the
+-- Autumn wager. The board event draws the result of the bet.
+for i,items in ipairs({{10,14,6},{9,0,2},{5,1,11}}) do
+  seasonal("trade"..i.."_",2,{score=true,items={16},foes=items,menu={0,0},space=6})
+end
+seasonal("feast",0,{score=true,items={14,7,11},foes={7},skip=true,space=6,menu={0,0,0}})
+seasonal("last",0,{score=true,items={5,1},skip=true,space=6,menu={0,1}})
+seasonal("south",1,{score=true,space=102})
+-- Stop on the far bank before another board event can intervene.
+local function reached(space)
+  return function(me) return h.chain_space(me.chain,me.chainIndex)==space end
+end
+seasonal("north",2,{score=true,space=90,dice=9,junction=0,menu={0},done=reached(6)})
+for left=5,7 do
+  seasonal("paid"..left.."_",0,{score=true,space=51,dice=left+1,junction=1,menu={0},done=reached(54)})
+end
+seasonal("theft",0,{score=true,turn=16,items={6},foes={1},menu={-1},done=rolled})
 return {tests=tests}
