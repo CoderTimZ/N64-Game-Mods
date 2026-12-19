@@ -463,12 +463,14 @@ function M.on_walk_commit()
   end
 end
 
-local function set_choices(q, choices)
-  if q.kind == "junction" or q.kind == "menu" then
-    q.facts.travel = S.travel
-    S.travel = ""
-  else
-    S.travel = nil
+local function set_choices(q, choices, observing)
+  if not observing then
+    if q.kind == "junction" or q.kind == "menu" then
+      q.facts.travel = S.travel
+      S.travel = ""
+    else
+      S.travel = nil
+    end
   end
   q.values, q.extras = {}, {}
   for i, c in ipairs(choices) do
@@ -483,6 +485,14 @@ local function question_message(q)
   local m = {type = "question", id = q.id, kind = q.kind, player = q.player + 1,
              character = mp.CHARACTER_KEYS[p.character] or "UNDEFINED", turn = game.data.currentTurn,
              turns = game.data.totalTurns, game_text = q.game_text, players = players_facts(), ai = ai_of(q.player)}
+  if q.kind=="menu" or q.kind=="item_game" then
+    m.seats={}
+    for i=0,3 do
+      local flags=S.held and S.held.player==i and S.held.flags or game.players[i].flags
+      m.seats[i+1]=flags & 1==0 and "human" or asks_for(i) and ai_of(i) or "cpu"
+    end
+    if q==S.foe_window then m.type,m.ai="foe-window",nil end
+  end
   -- Match the roulette's enabled check. Recompute on resends, including after a load.
   local mods = config_of("marioparty3") or {}
   -- Only gameplay options travel with a question. Exclude addresses, names and credentials.
@@ -747,16 +757,33 @@ end
 
 -- A CPU's menu: asked as the game puts up the hand (on the start entry), the game then waiting for buttons as for a
 -- person's (the CPU's presses are taken out of the queue); the answer moves the hand and chooses (on_choice_move)
+-- Mirror only actionable human menus. No controller changes, queued
+-- inputs or waits. The owning choice call closes its window on return.
+function M.close_foe_window()
+  if S.foe_window then
+    send({type="foe-close", id=S.foe_window.id})
+    S.foe_window=nil
+  end
+end
+
+local function observe(player,kind,choices,id,key)
+  M.close_foe_window()
+  S.foe_seq=(S.foe_seq or 0)+1
+  local q={kind=kind,player=player,id="h"..S.foe_seq,facts={message=id,minigame=key}}
+  set_choices(q,choices,true)
+  S.foe_window=q
+  send(question_message(q))
+end
+
 function M.on_choice_window()
   local win = gpr.a0 & 0xFFFF
   if win >= 0x8000 then return end
   local w = window_at(win)
-  if mem.u32(w + 0x38) & 2 == 0 then return end -- (a human's menu)
+  local human=mem.u32(w + 0x38) & 2 == 0
+  if human and not in_place(BOARD) then return end
   local n = mem.s8(w + 0x30)
   if n <= 0 then return end
   local player = current_player()
-  local presses, pad = queued_presses()
-  pad = pad or game.players[player].controller
   local text = S.text
   local question, entries = "", {}
   if text ~= nil then question, entries = parse_choices(with_inserts(text.text, w, win)) end
@@ -767,7 +794,28 @@ function M.on_choice_window()
       choices[#choices + 1] = {value = i, label = label}
     end
   end
+  local id=text and text.id
+  local turn=game.data.currentTurn
+  if id==14849 then S.shopper={player=player,turn=turn} end
+  local called=S.shopper and S.shopper.player==player and S.shopper.turn==turn
+  local stock=question:find("What item can I get",1,true) or question:find("What'll it be",1,true)
+  local feed=question:find("WHAT'S FOR DINNER",1,true)
+  if feed and (not S.feed or S.feed.player~=player or S.feed.turn~=turn) then
+    S.feed={player=player,turn=turn,count=#choices}
+  end
+  -- A second feeding can still have two items. Only the initial offer counts.
+  local eligible=id==14849 or (stock and called) or (feed and #choices>=3 and #choices==S.feed.count)
+  if human then
+    if game.players[player].flags & 1 ~= 0 or #choices==0 then return end
+    if eligible then
+      observe(player,"menu",choices,id)
+      on_exec_once(gpr.ra & 0xFFFFFFFF,M.close_foe_window)
+    end
+    return
+  end
   if #choices == 0 or not asks_for(player) then return end
+  local presses, pad = queued_presses()
+  pad = pad or game.players[player].controller
   -- (the CPU's own entry: its "down" presses)
   local cpu = 0
   for _, e in ipairs(presses) do if e.keys[pad] == KEY_DOWN then cpu = cpu + 1 end end
@@ -776,6 +824,7 @@ function M.on_choice_window()
   mem.set_u8(KEYS_READ, mem.u8(KEYS_WRITE))
   local q = {pc = CHOICE_GET, kind = "menu", player = player, game_text = question, cpu = cpu,
              speaker = speaker_of(win), facts = {message = text and text.id or -1}, sent = emu.frame()}
+  if (stock or feed) and not eligible then q.facts.no_foe_choice=true end
   -- Keep the original opponent slot when disabled entries disappear.
   if (q.facts.message >= 23552 and q.facts.message <= 23554) or q.facts.message == 14858 then
     for _, choice in ipairs(choices) do choice.target = choice.value + 1 end
@@ -1499,6 +1548,7 @@ function M.on_determine_teams()
 end
 
 function M.scene_changed(from, to)
+  M.close_foe_window()
   if to ~= game.SCENE.MINIGAME_RULES then release_rules_screen("rules screen left") end
   if to == game.SCENE.MINIGAME_RULES then
     log.info(string.format("ai_decide: rules screen, minigame index %d", mem.s8(MINIGAME_INDEX)))
@@ -1531,7 +1581,15 @@ function M.on_item_game_items()
   local player = current_player()
   -- (a person picks for themselves; a CPU held as a person for its level question is still a CPU)
   local flags = (S.held and S.held.player == player) and S.held.flags or game.players[player].flags
-  if flags & 1 == 0 or not asks_for(player) then return end
+  if flags & 1 == 0 then
+    if ITEM_GAMES[key] then
+      local choices={}
+      for k=0,4 do choices[k+1]={value=k,item=ITEM_NAMES[game.data.itemMinigameItems[k]]} end
+      observe(player,"item_game",choices,nil,key)
+    end
+    return
+  end
+  if not asks_for(player) then return end
   -- Roulette asks here. Sweet Surprise waits for the payout in on_choice_window.
   if key == "GAME_GUYS_ROULETTE" then
     ask_ahead({kind = "roulette_bet", player = player, cpu = -1, choices = ROULETTE_BETS}, "roulette")
@@ -1694,6 +1752,13 @@ end
 function M.message(text)
   local ok, m = pcall(json.decode, text)
   if not ok or type(m) ~= "table" then return end
+  if m.type=="foe-notice" then
+    if math.type(m.asker)=="integer" and math.type(m.foe)=="integer" and m.asker>=1 and m.asker<=4 and m.foe>=1 and m.foe<=4 then
+      local notice=player_name(m.foe-1)..", "..player_name(m.asker-1).." needs your choice on mp.bingo"
+      if log.osd then log.osd(notice) else log.info(notice) end
+    end
+    return
+  end
   local q = server_question()
   if m.type == "hello" then
     -- (the package's own hello first: the bingo room's address, for the match server to know whose game this is)
@@ -1709,6 +1774,7 @@ function M.message(text)
     end
     if any then h.keys = json.object(keys) end
     send(h)
+    if S.foe_window then send(question_message(S.foe_window)) end
     -- (a new connection: the server may know nothing of the board, so what was sent is forgotten and it goes again,
     -- now if the game is on the board, else once it's back there)
     S.board = nil
@@ -1739,6 +1805,7 @@ end
 function M.on_state_loaded()
   M.overlay_changed(game.scene())
   send({type = "loaded"})
+  if S.foe_window then send(question_message(S.foe_window)) end
   S.board, S.board_pending = nil, nil
   local q = server_question()
   if q then q.sent = emu.frame() - RESEND end

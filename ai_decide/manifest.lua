@@ -41,7 +41,7 @@ return {
   features = {
     {id = "ai_decide", name = "AI Players", on = false,
      description = "At a decision of a character set to AI below, the game asks the match server's AI players " ..
-                   "at the address below and waits for the answer.",
+                   "at the address below and waits for the answer. Enable this with Connect to Bingo for human foe requests, even if all characters are human.",
      settings = {
        {id = "decide_url", name = "Match Server", type = "text", default = "ws://127.0.0.1:8770/decide",
         description = "The match server's WebSocket address for the AI players: its /decide."},

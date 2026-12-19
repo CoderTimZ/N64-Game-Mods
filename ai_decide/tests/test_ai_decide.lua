@@ -313,6 +313,21 @@ local function unheld_item(human)
       mem.set_u8(0x800CD068, game.SCENE.DORRIE_DIP)
       if human then
         t.wait(720)
+        local seen=0
+        for _,raw in ipairs(test.sent("decide")) do
+          local m=json.decode(raw)
+          if m.type=="foe-window" then
+            t.note("FOE ",raw)
+            seen=seen+1
+            t.eq(m.seats[1],"human","human asker")
+            t.eq(#m.choices,5,"five possible prizes")
+          end
+          t.check(m.type~="question","no AI control")
+        end
+        t.eq(seen,1,"one request opportunity")
+        test.message(json.encode(json.object{type="foe-notice",asker=1,foe=2}),"decide")
+        t.wait(200)
+        t.screenshot("foe notice")
         t.eq(game.scene(), game.SCENE.MINIGAME_RULES, "still waiting for human START")
         t.press(p.controller, t.PAD.START)
       end
@@ -321,8 +336,10 @@ local function unheld_item(human)
       local asked = {}
       for _, text in ipairs(test.sent("decide")) do
         local m = json.decode(text)
+        if m.type=="foe-close" then asked.closed=true end
         if m.type == "question" then asked[m.kind] = true end
       end
+      t.eq(asked.closed==true,human,"window ends on START")
       t.eq(asked.item_game ~= nil, not human, "item target only for CPU")
       t.eq(asked.minigame_level ~= nil, not human, "level only for CPU")
     end}

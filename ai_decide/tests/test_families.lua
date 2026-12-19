@@ -37,6 +37,7 @@ local function scenario(name, s)
     local script = trace and t.arg():match(";"..name.."=([%d,]+)")
     local answers = {}
     if script then for n in script:gmatch("%d+") do answers[#answers+1]=tonumber(n) end end
+    local windows,closed,drive,opened=0,0,nil,nil
     local handedOff = false
     local function drain()
       for _,text in ipairs(test.sent("log")) do
@@ -53,6 +54,19 @@ local function scenario(name, s)
       drain()
       for _,text in ipairs(test.sent("decide")) do
         local m = json.decode(text)
+        if s.observe and (m.type=="foe-window" or m.type=="foe-close") then
+          t.note("FOE ",text)
+          if m.type=="foe-window" then
+            windows=windows+1
+            opened=test.frame()
+            for i=1,4 do t.eq(m.seats[i],"human","all human") end
+            t.check(#m.choices>=2,"menu choices")
+          else
+            t.check(test.frame()-opened>=120,"menu stayed open without input")
+            closed=closed+1
+            opened=nil
+          end
+        end
         if s.rom and not s.score and m.type == "board" and m.code then
           for k=1,#text,4000 do t.note("LAYOUT ",text:sub(k,k+3999)) end
         end
@@ -75,6 +89,7 @@ local function scenario(name, s)
               for j,label in ipairs(labels) do if label:match("Item Bag") then c=j-1 end end
             end
           elseif s[m.kind] then c = s[m.kind] end
+          if s.observe and m.kind=="item_use" then drive=test.frame()+4 end
           if s.choose then c=s.choose(m,c) end
           if trace then
             if script then
@@ -86,6 +101,17 @@ local function scenario(name, s)
           t.note("Q ", m.kind, " ", table.concat(labels,"/"), " -> ",c)
           test.message(json.encode(json.object{type="answer", id=m.id, choice=c}),"decide")
         end
+      end
+      if drive and test.frame()>=drive then
+        for i=0,3 do game.players[i].flags=game.players[i].flags & ~1 end
+        local press = not opened or test.frame()-opened>=120
+        t.hold(me.controller,press and test.frame()%31==0 and t.PAD.A or 0)
+        if closed>=s.observe then
+          t.release(me.controller)
+          t.eq(windows,closed,"all requests closed")
+          return true
+        end
+        return false
       end
       if tick then tick(me,p) end
       if s.levelFacts then return levels[1] and levels[2] and levels[3] and levels[4] end
@@ -1614,4 +1640,7 @@ aiPractice("empty",false,"empty")
 aiPractice("fixed",true,"fixed")
 aiPractice("native",false,"nativeEasy",62)
 for _,n in ipairs({59,60,61,63,64}) do aiPractice(tostring(n),true,"native",n) end
+live("foeshop",{observe=2,items={4},space=119})
+seasonal("foe",0,{observe=1,items={1,5},space=6,skip=true})
+
 return {tests=tests}
