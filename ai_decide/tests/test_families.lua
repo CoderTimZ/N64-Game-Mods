@@ -7,9 +7,7 @@ local game = require "marioparty3"
 local dice = require "ai_decide.board_dice"
 local tests = {}
 local config = {event_log = true, ai_decide = true, decide_wait = true}
-for _, k in ipairs({"mario","luigi","peach","yoshi","wario","dk","waluigi","daisy"}) do
-  config["ai_" .. k .. "_on"] = true
-end
+config.ai_provider = "Anthropic"
 
 local function scenario(name, s)
   tests[#tests+1] = {name = (s.live and "live." or "families.") .. name, config = s.config or config,
@@ -1262,7 +1260,9 @@ local function levelTest(name, swap, levels)
   local cfg={}
   for k,v in pairs(config) do cfg[k]=v end
   for i,k in ipairs({"luigi","peach","daisy","mario"}) do
-    cfg["ai_"..k.."_provider"] = ((i<=2)~=swap) and "OpenAI" or "Anthropic"
+    cfg.ai_customize=true
+    cfg.ai_effort="High"
+    cfg["ai_"..k.."_provider"] = ((i<=2)~=swap) and (i%2==1 and "ChatGPT" or "OpenAI") or "Global"
     cfg["ai_"..k.."_cap"]="Large"
     cfg["ai_"..k.."_effort"]="High"
   end

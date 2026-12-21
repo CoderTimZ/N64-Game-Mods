@@ -14,9 +14,9 @@ local BUTTONS = 0x800CD096 -- u16: the pressed buttons (bits 0-3); the torpedo's
 local SUSHI_PICKED = 0x80118608 -- the button picker has returned (v0: the button)
 local CHECK = 0x8011A7F8 -- the Blowfish: each taking part, their presses (s0 + 192) checked (s2: the player)
 
--- (every character set to AI: ai_decide asks only for a character whose "AI" setting is on)
+-- Use the global service for every CPU.
 local function all_ai(c)
-  for _, k in ipairs({"mario", "luigi", "peach", "yoshi", "wario", "dk", "waluigi", "daisy"}) do c["ai_" .. k .. "_on"] = true end
+  c.ai_provider = "Anthropic"
   return c
 end
 

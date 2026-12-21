@@ -8,9 +8,7 @@ local RULES = game.SCENE.MINIGAME_RULES
 
 local function scenario(name,opt)
   local cfg={ai_decide=true,decide_wait=not opt.observe,decide_levels=true}
-  for _,c in ipairs({"mario","luigi","peach","yoshi","wario","dk","waluigi","daisy"}) do
-    cfg["ai_"..c.."_on"]=true
-  end
+  cfg.ai_provider="Anthropic"
   tests[#tests+1]={name="level_wait."..name,state=opt.round and "mp3/chilly/round_end" or "mp3/boards/chilly",config=cfg,frames=12000,seconds=100,run=function()
     h.all_cpu()
     mem.set_u8(0x800CD06E,0)

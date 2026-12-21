@@ -301,8 +301,7 @@ M.tests = {
   -- answer: one choice line, the question's, the entry answered. (ai_decide's hold re-entered
   -- the choice function each frame; the logger then sent a false line every 2 frames, the label on the first)
   {name = "event_log.choice_held", config = {event_log = true, ai_decide = true, decide_wait = true, decide_levels = false,
-                                             ai_mario_on = true, ai_luigi_on = true, ai_peach_on = true, ai_yoshi_on = true,
-                                             ai_wario_on = true, ai_dk_on = true, ai_waluigi_on = true, ai_daisy_on = true},
+                                             ai_provider = "Anthropic"},
    state = "mp3/chilly/turn1", frames = 60 * 60 * 3, run = function()
     toad_question()
     local q

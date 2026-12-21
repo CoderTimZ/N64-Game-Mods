@@ -11,7 +11,7 @@ local M = {}
 
 -- (every character set to AI: each player's decisions are asked)
 local function all_ai(c)
-  for _, k in ipairs({"mario", "luigi", "peach", "yoshi", "wario", "dk", "waluigi", "daisy"}) do c["ai_" .. k .. "_on"] = true end
+  c.ai_provider = "Anthropic"
   return c
 end
 
@@ -487,7 +487,7 @@ M.tests = {
   -- Only Mario set to AI (P4 in this save): only Mario is asked, and the other CPUs play on by themselves (the game
   -- never waits for them)
   {name = "ai_decide.one_character", config = {ai_decide = true, decide_wait = true, decide_levels = true,
-                                               ai_mario_on = true, ai_mario_provider = "OpenAI",
+                                               ai_provider = "CPU", ai_customize = true, ai_mario_provider = "OpenAI",
                                                ai_mario_cap = "Medium"},
    state = "mp3/chilly/turn1", frames = 60 * 60 * 45, seconds = 1200, run = function()
     all_cpu()

@@ -2,7 +2,7 @@
 --   package -> {"type": "question", "id": "q1", "kind": "junction", "player": 1..4, "character": "MARIO",
 --               "superstars_minigames": true | false, "turn": n, "text": "Which way at this junction?", "choices": [{"index": 0, "label": "...", ...}, ...],
 --               "players": [{"player": 1, "character", "coins", "stars", "items", "space"}, ...],
---               "ai": {"provider": "openai" | "anthropic", "cap": "large" | "medium" | "small"}, ...the kind's facts}
+--               "ai": {"provider": "chatgpt" | "openai" | "anthropic", "cap": "large" | "medium" | "small"}, ...the kind's facts}
 --              or, for a number ("kind": "duel_wager"): "min" and "max" instead of "choices"; a menu in a dialog
 --              with a portrait has "speaker": who asks ("Toad", "Baby Bowser", "Boo"...)
 --              sent when the question comes up, and again every RESEND frames until it's answered (the match server
@@ -209,21 +209,23 @@ local function character_key(i)
   local c = mp.CHARACTER_KEYS[game.players[i].character]
   return c and c ~= "UNDEFINED" and c:lower() or nil
 end
--- Whether the AI decides for a player (0..3): their character's "AI-Controlled" setting (by character, wherever they
--- are in the turn order and whichever controller picked them); the others are left to the CPU, unasked
-local function asks_for(i)
-  local k = character_key(i)
-  return k ~= nil and config["ai_" .. k .. "_on"] == true
+-- The same selection controls questions, seat reports and which API keys are sent.
+local function profile(name)
+  if not name then return nil end
+  local id = "ai_" .. name
+  if not config.ai_customize or config[id .. "_provider"] == "Global" then id = "ai" end
+  if config[id .. "_provider"] ~= "CPU" then return id end
 end
--- The provider and the largest model for a player's (0..3) questions: their character's settings
+local function asks_for(i)
+  return profile(character_key(i)) ~= nil
+end
 local CAPS = {Large = "large", Medium = "medium", Small = "small"}
 local EFFORTS = {Low = "low", Medium = "medium", High = "high", ["Extra high"] = "xhigh"}
 local function ai_of(i)
-  local k = character_key(i)
-  if k == nil then return nil end
-  return json.object {provider = (config["ai_" .. k .. "_provider"] == "OpenAI") and "openai" or "anthropic",
-                      cap = CAPS[config["ai_" .. k .. "_cap"]] or "large",
-                      effort = EFFORTS[config["ai_" .. k .. "_effort"]]}
+  local id = profile(character_key(i))
+  if not id then return nil end
+  return json.object {provider = config[id .. "_provider"]:lower(),
+                      cap = CAPS[config[id .. "_cap"]], effort = EFFORTS[config[id .. "_effort"]]}
 end
 local function last_turn() return game.data.currentTurn >= game.data.totalTurns end
 
@@ -1828,9 +1830,15 @@ function M.message(text)
     -- (the AI players' API keys: the match server keeps them in memory, never in its files)
     -- (no next() in the Game Mods sandbox: count them)
     local keys, any = {}, false
-    for _, k in ipairs({"openai", "anthropic"}) do
-      local v = tostring(config[k .. "_key"] or ""):match("^%s*(.-)%s*$")
-      if v ~= "" then keys[k] = v; any = true end
+    for _, name in ipairs({"mario","luigi","peach","yoshi","wario","dk","waluigi","daisy"}) do
+      local id = profile(name)
+      if id then
+        local service = config[id .. "_provider"]:lower()
+        if service ~= "chatgpt" then
+          local key = tostring(config[service .. "_key"] or ""):match("^%s*(.-)%s*$")
+          if key ~= "" then keys[service] = key; any = true end
+        end
+      end
     end
     if any then h.keys = json.object(keys) end
     send(h)

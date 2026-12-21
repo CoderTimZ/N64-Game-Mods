@@ -3,9 +3,7 @@ local h = require "marioparty3.mp3_test"
 local json = require "rmg.json"
 local game = require "marioparty3"
 local config = {event_log = true, ai_decide = true, decide_wait = true}
-for _, k in ipairs({"mario","luigi","peach","yoshi","wario","dk","waluigi","daisy"}) do
-  config["ai_" .. k .. "_on"] = true
-end
+config.ai_provider = "Anthropic"
 
 local dice = require "ai_decide.board_dice"
 local tests = {}
