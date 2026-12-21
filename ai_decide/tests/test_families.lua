@@ -1201,6 +1201,26 @@ end})
 
 
 -- Real choice windows for the server's combined decision tests.
+-- Force only the snowball's direction. The unmodified AI Players mod
+-- still asks at the ordinary timed window, after the walk.
+local function snowWalk(name,chain,index,roll,direction,s)
+  s.dice,s.handoff=roll,2
+  s.init=function(me,p)
+    h.put(p,chain,index,index+1)
+    t.once(0x8011A934,function()
+      gpr.v0=direction
+      if s.change then me.coins=me.coins-1 end
+    end)
+  end
+  live("policysnow"..name,s)
+end
+snowWalk("fork",15,8,5,1,{junction=1,snowball=1})
+snowWalk("miss",15,8,5,0,{junction=1})
+snowWalk("shop",8,4,3,0,{menu={0,0},snowball=2})
+snowWalk("west",8,4,3,1,{menu={0,0},snowball=1})
+snowWalk("change",8,4,3,0,{menu={0,0},change=true,snowball=0})
+snowWalk("direct",10,6,4,0,{snowball=1})
+snowWalk("item",10,6,4,1,{items={1},skip=true,snowball=0})
 live("policyback",{state="mp3/shop/walking",menu={0,-1,1},init=function() stock(true,false) end})
 live("policyroute",{board="spiny",space=132,dice=4,junction=1,finishOn="battleSpaces"})
 local function routeTo(a,b)
