@@ -180,7 +180,7 @@ end
 
 local function briefing_test(name, enabled, connected, address, expected)
   return {name = "ai_decide.briefing_" .. name, state = "mp3/chilly/turn1", frames = 1200,
-    config = all_ai {ai_decide = true, decide_wait = true, superstars_minigames = enabled,
+    config = all_ai {ai_decide = true, superstars_minigames = enabled,
                      connect_to_bingo = connected, bingo_url = address},
     run = function()
       all_cpu()
@@ -207,16 +207,16 @@ end
 
 -- The other players are human spectators. Both requests must survive past
 -- the solo CPU's automatic start, whichever reply reaches the game first.
-local function mixed_item(name, scene, first, levels, practice)
+local function mixed_item(name, scene, first, showRules, practice)
   return {name = "ai_decide." .. name, state = "mp3/items_on_final_turn/item_space",
-    config = all_ai {ai_decide = true, decide_wait = true, decide_levels = levels, increase_item_game_variety = true},
+    config = all_ai {ai_decide = true, increase_item_game_variety = true},
     frames = practice and 14000 or 9000, seconds = 60, run = function()
       local p = game.players[0]
       p.flags, p.cpuDifficulty = p.flags | 1, 3
       for i = 1, 3 do game.players[i].flags = game.players[i].flags & ~1 end
       local flags, port = p.flags, p.controller
       mem.set_u8(0x800CD06E, 0)
-      local skip = levels and 0 or 1
+      local skip = showRules and 0 or 1
       mem.set_u8(0x800CD06B, skip)
       test.on_exec(0x800FE478, function() gpr.v0 = 2 end)
       test.sent("decide")
@@ -248,7 +248,7 @@ local function mixed_item(name, scene, first, levels, practice)
       end
       hold()
       t.check(asked.item_game ~= nil, "item target offered")
-      t.eq(asked.minigame_level ~= nil, levels, "difficulty offered")
+      t.eq(asked.minigame_level ~= nil, true, "difficulty offered")
       local target = game.data.itemMinigameItems[2]
       local function reply(kind)
         answer(asked[kind], kind == "item_game" and 2 or 1)
@@ -269,18 +269,16 @@ local function mixed_item(name, scene, first, levels, practice)
         target=game.data.itemMinigameItems[2]
       end
       reply(first)
-      if levels then
-        hold()
-        reply(first == "item_game" and "minigame_level" or "item_game")
-      end
+      hold()
+      reply(first == "item_game" and "minigame_level" or "item_game")
       t.wait_until(function() drain(); return game.scene() == scene end, "starts after all answers", 900)
       t.eq(p.flags, flags, "CPU restored")
       t.eq(p.controller, port, "controller restored")
       t.eq(mem.u8(0x800CD06B), skip, "explanation preference restored")
-      t.eq(p.cpuDifficulty, levels and 2 or 3, "plays at selected level")
+      t.eq(p.cpuDifficulty, 2, "plays at selected level")
       for i = 1, 3 do t.eq(game.players[i].flags & 1, 0, "spectators stay human") end
       t.wait_until(function() drain(); return game.is_board_scene(game.scene()) end, "board", 4500)
-      if levels then t.eq(used[asked.minigame_level.id], 1, "level applied") end
+      t.eq(used[asked.minigame_level.id], 1, "level applied")
       t.eq(used[asked.item_game.id], 2, "target applied")
       if scene ~= game.SCENE.BOBBING_BOW_LOONS then
         t.wait_until(function() return p.items[0] >= 0 end, "item delivered", 1200)
@@ -290,65 +288,61 @@ local function mixed_item(name, scene, first, levels, practice)
     end}
 end
 
--- A human still starts their own game. With waiting disabled an AI's
--- automatic start must also work if the server never answers.
-local function unheld_item(human)
-  return {name = human and "ai_decide.human_item" or "ai_decide.no_wait_item",
+-- A human still starts their own game.
+local function human_item()
+  return {name = "ai_decide.human_item",
     state = "mp3/items_on_final_turn/item_space",
-    config = all_ai {ai_decide = true, decide_wait = human, decide_levels = true},
+    config = all_ai {ai_decide = true},
     frames = 4000, seconds = 40, run = function()
       all_cpu()
       local p = game.players[0]
       p.cpuDifficulty = 3
-      if human then p.flags = p.flags & ~1 end
+      p.flags = p.flags & ~1
       mem.set_u8(0x800CD06E, 0)
       mem.set_u8(0x800CD06B, 0)
       test.on_exec(0x800FE478, function() gpr.v0 = 2 end)
       test.sent("decide")
       t.wait_until(function()
-        if human then t.hold(p.controller, test.frame() % 10 < 3 and t.PAD.A or 0) end
+        t.hold(p.controller, test.frame() % 10 < 3 and t.PAD.A or 0)
         return game.scene() == game.SCENE.MINIGAME_RULES
       end, "stop the roulette and reach the rules", 1800)
-      if human then t.release(p.controller) end
+      t.release(p.controller)
       mem.set_u8(0x800CD068, game.SCENE.DORRIE_DIP)
-      if human then
-        t.wait(720)
-        local seen=0
-        for _,raw in ipairs(test.sent("decide")) do
-          local m=json.decode(raw)
-          if m.type=="foe-window" then
-            t.note("FOE ",raw)
-            seen=seen+1
-            t.eq(m.seats[1],"human","human asker")
-            t.eq(#m.choices,5,"five possible prizes")
-          end
-          t.check(m.type~="question","no AI control")
+      t.wait(720)
+      local seen=0
+      for _,raw in ipairs(test.sent("decide")) do
+        local m=json.decode(raw)
+        if m.type=="foe-window" then
+          t.note("FOE ",raw)
+          seen=seen+1
+          t.eq(m.seats[1],"human","human asker")
+          t.eq(#m.choices,5,"five possible prizes")
         end
-        t.eq(seen,1,"one request opportunity")
-        test.message(json.encode(json.object{type="foe-notice",asker=1,foe=2}),"decide")
-        t.wait(200)
-        t.screenshot("foe notice")
-        t.eq(game.scene(), game.SCENE.MINIGAME_RULES, "still waiting for human START")
-        t.press(p.controller, t.PAD.START)
+        t.check(m.type~="question","no AI control")
       end
+      t.eq(seen,1,"one request opportunity")
+      test.message(json.encode(json.object{type="foe-notice",asker=1,foe=2}),"decide")
+      t.wait(200)
+      t.screenshot("foe notice")
+      t.eq(game.scene(), game.SCENE.MINIGAME_RULES, "still waiting for human START")
+      t.press(p.controller, t.PAD.START)
       t.wait_until(function() return game.scene() == game.SCENE.DORRIE_DIP end, "starts without answers", 1200)
-      t.eq(p.flags & 1, human and 0 or 1, "player control unchanged")
+      t.eq(p.flags & 1, 0, "player control unchanged")
       local asked = {}
       for _, text in ipairs(test.sent("decide")) do
         local m = json.decode(text)
         if m.type=="foe-close" then asked.closed=true end
         if m.type == "question" then asked[m.kind] = true end
       end
-      t.eq(asked.closed==true,human,"window ends on START")
-      t.eq(asked.item_game ~= nil, not human, "item target only for CPU")
-      t.eq(asked.minigame_level ~= nil, not human, "level only for CPU")
+      t.eq(asked.closed==true,true,"window ends on START")
+      t.eq(asked.item_game ~= nil, false, "item target only for CPU")
+      t.eq(asked.minigame_level ~= nil, false, "level only for CPU")
     end}
 end
 
 local room = "ws://127.0.0.1:9/test"
 M.tests = {
-  unheld_item(true),
-  unheld_item(false),
+  human_item(),
   mixed_item("mixed_practice", game.SCENE.DORRIE_DIP, "minigame_level", true, true),
   mixed_item("mixed_dorrie", game.SCENE.DORRIE_DIP, "minigame_level", true),
   mixed_item("mixed_swipe", game.SCENE.SWING_N_SWIPE, "item_game", true),
@@ -362,7 +356,7 @@ M.tests = {
   -- when a space changes (without the code), and every question's Star space is the board's STAR
   -- With event_log loaded, every message says the game: event_log's game id (the match server's), and when it comes or
   -- changes, the board is sent again with it
-  {name = "ai_decide.game_id", config = all_ai {ai_decide = true, decide_wait = false, event_log = true},
+  {name = "ai_decide.game_id", config = all_ai {ai_decide = true, event_log = true},
    state = "mp3/chilly/turn1", frames = 60 * 60, run = function()
     boards = {}
     local log = state_of("event_log.event_log")
@@ -377,7 +371,7 @@ M.tests = {
     t.wait_until(function() return stamped("test-game-2") end, "the board again, with the new id", 60 * 5)
   end},
 
-  {name = "ai_decide.board_report", config = all_ai {ai_decide = true, decide_wait = false, lucky_spaces = true},
+  {name = "ai_decide.board_report", config = all_ai {ai_decide = true, lucky_spaces = true},
    state = "mp3/chilly/turn1", frames = 60 * 60 * 3, seconds = 300, run = function()
     boards = {}
     t.wait_until(function() return #board_messages() > 0 end, "a board message", 60 * 10)
@@ -419,7 +413,7 @@ M.tests = {
 
   -- With the mods' spaces on, two turns of play (minigames between, so the board loads again): no space is reported
   -- changed and then back within a few seconds (a load's passing read of the game's own types)
-  {name = "ai_decide.board_steady", config = all_ai {ai_decide = true, decide_wait = false, lucky_spaces = true,
+  {name = "ai_decide.board_steady", config = all_ai {ai_decide = true, lucky_spaces = true,
                                        extra_spaces = true, red_space_ratio = 0.15, game_guy_space_ratio = 0.15},
    state = "mp3/chilly/turn1", frames = 60 * 60 * 30, seconds = 900, run = function()
     all_cpu()
@@ -452,7 +446,7 @@ M.tests = {
   end},
 
   -- Deep Bloober Sea (the state event_log's tests make): its board, for the server to match against its stock files
-  {name = "ai_decide.board_report_dbs", config = all_ai {ai_decide = true, decide_wait = false, lucky_spaces = true},
+  {name = "ai_decide.board_report_dbs", config = all_ai {ai_decide = true, lucky_spaces = true},
    state = "mp3/boards/dbs", frames = 60 * 60 * 5, seconds = 400, run = function()
     boards = {}
     t.wait_until(function() return #board_messages() > 0 and game.data.currentBoard == 1 end, "a board message", 60 * 60 * 4)
@@ -465,7 +459,7 @@ M.tests = {
   end},
 
   -- The same on a PartyPlanner64 board (Seasonal Woodland): its own spaces and code
-  {name = "ai_decide.board_report_custom", config = all_ai {ai_decide = true, decide_wait = false},
+  {name = "ai_decide.board_report_custom", config = all_ai {ai_decide = true},
    rom = "mp3_seasonal_woodland", state = "mp3/sharper_custom_board_maps/sw_turn1", frames = 60 * 60 * 3, seconds = 300, run = function()
     boards = {}
     t.wait_until(function() return #board_messages() > 0 end, "a board message", 60 * 30)
@@ -476,7 +470,7 @@ M.tests = {
 
   -- Every question that comes up in a few turns, answered all ways round (the last choice, then the first, ...), with
   -- event_log on as in a match (it watches the same menus)
-  {name = "ai_decide.board", config = all_ai {ai_decide = true, decide_wait = true, decide_levels = true, event_log = true,
+  {name = "ai_decide.board", config = all_ai {ai_decide = true, event_log = true,
                                       double_coin_minigames = true},
    state = "mp3/chilly/turn1", frames = 60 * 60 * 90, seconds = 1500, run = function()
     all_cpu()
@@ -486,7 +480,7 @@ M.tests = {
 
   -- Only Mario set to AI (P4 in this save): only Mario is asked, and the other CPUs play on by themselves (the game
   -- never waits for them)
-  {name = "ai_decide.one_character", config = {ai_decide = true, decide_wait = true, decide_levels = true,
+  {name = "ai_decide.one_character", config = {ai_decide = true,
                                                ai_provider = "CPU", ai_customize = true, ai_mario_provider = "OpenAI",
                                                ai_mario_cap = "Medium"},
    state = "mp3/chilly/turn1", frames = 60 * 60 * 45, seconds = 1200, run = function()
@@ -515,7 +509,7 @@ M.tests = {
 
   -- The same on a PartyPlanner64 board (Seasonal Woodland): the junctions and menus are the generic ones, nothing of
   -- the board's own
-  {name = "ai_decide.custom_board", config = all_ai {ai_decide = true, decide_wait = true, decide_levels = true},
+  {name = "ai_decide.custom_board", config = all_ai {ai_decide = true},
    rom = "mp3_seasonal_woodland", state = "mp3/sharper_custom_board_maps/sw_turn1", frames = 60 * 60 * 60, seconds = 1200, run = function()
     all_cpu()
     mem.set_u8(0x800CD06E, 0)
@@ -527,7 +521,7 @@ M.tests = {
 
   -- A duel by the Dueling Glove: P1 uses it (the item question), picks the last opponent offered (the game's menu),
   -- wagers the most; only the two duelists' levels are asked, and the duel is played
-  {name = "ai_decide.duel", config = all_ai {ai_decide = true, decide_wait = true, decide_levels = true},
+  {name = "ai_decide.duel", config = all_ai {ai_decide = true},
    state = "mp3/chilly/turn1", frames = 60 * 60 * 10, seconds = 600, run = function()
     all_cpu()
     mem.set_u8(0x800CD06E, 0)
@@ -646,7 +640,7 @@ M.tests = {
 
   -- An item minigame (the item space's event forced to one, CPUs' minigames shown, rules shown): its item and every
   -- CPU's level are asked on the rules screen; the levels answered are played, and the players' own come back after
-  {name = "ai_decide.item_game", config = all_ai {ai_decide = true, decide_wait = true, decide_levels = true,
+  {name = "ai_decide.item_game", config = all_ai {ai_decide = true,
                                            increase_item_game_variety = true},
    state = "mp3/items_on_final_turn/item_space", frames = 60 * 60 * 10, seconds = 600, run = function()
     all_cpu()
@@ -753,7 +747,7 @@ M.tests = {
   -- An item that can do nothing now (arg: BARTER_BOX, PLUNDER_CHEST, BOO_BELL, DUELING_GLOVE or CELLULAR_SHOPPER, held
   -- by P1 with no coins and nobody else holding items or coins): it's still offered, and when the AI picks it the
   -- game goes on to P1's roll, the item gone (thrown away) or kept, but never stuck
-  {name = "ai_decide.useless_item", config = all_ai {ai_decide = true, decide_wait = true, decide_levels = false},
+  {name = "ai_decide.useless_item", config = all_ai {ai_decide = true},
    state = "mp3/chilly/turn1", frames = 60 * 60 * 4, seconds = 300, run = function()
     all_cpu()
     local name = (t.arg() or ""):match("^(%u[%u_]*)") or "BARTER_BOX"
@@ -786,7 +780,7 @@ M.tests = {
   -- 68 Lucky 7, 69 Magic Boxes, 70 Sweet Surprise): every question that comes is answered (the last choice), and the game ends back on the board.
   -- "late": the bet answered 15 seconds after it's asked (the rules screen waits for it: used). Game Guy's "hear the
   -- rules?" is declined locally, including the differently worded Lucky 7 tutorial.
-  {name = "ai_decide.game_guy", config = all_ai {ai_decide = true, decide_wait = true, decide_levels = false, event_log = true},
+  {name = "ai_decide.game_guy", config = all_ai {ai_decide = true, event_log = true},
    state = "mp3/items_on_final_turn/item_space", frames = 60 * 60 * 10, seconds = 600, run = function()
     all_cpu()
     game.players[0].coins = 40
@@ -966,7 +960,7 @@ M.tests = {
   -- isn't a "no" or "back" (so the shop goes on to its stock, and P1 buys its last item, the Item Bag).
   -- With event_log on (it hooks the same choice function, and logs each choice as it returns to its caller): one choice
   -- logged per menu, the entry answered.
-  {name = "ai_decide.menu_hand", config = all_ai {ai_decide = true, decide_wait = true, decide_levels = false,
+  {name = "ai_decide.menu_hand", config = all_ai {ai_decide = true,
                                            event_log = true},
    state = "mp3/shop/walking", frames = 60 * 60 * 3, seconds = 300, run = function()
     all_cpu()
@@ -1111,7 +1105,7 @@ M.tests = {
   -- "jump" dodges immediately, "stay" rides to the end, "mixed" has Mario
   -- jump immediately and Daisy jump on the second stretch. Append ":person"
   -- to give Mario a human controller and check he never gets a CPU question.
-  {name = "ai_decide.snowball_dh3qwy", config = all_ai {ai_decide = true, decide_wait = true, decide_levels = true,
+  {name = "ai_decide.snowball_dh3qwy", config = all_ai {ai_decide = true,
                                                 event_log = true}, -- (as in a match: both on)
    frames = 60 * 60 * 4, seconds = 300, run = function()
     t.load_state("TestStates/user-slot3.st")

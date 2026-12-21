@@ -7,7 +7,7 @@ local tests = {}
 local RULES = game.SCENE.MINIGAME_RULES
 
 local function scenario(name,opt)
-  local cfg={ai_decide=true,decide_wait=not opt.observe,decide_levels=true}
+  local cfg={ai_decide=true}
   cfg.ai_provider="Anthropic"
   tests[#tests+1]={name="level_wait."..name,state=opt.round and "mp3/chilly/round_end" or "mp3/boards/chilly",config=cfg,frames=12000,seconds=100,run=function()
     h.all_cpu()
@@ -83,18 +83,6 @@ local function scenario(name,opt)
       end
       for i=0,3 do t.hold(i,0) end
     end
-    if opt.observe then
-      t.wait_until(function() start(test.frame()) drain() return game.scene()==mg end,"unblocked game",1200)
-      answer(levels[1],2)
-      t.wait(5)
-      drain()
-      for _,q in ipairs(levels) do
-        local a=acks[q.id]
-        t.check(a and a.by=="cpu" and a.late,"late fallback recorded")
-        t.eq(game.players[q.player-1].cpuDifficulty,3,"late reply ignored")
-      end
-      return
-    end
     hold(720)
     for i=#levels,1,-1 do
       local q=levels[i]
@@ -134,5 +122,4 @@ scenario("unchanged",{keep=true})
 scenario("spectator",{spectator=true})
 scenario("round",{round=true})
 scenario("skip",{skip=true})
-scenario("observe",{round=true,observe=true})
 return {tests=tests}

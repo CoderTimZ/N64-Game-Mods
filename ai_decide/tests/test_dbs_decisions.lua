@@ -185,11 +185,11 @@ M.tests = {
     t.eq(mem.u32(0x8011A964), 0x0C0469D9, "MB1Ev_SnowmanStart's jal")
     t.eq(mem.u32(0x801192B0), 0x00021400, "MB1Ev_SnowmanRoll's sll")
   end},
-  {name = "dbs_decisions.blowfish", config = all_ai {ai_decide = true, decide_wait = true}, state = "mp3/boards/dbs",
+  {name = "dbs_decisions.blowfish", config = all_ai {ai_decide = true}, state = "mp3/boards/dbs",
    frames = 60 * 60 * 10, seconds = 600, run = blowfish},
-  {name = "dbs_decisions.sushi_hit", config = all_ai {ai_decide = true, decide_wait = true}, state = "mp3/boards/dbs",
+  {name = "dbs_decisions.sushi_hit", config = all_ai {ai_decide = true}, state = "mp3/boards/dbs",
    frames = 60 * 60 * 10, seconds = 600, run = function() sushi(3) end},
-  {name = "dbs_decisions.sushi_miss", config = all_ai {ai_decide = true, decide_wait = true}, state = "mp3/boards/dbs",
+  {name = "dbs_decisions.sushi_miss", config = all_ai {ai_decide = true}, state = "mp3/boards/dbs",
    frames = 60 * 60 * 10, seconds = 600, run = function() sushi(2) end},
 }
 

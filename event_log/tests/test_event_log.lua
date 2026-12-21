@@ -300,7 +300,7 @@ M.tests = {
   -- The same with ai_decide loaded too (its package in the Game Mods folder), holding Toad's menu 2 s before its
   -- answer: one choice line, the question's, the entry answered. (ai_decide's hold re-entered
   -- the choice function each frame; the logger then sent a false line every 2 frames, the label on the first)
-  {name = "event_log.choice_held", config = {event_log = true, ai_decide = true, decide_wait = true, decide_levels = false,
+  {name = "event_log.choice_held", config = {event_log = true, ai_decide = true,
                                              ai_provider = "Anthropic"},
    state = "mp3/chilly/turn1", frames = 60 * 60 * 3, run = function()
     toad_question()

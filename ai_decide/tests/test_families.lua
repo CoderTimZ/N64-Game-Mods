@@ -6,7 +6,7 @@ local json = require "rmg.json"
 local game = require "marioparty3"
 local dice = require "ai_decide.board_dice"
 local tests = {}
-local config = {event_log = true, ai_decide = true, decide_wait = true}
+local config = {event_log = true, ai_decide = true}
 config.ai_provider = "Anthropic"
 
 local function scenario(name, s)
@@ -1285,7 +1285,7 @@ levelTest("policyreview",true,{3,2,3,3})
 -- Capture all four live prompts while MP3 advances the round counter.
 -- The Battle case walks to the space instead and keeps the lander's turn.
 local function levelFacts(name, turn, mg, colors, enabled, doubled)
-  local cfg={double_coin_minigames=enabled,random_bonus=enabled,decide_levels=true}
+  local cfg={double_coin_minigames=enabled,random_bonus=enabled}
   if name=="round29" then cfg.bonus_red="" end
   for k,v in pairs(config) do cfg[k]=v end
   live("policy"..name,{config=cfg,turn=turn,state=mg and "mp3/chilly/round_end" or nil,
@@ -1677,7 +1677,7 @@ seasonal("fullbet",2,{score=true,items={0,1,10},skip=true,space=107,dice=3,coins
 -- Use real practice and scored games. Dorrie fixtures fix accuracy
 -- (not the prize). Other games retain their native CPU outcomes.
 local function aiPractice(name,mixed,mode,gameId)
-  local cfg={decide_levels=mode~="fixed"}
+  local cfg={}
   for k,v in pairs(config) do cfg[k]=v end
   live("aipractice"..name,{config=cfg,space=1,
     choose=function(m,c)
@@ -1686,6 +1686,7 @@ local function aiPractice(name,mixed,mode,gameId)
         return (mode=="different" or gameId==61) and 1 or 0
       end
       if m.kind=="minigame_level" then
+        if mode=="fixed" then return 0 end
         if mode=="nativeEasy" then return m.practice_result and 3 or 0 end
         return m.practice_result and 0 or 2
       end
@@ -1726,7 +1727,7 @@ local function aiPractice(name,mixed,mode,gameId)
           t.check(played<=2,"no second practice")
           t.eq(me.flags & 1,1,"AI plays as CPU")
           t.eq(me.controller,port,"CPU port restored")
-          local expected=played==1 and cfg.decide_levels and 1 or 3
+          local expected=played==1 and mode~="fixed" and 1 or 3
           if mode=="nativeEasy" then expected=played==1 and 3 or 0 end
           t.eq(me.cpuDifficulty,expected,"independent difficulty")
           for i=1,3 do t.eq(game.players[i].flags & 1,mixed and 0 or 1,"spectator") end

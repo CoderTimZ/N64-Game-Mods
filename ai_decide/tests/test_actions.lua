@@ -2,7 +2,7 @@ local t = require "rmg.test"
 local h = require "marioparty3.mp3_test"
 local json = require "rmg.json"
 local game = require "marioparty3"
-local config = {event_log = true, ai_decide = true, decide_wait = true}
+local config = {event_log = true, ai_decide = true}
 config.ai_provider = "Anthropic"
 
 local dice = require "ai_decide.board_dice"

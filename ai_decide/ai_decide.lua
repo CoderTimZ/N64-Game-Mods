@@ -355,7 +355,7 @@ local CHILLY, BOARD, DBS = "chilly", "board", "dbs"
 -- A Phone call can qualify two different players. Neither controls the wheel.
 local function prediction(caller)
   local spinner = mem.s32(0x801094F4)
-  if spinner < 0 or spinner > 3 or not config.decide_wait then return end
+  if spinner < 0 or spinner > 3 then return end
   local player = caller and current_player() or spinner
   if caller and player == spinner then return end
   local human = game.players[player].flags & 1 == 0
@@ -392,7 +392,7 @@ end
 -- the answer moves it there and presses (no jump to a button the CPU happened to wander to first)
 local SUSHI_WANDER = 0x80118214
 function M.on_sushi_wander()
-  if not config.decide_wait or not in_place(DBS, SUSHI_WANDER) then return end
+  if not in_place(DBS, SUSHI_WANDER) then return end
   if not asks_for(current_player()) then return end
   gpr.v0 = (gpr.s0 & 0xFFFFFFFF) + 1 -- (bne s0, v0: taken, back to the next frame without moving)
 end
@@ -514,7 +514,7 @@ local function question_message(q)
   -- Match the roulette's enabled check. Recompute on resends, including after a load.
   local mods = config_of("marioparty3") or {}
   -- Only gameplay options travel with a question. Exclude addresses, names and credentials.
-  local rules = json.object{ai_decide=true, decide_wait=config.decide_wait, decide_levels=config.decide_levels}
+  local rules = json.object{ai_decide=true}
   for _, key in ipairs({
     "extra_spaces","lucky_spaces","lucky_space_ratio","lucky_space_item_chance","reveal_hidden_blocks",
     "reveal_hidden_blocks_on_remaining_turns","reverse_junctions","reverse_junctions_mode","random_bonus",
@@ -884,7 +884,7 @@ function M.on_choice_window()
     q.id, q.auto = "rules", true
     -- Sweet Surprise has drawn and displayed both multipliers by this screen.
     -- Hold the local No until we have a Chomp pick, before the countdown starts.
-    if mg == 70 and game.scene() == game.SCENE.GAME_GUYS_SWEET_SURPRISE and config.decide_wait then
+    if mg == 70 and game.scene() == game.SCENE.GAME_GUYS_SWEET_SURPRISE then
       local times = mem.u16(0x8010CF70)
       if times == 4 or times == 8 or times == 16 or times == 32 or times == 64 then
         local no = q.values[decline_rules(q) + 1] or q.cpu
@@ -898,7 +898,7 @@ function M.on_choice_window()
   end
   -- Choose the side while the preceding dialog can still wait. The double
   -- offer combines continuing and choosing a side in a single decision.
-  if mg == 69 and game.scene() == game.SCENE.GAME_GUYS_MAGIC_BOXES and config.decide_wait
+  if mg == 69 and game.scene() == game.SCENE.GAME_GUYS_MAGIC_BOXES
       and (q.auto or msg == 11270) then
     local round = q.auto and 1 or S.magic_wins + 1
     local entry = q.auto and q.values[decline_rules(q)+1] or 0
@@ -921,7 +921,6 @@ function M.on_choice_window()
   send(question_message(q))
   log.info(string.format("ai_decide: %s %s for %s: %s%s", q.id, q.kind, player_name(player),
                          q.speaker and (q.speaker .. ": ") or "", q.game_text or ("Little Chomp x" .. q.extras[2].times)))
-  if not config.decide_wait then q.answer = -1 end
 end
 
 -- Each frame of the asked menu's choice (see CHOICE_MOVE): no buttons until the answer is in; then the hand is moved to
@@ -1063,11 +1062,6 @@ function M.on_point(pc)
     S.open = q
     send(question_message(q))
     log.info(string.format("ai_decide: %s %s for %s", q.id, q.kind, player_name(q.player)))
-    if not config.decide_wait then
-      send({type = "answered", id = q.id, value = q.cpu, by = "cpu"})
-      S.open = nil
-      return
-    end
   end
   if q.answer ~= nil then
     local value = value_of(q, q.answer)
@@ -1113,11 +1107,6 @@ function M.on_arrow_message()
     S.junction, S.open = j, q
     send(question_message(q))
     log.info(string.format("ai_decide: %s %s for %s", q.id, q.kind, player_name(q.player)))
-    if not config.decide_wait then
-      send({type = "answered", id = q.id, by = "cpu"})
-      S.junction, S.open = nil, nil
-      return
-    end
   end
   local q = S.open
   if q == nil or q.id ~= j.id then S.junction = nil; return end
@@ -1163,7 +1152,6 @@ for k = 0, 5 do ROULETTE_BETS[k + 1] = {value = k, times = 2 << k} end
 -- screen closes. Avoid port 0 for this temporary seat (ai_match).
 local SKIP_EXPLANATIONS = 0x800CD06B
 local function hold_rules_screen(q, playing)
-  if not config.decide_wait then return end
   if S.held ~= nil then S.held.wait[q.id] = true; return end
   local h = {player = q.player, wait = {[q.id] = true}}
   S.held = h
@@ -1263,7 +1251,7 @@ local function has(list, x)
   return false
 end
 function M.on_snowball_start()
-  if not in_place(CHILLY, SNOWBALL_START) or not config.decide_wait then return end
+  if not in_place(CHILLY, SNOWBALL_START) then return end
   local path = mem.u32((gpr.sp & 0xFFFFFFFF) + 0x54)
   local top, side = snowball_stretch(path), snowball_stretch(path + 1)
   for id, a in pairs(S.ahead) do
@@ -1336,7 +1324,7 @@ local actions = {
 }
 function M.on_action(pc)
   local a = actions[pc]
-  if not config.decide_wait or game.scene() ~= a[1] or mem.u32(pc) ~= a[2] then return end
+  if game.scene() ~= a[1] or mem.u32(pc) ~= a[2] then return end
   local i, kind = current_player(), a[3]
   if i < 0 or i > 3 or game.players[i].flags & 1 == 0 or not asks_for(i) then return end
   if kind == "cactus" then
@@ -1389,7 +1377,7 @@ local BLOWFISH_SPACES = {[80] = true, [81] = true, [82] = true, [83] = true, [84
 local BLOWFISH_ARROW = {[0] = 4, 68, 68, 68, 103, 103, 103}
 local BLOWFISH_PICKED, BLOWFISH_CHECK = 0x80119ED0, 0x8011A7F8
 function M.on_blowfish_arrow()
-  if not config.decide_wait or not in_place(DBS, BLOWFISH_PICKED) then return end
+  if not in_place(DBS, BLOWFISH_PICKED) then return end
   for id, a in pairs(S.ahead) do
     if a.use == "blowfish" then S.ahead[id] = nil end
   end
@@ -1540,7 +1528,6 @@ local function restore_levels()
 end
 
 local function ask_levels()
-  if not config.decide_levels then return end
   local n = mem.s8(MINIGAME_INDEX) + MINIGAME_INDEX_BASE
   local playing = players_in(n)
   for i = 0, 3 do
@@ -1652,7 +1639,7 @@ function M.on_item_game_items()
     ask_ahead({kind = "roulette_bet", player = player, cpu = -1, choices = ROULETTE_BETS}, "roulette")
   end
   -- Magic Boxes and Lucky 7 use their own dialogs inside the game.
-  local offer = config.decide_wait and not S.practice
+  local offer = not S.practice
   if not ITEM_GAMES[key] then return end
   local choices = {}
   for k = 0, 4 do

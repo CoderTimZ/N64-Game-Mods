@@ -91,7 +91,7 @@ local superstarsMinigames = {
 return {
   name = "Mario Party 3",
   api = 3,
-  version = 2, -- (what other packages can rely on: see init.lua's header)
+  version = 3, -- (what other packages can rely on: see init.lua's header)
   games = {
     {md5 = "76A8BBC81BC2060EC99C9645867237CC"}, -- Mario Party 3 (U)
     {md5 = "F45CA74E738C2261D7A7303463120DCF"}, -- Mario Party 3 - Shiver Blossom Shore Fix (a PartyPlanner64 board)
@@ -362,6 +362,8 @@ return {
                    "nothing in the game. Needs Connect to Bingo."},
   },
   settings = {
+    {id = "match_server", name = "Match Server", type = "text", default = "ws://127.0.0.1:8770",
+     description = "Automatic Marking and AI Players share this address. Enter the host and port without /log or /decide."},
     {id = "save_state_before_each_player_turn", name = "Save State Every Turn", type = "toggle", default = false,
      description = "A save state at the start of every player's turn: player 1's in slot 1, player 2's in slot 2, " ..
                    "and so on (the selected slot changes with each turn too). In netplay, only the host saves."},
@@ -393,6 +395,6 @@ return {
               "save_state_before_each_player_turn"}},
     {name = "Bingo",
      items = {"connect_to_bingo", "player_info", "bingo_player_names", "rank_players_by_bingo_score",
-              "superstars_minigames"}},
+              "superstars_minigames", "match_server"}},
   },
 }

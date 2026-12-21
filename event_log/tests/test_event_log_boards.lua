@@ -116,7 +116,7 @@ end}
 
 -- Use a Reverse Mushroom and pick a target. The log must identify the caller from this board's overlay.
 local reverse_callers = {"80117860", "801173C8", "80117938", "80117400", "80116E0C", "80118BF0"}
-local menu_config = {event_log = true, ai_decide = true, decide_wait = true}
+local menu_config = {event_log = true, ai_decide = true}
 for _, character in ipairs({"mario", "luigi", "peach", "yoshi", "wario", "dk", "waluigi", "daisy"}) do
   menu_config["ai_" .. character .. "_on"] = true
 end

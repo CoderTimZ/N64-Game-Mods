@@ -42,23 +42,14 @@ character("daisy", "Daisy")
 
 return {
   name = "AI Players",
-  api = 5,
-  version = 4,
+  api = 7,
+  version = 5,
   games = {{name = "MarioParty3"}},
-  requires = {{"marioparty3", version = 1}},
-  servers = {decide = "decide_url"},
+  requires = {{"marioparty3", version = 3}},
+  servers = {decide = "marioparty3/match_server/decide"},
   features = {
     {id = "ai_decide", name = "AI Players", on = false,
-     description = "Use the match server for CPU decisions. Humans always play their own turns. Enable this with Connect to Bingo for human foe requests.",
-     settings = {
-       {id = "decide_url", name = "Match Server", type = "text", default = "ws://127.0.0.1:8770/decide",
-        description = "The match server's WebSocket address for the AI players: its /decide."},
-       {id = "decide_wait", name = "Wait for the AI", type = "toggle", default = true,
-        description = "The game waits for each answer. Off: the CPU decides, and the questions are only sent."},
-       {id = "decide_levels", name = "Ask About Minigame Levels", type = "toggle", default = true,
-        description = "On each minigame's rules screen, each AI player may choose to play it at a lower level " ..
-                      "(never higher)."},
-     }},
+     description = "Use the match server for CPU decisions. Humans always play their own turns. Enable this with Connect to Bingo for human foe requests."},
   },
   settings = {
     {id = "ai_keys", name = "API Keys", type = "group",
@@ -73,7 +64,7 @@ return {
     {id = "ai_defaults", name = "All CPUs", type = "group", settings = players},
   },
   sections = {
-    {name = "AI Players",
+    {name = "Bingo",
      items = {"ai_decide", "ai_defaults", "ai_keys"}},
   },
 }

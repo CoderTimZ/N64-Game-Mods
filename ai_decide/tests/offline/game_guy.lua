@@ -21,7 +21,7 @@ local gpr = {a0 = 0, s0 = window}
 local env = setmetatable({
   require = function(name) return assert(modules[name]) end,
   state = function(s) S = s; return s end, config_of = function() return {} end,
-  config = {ai_provider = "OpenAI", ai_cap = "Large", ai_effort = "Medium", decide_wait = true}, gpr = gpr,
+  config = {ai_provider = "OpenAI", ai_cap = "Large", ai_effort = "Medium"}, gpr = gpr,
   emu = {frame = function() return frame end}, log = {info = function() end},
   mem = {u8 = read, s8 = read, u16 = read, s16 = read, u32 = read, set_u8 = write, set_u16 = write},
   server = {send = function(m) sent[#sent + 1] = m end},
