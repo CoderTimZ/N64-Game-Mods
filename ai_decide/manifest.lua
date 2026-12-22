@@ -64,7 +64,7 @@ return {
     {id = "ai_defaults", name = "All CPUs", type = "group", settings = players},
   },
   sections = {
-    {name = "Bingo",
+    {name = "Bingo", last = true,
      items = {"ai_decide", "ai_defaults", "ai_keys"}},
   },
 }
