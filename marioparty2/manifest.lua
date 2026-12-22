@@ -57,7 +57,7 @@ local itemAndDuelMinigames = {
 
 return {
   name = "Mario Party 2",
-  api = 3,
+  api = 9,
   version = 1, -- (what other packages can rely on: see init.lua's header)
   games = {
     {md5 = "04840612A35ECE222AFDB2DFBF926409"}, -- Mario Party 2 (U)
@@ -190,6 +190,7 @@ return {
      description = "Chance Time picks two different players when two players are the same character (it picks by " ..
                    "character, so it could pick the wrong one, or the same player twice)."},
     {id = "connect_to_bingo", name = "Connect to Bingo",
+     children = {"player_info", "rank_players_by_bingo_score"},
      description = "Connects to a game on Mario Party Bingo (mp.bingo). While connected, the game sends each " ..
                    "player's character, coins, stars, panel color (blue or red, for the minigame teams), " ..
                    "whether they're a computer, and the current turn, so the bingo page can show them. If it " ..
@@ -225,6 +226,6 @@ return {
     {name = "Minigames", items = {"prevent_repeat_minigames", "random_item_and_duel_minigames"}},
     {name = "Quality of Life", items = {"map_scroll_speed", "no_board_black_bars",
                                          "save_state_before_each_player_turn"}},
-    {name = "Bingo", items = {"connect_to_bingo", "player_info", "rank_players_by_bingo_score"}},
+    {name = "Bingo", items = {"connect_to_bingo"}},
   },
 }

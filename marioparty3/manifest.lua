@@ -128,7 +128,7 @@ aiCharacter("daisy", "Daisy")
 
 return {
   name = "Mario Party 3",
-  api = 8,
+  api = 9,
   version = 4, -- (what other packages can rely on: see init.lua's header)
   games = {
     {md5 = "76A8BBC81BC2060EC99C9645867237CC"}, -- Mario Party 3 (U)
@@ -384,6 +384,7 @@ return {
                       "roulette, but it never stops on it. If every minigame of a kind is blocked, all of that " ..
                       "kind are played."}}},
     {id = "connect_to_bingo", name = "Connect to Bingo",
+     children = {"player_info", "bingo_player_names", "rank_players_by_bingo_score", "superstars_minigames"},
      description = "Connects to a game on Mario Party Bingo (mp.bingo). While connected, the game sends each " ..
                    "player's character, coins, stars, panel color (blue or red, for the minigame teams), " ..
                    "whether they're a computer, and the current turn, so the bingo page can show them. If it " ..
@@ -399,8 +400,14 @@ return {
      description = "Shows the players on the bingo site's page, next to the cards, and keeps them up to date: each " ..
                    "player's character, coins, stars, items, panel color and whether they're a computer. Changes " ..
                    "nothing in the game. Needs Connect to Bingo."},
+    {id = "connect_to_ai_server", name = "Connect to Mario Party AI Server",
+     description = "Connects to the server for the features selected below. Only the host connects in netplay.",
+     children = {"event_log", "ai_decide"},
+     settings = {
+       {id = "match_server", name = "Server Address", type = "text", default = "ws://127.0.0.1:8770",
+        description = "Enter the host and port without /log or /decide. Use only a server you trust."}}},
     {id = "event_log", name = "Automatic Marking", on = false,
-     description = "Sends the game's events (coins, stars, items, spaces, dice...) to the Mario Party AI server, which marks the bingo squares they achieve on the players' cards."},
+     description = "Sends the game's events (coins, stars, items, spaces, dice...) to the Mario Party AI server, which marks squares when Connect to Bingo is enabled. Otherwise it only records the game."},
     {id = "ai_decide", name = "AI Players", on = false,
      description = "Use the Mario Party AI server for CPU decisions. Humans always play their own turns. Enable this with Connect to Bingo for human foe requests.",
      settings = {
@@ -417,8 +424,6 @@ return {
      }}, -- Keep API Keys last.
   },
   settings = {
-    {id = "match_server", name = "Mario Party AI Server", type = "text", default = "ws://127.0.0.1:8770",
-     description = "Automatic Marking and AI Players share this address. Enter the host and port without /log or /decide."},
     {id = "save_state_before_each_player_turn", name = "Save State Every Turn", type = "toggle", default = false,
      description = "A save state at the start of every player's turn: player 1's in slot 1, player 2's in slot 2, " ..
                    "and so on (the selected slot changes with each turn too). In netplay, only the host saves."},
@@ -449,7 +454,6 @@ return {
               "final_results_do_not_proceed", "auto_start_next_board", "unlock_everything",
               "save_state_before_each_player_turn"}},
     {name = "Bingo",
-     items = {"connect_to_bingo", "player_info", "bingo_player_names", "rank_players_by_bingo_score",
-              "superstars_minigames", "match_server", "event_log", "ai_decide"}},
+     items = {"connect_to_bingo", "connect_to_ai_server"}},
   },
 }

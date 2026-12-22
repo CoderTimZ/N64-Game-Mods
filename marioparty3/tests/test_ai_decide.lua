@@ -348,6 +348,16 @@ M.tests = {
   mixed_item("mixed_swipe", game.SCENE.SWING_N_SWIPE, "item_game", true),
   mixed_item("mixed_target", game.SCENE.HEY_BATTER_BATTER, "item_game", false),
   mixed_item("mixed_level", game.SCENE.BOBBING_BOW_LOONS, "minigame_level", true),
+  {name = "ai_decide.connections_off", state = "mp3/chilly/turn1", frames = 60,
+   config = {connect_to_ai_server = false, event_log = true, ai_decide = true,
+             connect_to_bingo = false, player_info = true, rank_players_by_bingo_score = true,
+             bingo_player_names = true, superstars_minigames = true},
+   run = function()
+     for _, id in ipairs({"event_log", "ai_decide", "player_info", "rank_players_by_bingo_score",
+                          "bingo_player_names", "superstars_minigames"}) do
+       t.eq(config[id], false, id .. " requires its connection")
+     end
+   end},
   briefing_test("superstars", true, true, room, true),
   briefing_test("mp3", false, true, room, false),
   briefing_test("disconnected", true, false, room, false),

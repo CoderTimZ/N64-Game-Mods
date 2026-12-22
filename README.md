@@ -54,7 +54,7 @@ RMG keeps the settings in `mupen64plus.cfg`, in a section for each package named
 
 ## Mario Party AI Server
 
-[AI Players and Automatic Marking](docs/mario-party-3.md#ai-players-and-automatic-marking) are optional features in the Mario Party 3 package. Set **Mario Party AI Server** on the Bingo tab once for both features.
+[AI Players and Automatic Marking](docs/mario-party-3.md#ai-players-and-automatic-marking) are optional features in the Mario Party 3 package. On the Bingo tab, enable **Connect to Mario Party AI Server** and enter the **Server Address** once for both features.
 
 ## Netplay
 
