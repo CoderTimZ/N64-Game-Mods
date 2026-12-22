@@ -4,7 +4,7 @@ local t = require "rmg.test"
 local h = require "marioparty3.mp3_test"
 local json = require "rmg.json"
 local game = require "marioparty3"
-local dice = require "ai_decide.board_dice"
+local dice = require "marioparty3.board_dice"
 local tests = {}
 local config = {event_log = true, ai_decide = true}
 config.ai_provider = "Anthropic"
@@ -86,7 +86,7 @@ local function scenario(name, s)
           elseif s.spins and m.kind=="bowser_guess" then
             t.eq(table.concat(m.wheel,","),table.concat(wheel,","),"displayed wheel")
             t.check(#wheel>0,"prediction after options")
-            local ai = state_of("ai_decide.ai_decide")
+            local ai = state_of("marioparty3.ai_decide")
             t.check(ai.open.facts.wheel ~= ai.wheel_options,"rollback needs a separate wheel for the pending question")
             t.eq(m.broke,s.coins==0,"gift vs spin")
             spins[#spins+1]=m.player
@@ -132,7 +132,7 @@ local function scenario(name, s)
         if not hold and game.scene()==game.SCENE.BOWSER_EVENT then
           me.flags=me.flags & ~1
         elseif hold and not replied then
-          local open=state_of("ai_decide.ai_decide").open
+          local open=state_of("marioparty3.ai_decide").open
           t.check(open and open.id==hold.id,"roulette held for caller")
           if s.caller=="buttons" then t.hold(me.controller,test.frame()%2==0 and (t.PAD.Z | t.PAD.A) or 0) end
           if test.frame()-hold.start>=180 then

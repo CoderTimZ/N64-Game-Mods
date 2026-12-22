@@ -52,9 +52,9 @@ and set their settings there. Restart the game for changes to take effect.
 RMG keeps the settings in `mupen64plus.cfg`, in a section for each package named `Game Mods - <package name>`, such as
 `[Game Mods - Mario Golf]`. The ids in that section are the feature and setting ids on each game's page.
 
-## Mario Party 3 match server
+## Mario Party AI Server
 
-[AI Players and Automatic Marking](docs/mario-party-3.md#ai-players-and-automatic-marking) run alongside the other Mario Party 3 mods. Both are optional and require a running match server.
+[AI Players and Automatic Marking](docs/mario-party-3.md#ai-players-and-automatic-marking) are optional features in the Mario Party 3 package. Set **Mario Party AI Server** on the Bingo tab once for both features.
 
 ## Netplay
 

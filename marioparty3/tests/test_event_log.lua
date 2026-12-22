@@ -297,7 +297,7 @@ M.tests = {
     t.check(choice.choice >= 0 and choice.choice <= 2, "one of Toad's 3 choices")
   end},
 
-  -- The same with ai_decide loaded too (its package in the Game Mods folder), holding Toad's menu 2 s before its
+  -- The same with AI Players enabled, holding Toad's menu 2 s before its
   -- answer: one choice line, the question's, the entry answered. (ai_decide's hold re-entered
   -- the choice function each frame; the logger then sent a false line every 2 frames, the label on the first)
   {name = "event_log.choice_held", config = {event_log = true, ai_decide = true,
@@ -322,7 +322,7 @@ M.tests = {
         end
       end
       return q ~= nil
-    end, "ai_decide's question (is its package loaded?)", 60 * 60)
+    end, "AI question", 60 * 60)
     t.wait(120)
     local choice = #q.choices - 1
     test.message(json.encode(json.object {type = "answer", id = q.id, choice = choice}), "decide")
@@ -364,15 +364,15 @@ M.tests = {
     t.wait(120)
     drain()
     local file = "TestStates/event_log-load.st"
-    local low = state_of("event_log").n
+    local low = state_of("marioparty3.event_log").n
     t.check(test.save_state(file, false), "saving a state")
     t.check(t.wait_for(function() return test.exists(file) end, 60), "the state saved")
-    local high = state_of("event_log").n -- (the state was saved somewhere between)
+    local high = state_of("marioparty3.event_log").n -- (the state was saved somewhere between)
     t.wait(300) -- (the game goes on: lines the load undoes)
     drain()
     local before = #lines
     hellos = 0 -- (the test's own start was a load too)
-    t.check(state_of("event_log").n > high, "lines after the save")
+    t.check(state_of("marioparty3.event_log").n > high, "lines after the save")
     t.load_state(file)
     t.wait(2)
     drain()
@@ -380,7 +380,7 @@ M.tests = {
     t.check(first ~= nil and first.full and first.load ~= nil, "the first line after the load is a full load line")
     t.note("saved between lines ", low, " and ", high, "; the load line says ", first.load.n)
     t.check(first.load.n ~= nil and first.load.n >= low and first.load.n <= high, "the load line's count")
-    t.check(state_of("event_log").n > first.load.n, "counting on from the saved count")
+    t.check(state_of("marioparty3.event_log").n > first.load.n, "counting on from the saved count")
     t.check(hellos == 1, "a hello after the load (the server hears the state's game)")
   end},
 
@@ -409,7 +409,7 @@ M.tests = {
     t.check(h[1].id == nil, "no id yet")
     test.message('{"type": "game", "id": "g7"}', "log")
     t.wait(2)
-    t.check(state_of("event_log").game_id == "g7", "the id kept in the state")
+    t.check(state_of("marioparty3.event_log").game_id == "g7", "the id kept in the state")
     test.message('{"type": "hello"}', "log")
     t.wait(2)
     h = hellos()

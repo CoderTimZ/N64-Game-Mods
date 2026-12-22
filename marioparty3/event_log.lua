@@ -230,7 +230,7 @@ local function fields()
   for k = 0, 4 do ig[#ig + 1] = d.itemMinigameItems[k] end
   f.ig = table.concat(ig, ",")
   if scene == game.SCENE.CHANCE_TIME then
-    f.chance_swap = (config_of("marioparty3") or {}).chance_swap_instead_of_transfer == true
+    f.chance_swap = config.chance_swap_instead_of_transfer == true
     f.chance = string.format("%d,%d,%d", d.chanceCharacter1, d.chanceCharacter2, d.chancePrize)
   end
   if scene == game.SCENE.BOWSER_EVENT then f.bowser = d.bowserEventType end
@@ -638,9 +638,8 @@ end
 -- server knows which room to mark without anyone telling it. (The address lets whoever has it mark: the server never
 -- writes it down.)
 local function hello()
-  local c = config_of("marioparty3") or {}
   local m = {type = "hello", package = "event_log", game = "mp3"}
-  if c.connect_to_bingo == true and (c.bingo_url or "") ~= "" then m.bingo = c.bingo_url end
+  if config.connect_to_bingo and config.bingo_url ~= "" then m.bingo = config.bingo_url end
   if S.game_id ~= "" then m.id = S.game_id end
   server.send(json.encode(json.object(m)), "log")
 end

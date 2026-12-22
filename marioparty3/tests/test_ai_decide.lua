@@ -118,7 +118,7 @@ local function play_board(until_turn)
       t.note(q.id, ": minigame ", tostring(m.name), " (", tostring(m.type), "), turn ", q.turn,
              ", double ", tostring(m.double))
       t.check(m.name ~= nil and m.type ~= nil, q.id .. ": the minigame named")
-      local mods = config_of("marioparty3") or {}
+      local mods = config
       if m.type == "1 vs 3" or m.type == "2 vs 2" or m.type == "4-player" then
         t.eq(q.turn, game.data.currentTurn - 1, q.id .. ": completed round")
         t.eq(m.double, mods.double_coin_minigames == true and q.turn % 5 == 0, q.id .. ": multiplier")
@@ -359,7 +359,7 @@ M.tests = {
   {name = "ai_decide.game_id", config = all_ai {ai_decide = true, event_log = true},
    state = "mp3/chilly/turn1", frames = 60 * 60, run = function()
     boards = {}
-    local log = state_of("event_log.event_log")
+    local log = state_of("marioparty3.event_log")
     t.check(log ~= nil, "event_log's state")
     log.game_id = "test-game-1"
     local function stamped(id)
@@ -1114,7 +1114,7 @@ M.tests = {
     if person then game.players[3].flags = game.players[3].flags & ~1 end
     local roll, mode = ((arg == nil or arg == "") and "8:mixed" or arg):match("^(%d+):(%a+)")
     roll = tonumber(roll)
-    require("ai_decide.board_dice").roll(2, roll)
+    require("marioparty3.board_dice").roll(2, roll)
     -- A ride can put Daisy back on the Snowman route during the same turn.
     -- Check each ball against its own questions, including both stretches.
     local seen, ball, roll_at, shots, next_game = {}, nil, nil, 0, false

@@ -93,33 +93,43 @@ M.tests[#M.tests + 1] = {name = "event_log_boards.hyper_hydrants", config = {eve
  state = "mp3/chilly/round_end", run = function()
   h.all_cpu()
   local function check_hooks(scene, active)
-    for _, module in ipairs({"event_log", "ai_decide.ai_decide"}) do
+    for _, module in ipairs({"marioparty3.event_log", "marioparty3.ai_decide"}) do
       local s = state_of(module)
       t.eq(s.overlay_scene, scene, module .. " follows the scene")
       t.eq(#s.overlay_hooks > 0, active, module .. " only hooks its own overlays")
     end
   end
   check_hooks(SCENE.CHILLY_WATERS_BOARD, true)
-  t.eq(#state_of("event_log").choice_hooks, 2, "Chilly Waters menu hooks after a vanilla state load")
+  t.eq(#state_of("marioparty3.event_log").choice_hooks, 2, "Chilly Waters menu hooks after a vanilla state load")
   h.set_colors({1, 1, 2, 2})
   h.force_minigame(SCENE.HYPER_HYDRANTS)
-  h.start_minigame(SCENE.HYPER_HYDRANTS)
+  -- The rules screen waits for the four CPU difficulty decisions.
+  local answers = {}
+  t.wait_until(function()
+    for _, text in ipairs(test.sent("decide")) do
+      local m = json.decode(text)
+      if m.type == "question" and not answers[m.player] then
+        t.eq(m.kind, "minigame_level", "rules screen question")
+        answers[m.player] = true
+        test.message(json.encode(json.object{type = "answer", id = m.id, choice = 0}), "decide")
+      end
+    end
+    return game.scene() == SCENE.HYPER_HYDRANTS
+  end, "Hyper Hydrants", 2400)
+  for player = 1, 4 do t.check(answers[player], "difficulty requested for P" .. player) end
   local reached = false
   t.once(0x8010B4C4, function() reached = true end)
   t.wait_until(function() return reached end, "the opening animation", 600)
   check_hooks(SCENE.HYPER_HYDRANTS, false)
-  t.eq(#state_of("event_log").choice_hooks, 0, "no board menu hooks in the animation")
+  t.eq(#state_of("marioparty3.event_log").choice_hooks, 0, "no board menu hooks in the animation")
   t.load("mp3/chilly/round_end")
   check_hooks(SCENE.CHILLY_WATERS_BOARD, true)
-  t.eq(#state_of("event_log").choice_hooks, 2, "Chilly Waters menu hooks after returning to the board")
+  t.eq(#state_of("marioparty3.event_log").choice_hooks, 2, "Chilly Waters menu hooks after returning to the board")
 end}
 
 -- Use a Reverse Mushroom and pick a target. The log must identify the caller from this board's overlay.
 local reverse_callers = {"80117860", "801173C8", "80117938", "80117400", "80116E0C", "80118BF0"}
 local menu_config = {event_log = true, ai_decide = true}
-for _, character in ipairs({"mario", "luigi", "peach", "yoshi", "wario", "dk", "waluigi", "daisy"}) do
-  menu_config["ai_" .. character .. "_on"] = true
-end
 for i, name in ipairs(NAMES) do
   M.tests[#M.tests + 1] = {name = "event_log_boards.reverse_" .. name, config = menu_config,
    state = "mp3/boards/" .. name, run = function()

@@ -400,7 +400,7 @@ end
 -- The game this is, as event_log knows it (the match server's id for it, which save states keep), or nil (not yet, or
 -- no event_log): every message says it, so the server takes it to that game's decisions, with or without a bingo room
 local function game_id()
-  local ok, st = pcall(state_of, "event_log.event_log")
+  local ok, st = pcall(state_of, "marioparty3.event_log")
   local id = ok and type(st) == "table" and st.game_id or ""
   return id ~= "" and id or nil
 end
@@ -512,7 +512,7 @@ local function question_message(q)
     if q==S.foe_window then m.type,m.ai="foe-window",nil end
   end
   -- Match the roulette's enabled check. Recompute on resends, including after a load.
-  local mods = config_of("marioparty3") or {}
+  local mods = config
   -- Only gameplay options travel with a question. Exclude addresses, names and credentials.
   local rules = json.object{ai_decide=true}
   for _, key in ipairs({
@@ -1431,7 +1431,7 @@ local TYPE_LABELS = {[0] = "1 vs 3", "2 vs 2", "4-player", "Battle", "Duel", "It
 
 -- A battle's shares of the pot by place, in percent (marioparty3's Battle Coin Distribution, or the game's own)
 local function battle_shares()
-  local c = config_of("marioparty3") or {}
+  local c = config
   local shares = {70, 30, 0, 0}
   if c.battle_coin_distribution == true then
     for k, key in ipairs({"1st", "2nd", "3rd", "4th"}) do
@@ -1450,7 +1450,7 @@ local function minigame_facts(n)
              type = TYPE_LABELS[type] or "?"}
   -- Random Bonus Stars draws only from named categories. With fewer
   -- than three, the mod leaves the game's normal categories in place.
-  local mods = config_of("marioparty3") or {}
+  local mods = config
   f.bonus_pool = false
   if mods.random_bonus == true then
     local pool = {}
@@ -1811,9 +1811,8 @@ function M.message(text)
   if m.type == "hello" then
     S.human_bowser = m.human_bowser == true
     -- (the package's own hello first: the bingo room's address, for the match server to know whose game this is)
-    local c = config_of("marioparty3") or {}
     local h = {type = "hello", package = "ai_decide"}
-    if c.connect_to_bingo == true and (c.bingo_url or "") ~= "" then h.bingo = c.bingo_url end
+    if config.connect_to_bingo and config.bingo_url ~= "" then h.bingo = config.bingo_url end
     -- (the AI players' API keys: the match server keeps them in memory, never in its files)
     -- (no next() in the Game Mods sandbox: count them)
     local keys, any = {}, false

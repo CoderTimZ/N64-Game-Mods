@@ -5,7 +5,7 @@ local game = require "marioparty3"
 local config = {event_log = true, ai_decide = true}
 config.ai_provider = "Anthropic"
 
-local dice = require "ai_decide.board_dice"
+local dice = require "marioparty3.board_dice"
 local tests = {}
 local function scenario(board, space, kind, pick, pc, check)
   tests[#tests+1] = {name = "actions." .. kind .. "_" .. pick, config = config,

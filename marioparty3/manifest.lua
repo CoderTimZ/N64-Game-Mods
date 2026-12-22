@@ -88,10 +88,48 @@ local superstarsMinigames = {
   {name = "Duel", options = {"Mass Meteor", "Motor Rooter", "Spin Doctor", "Ticktock Hop", "Vine with Me"}},
 }
 
+-- Use the same fields for global settings and optional character overrides.
+local services = {"ChatGPT", "OpenAI", "Anthropic"}
+local function aiSettings(id, override)
+  local provider = id .. "_provider"
+  return {
+    {id = provider, name = "Service", type = "choice",
+     options = override and {"Global", "ChatGPT", "OpenAI", "Anthropic", "CPU"} or {"ChatGPT", "OpenAI", "Anthropic", "CPU"},
+     labels = override and {"Use Global Settings", "ChatGPT Account", "OpenAI API", "Anthropic API", "Built-In CPU"}
+                       or {"ChatGPT Account", "OpenAI API", "Anthropic API", "Built-In CPU"},
+     default = override and "Global" or "ChatGPT",
+     description = "ChatGPT Account uses the server's signed-in account for personal play. API services use paid API keys. Built-In CPU lets the game decide."},
+    {id = id .. "_cap", name = "Model", type = "choice", show_if = provider, show_values = services,
+     options = {"Large", "Medium", "Small"}, default = "Large",
+     labels = {"GPT-6.3 Astra", "GPT-6.2 Sol", "GPT-6 Luna"}, labels_by = provider,
+     variants = {{value = "Anthropic", labels = {"Claude Opus 5.5", "Claude Sonnet 5.5", "Claude Haiku 5.5"}}},
+     description = "Timed decisions and minigame levels may use smaller models."},
+    {id = id .. "_effort", name = "Effort", type = "choice", show_if = provider, show_values = services,
+     options = {"Extra high", "High", "Medium", "Low"}, default = "Medium",
+     labels = {"Extra High", "High", "Medium (Default)", "Low"},
+     description = "Timed decisions and minigame reviews never exceed this reasoning effort."},
+  }
+end
+
+local players = aiSettings("ai", false)
+players[#players+1] = {id = "ai_customize", name = "Customize by Character", type = "toggle", default = false,
+  description = "Override the global settings for individual CPU characters. Turning this off preserves your overrides."}
+local function aiCharacter(id, name)
+  players[#players+1] = {name = name, type = "group", show_if = "ai_customize", settings = aiSettings("ai_" .. id, true)}
+end
+aiCharacter("mario", "Mario")
+aiCharacter("luigi", "Luigi")
+aiCharacter("peach", "Peach")
+aiCharacter("yoshi", "Yoshi")
+aiCharacter("wario", "Wario")
+aiCharacter("dk", "DK")
+aiCharacter("waluigi", "Waluigi")
+aiCharacter("daisy", "Daisy")
+
 return {
   name = "Mario Party 3",
-  api = 3,
-  version = 3, -- (what other packages can rely on: see init.lua's header)
+  api = 8,
+  version = 4, -- (what other packages can rely on: see init.lua's header)
   games = {
     {md5 = "76A8BBC81BC2060EC99C9645867237CC"}, -- Mario Party 3 (U)
     {md5 = "F45CA74E738C2261D7A7303463120DCF"}, -- Mario Party 3 - Shiver Blossom Shore Fix (a PartyPlanner64 board)
@@ -99,6 +137,7 @@ return {
   },
   requires = {{"mp_lib", version = 2}},
   server = "bingo_url",
+  servers = {log = "event_log/match_server", decide = "ai_decide/match_server"},
   features = {
     {id = "configured_characters", name = "Set Characters",
      description = "Players with a character set here always play as that character: the game can't change it. " ..
@@ -354,15 +393,31 @@ return {
                    "and only the host connects, for everyone: what the site sends reaches every player's game " ..
                    "at the same point.",
      settings = {
-       {id = "bingo_url", name = "Address", type = "text", default = "",
+       {id = "bingo_url", name = "Bingo Game URL", type = "text", default = "",
         description = "The bingo game's address, as the site shows it."}}},
     {id = "player_info", on = true, name = "Players on the Bingo Page",
      description = "Shows the players on the bingo site's page, next to the cards, and keeps them up to date: each " ..
                    "player's character, coins, stars, items, panel color and whether they're a computer. Changes " ..
                    "nothing in the game. Needs Connect to Bingo."},
+    {id = "event_log", name = "Automatic Marking", on = false,
+     description = "Sends the game's events (coins, stars, items, spaces, dice...) to the Mario Party AI server, which marks the bingo squares they achieve on the players' cards."},
+    {id = "ai_decide", name = "AI Players", on = false,
+     description = "Use the Mario Party AI server for CPU decisions. Humans always play their own turns. Enable this with Connect to Bingo for human foe requests.",
+     settings = {
+       {id = "ai_defaults", name = "All CPUs", type = "group", settings = players},
+       {id = "ai_keys", name = "API Keys", type = "group",
+        description = "Only the host connects in netplay. Keys stay out of the shared settings and go to the " ..
+                      "Mario Party AI server, which keeps them in memory. Leave blank to use the server's own credentials.",
+        settings = {
+          {id = "openai_key", name = "OpenAI API", type = "text", default = "", host = false, sensitive = true,
+           description = "An OpenAI API key (platform.openai.com), for OpenAI API players only."},
+          {id = "anthropic_key", name = "Anthropic API", type = "text", default = "", host = false, sensitive = true,
+           description = "An Anthropic API key (console.anthropic.com), for the characters on Anthropic."},
+        }},
+     }}, -- Keep API Keys last.
   },
   settings = {
-    {id = "match_server", name = "Match Server", type = "text", default = "ws://127.0.0.1:8770",
+    {id = "match_server", name = "Mario Party AI Server", type = "text", default = "ws://127.0.0.1:8770",
      description = "Automatic Marking and AI Players share this address. Enter the host and port without /log or /decide."},
     {id = "save_state_before_each_player_turn", name = "Save State Every Turn", type = "toggle", default = false,
      description = "A save state at the start of every player's turn: player 1's in slot 1, player 2's in slot 2, " ..
@@ -395,6 +450,6 @@ return {
               "save_state_before_each_player_turn"}},
     {name = "Bingo",
      items = {"connect_to_bingo", "player_info", "bingo_player_names", "rank_players_by_bingo_score",
-              "superstars_minigames", "match_server"}},
+              "superstars_minigames", "match_server", "event_log", "ai_decide"}},
   },
 }

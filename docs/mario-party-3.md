@@ -756,13 +756,13 @@ other faces. This option works with or without [Sharper Board Maps](#sharper-boa
 
 ## AI Players and Automatic Marking
 
-These two packages are off by default. Use RMG with Game Mods API 7 or later. Start the Mario Party AI match server before enabling either feature. The default server runs on the same machine as RMG. In netplay only the host connects to the match server.
+These two features are off by default. Use RMG with Game Mods API 8 or later. Start the Mario Party AI match server before enabling either feature. The default server runs on the same machine as RMG. In netplay only the host connects to the match server.
 
-On the Bingo tab, set **Match Server** once (default `ws://127.0.0.1:8770`). Use the server's host and port for LAN games.
+On the Bingo tab, set **Mario Party AI Server** once (default `ws://127.0.0.1:8770`). Use the server's host and port for LAN games.
 
 - **AI Players** connects to `/decide`. Choose a service, model and effort for all CPUs or customize individual characters. Untimed decisions wait for answers, including minigame difficulty. Timed decisions keep the game's deadline.
 - **Automatic Marking** sends gameplay events to `/log`. Set the room address in Connect to Bingo for automatic marks. Without a room the match server only records the game.
 
 Leave API Keys blank to use credentials configured on the server. RMG masks keys in the dialog and excludes both fields from shared netplay settings. Keys entered here are saved in RMG's settings file and sent to the chosen match server. Use a server you trust.
 
-When upgrading from standalone copies, remove the old `UserGameMods/ai_decide` and `UserGameMods/event_log` packages. The package IDs and existing saved settings carry over.
+When upgrading from standalone copies, remove the old `UserGameMods/ai_decide` and `UserGameMods/event_log` packages. Enable the features and reselect your AI settings in Mario Party 3. The shared server address stays in place.

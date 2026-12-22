@@ -15,6 +15,7 @@
 --   add_player_items, override_items
 --   The version and the board: is_us(), scene(), is_party_board_scene(...), custom_board(...), remaining_turns()
 --   Spaces: SPACE, space(i), is_solid(type)
+--   v4: Automatic Marking (event_log) and AI Players (ai_decide) are part of this package.
 --   v2: marioparty3.mp3_extra_spaces.register_type(def) and type_id(name). See docs/mario-party-3.md.
 --   Items: ITEM, ITEM_KEYS, is_rare(item), is_common(item)
 --   Minigames: MINIGAME_TYPE, MINIGAME_TYPE_NAMES, MINIGAMES, MINIGAME, MINIGAME_KEYS, MINIGAME_NAMED,
