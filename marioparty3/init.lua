@@ -185,6 +185,7 @@ end
 -- --- Players ---
 
 local PlayerData = struct {
+  minigameGroup   = {0x00, "u8"}, -- GwPlayer.group (Game Guy plays with the first member of group 0)
   cpuDifficulty   = {0x01, "u8"},  -- (CPU_DIFFICULTY)
   controller      = {0x02, "u8"},
   character       = {0x03, "s8"},
@@ -226,6 +227,15 @@ M.PLAYERS = 0x800D1108
 M.players = array(PlayerData, 4, M.PLAYERS)
 M.panels = array(PlayerPanel, 4, 0x801057E0)
 
+-- All four Game Guy overlays scan GwPlayer.group for the first zero in
+-- seat order (US ROM 2FC6FC, 301384, 30D1A8, 30FC20). The turn owner
+-- stays the Charm user. Groups are assigned before the rules screen.
+function M.game_guy_player()
+  for i = 0, 3 do
+    if M.players[i].minigameGroup == 0 then return i end
+  end
+end
+
 M.last_character = mp.CHARACTER.DAISY
 
 -- The game's random byte routine's return (its jr ra; the delay slot's andi v0, v0, 0xFF keeps v0 a byte)
@@ -256,6 +266,7 @@ M.data = globals {
   spaces                     = {0x80105214, "u32"}, -- (Space*)
   numberOfRolls              = {0x8010570E, "u8"},
   battlePityCoins            = {0x80108F70, "u32"}, -- A battle's leftover coins
+  bowserPlayer               = {0x800CD0B2, "s16"}, -- GwSystem.playerIndexVisitingBowser, only in Bowser's scene
   bowserEventType            = {0x80109568, "s32"},
   mpiqNoJump                 = {0x8010C9E8, "u32", 4},
   itemMinigameItems          = {0x800A11D0, "s16", 5},

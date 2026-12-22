@@ -203,8 +203,12 @@ local function board_code(b)
   return code
 end
 
-local function current_player() return game.data.currentPlayerIndex end
--- A player's (0..3) character's settings key: "mario", "luigi"... (nil for none)
+-- Off-turn events must resolve the participant before checking AI settings.
+local function turn_player() return game.data.currentPlayerIndex end
+local function game_guy_bet(player)
+  local p = game.players[player]
+  if p.coins == 0 and (p.gameCoinsExtra or 0) > 0 then return p.gameCoinsExtra end
+end
 local function character_key(i)
   local c = mp.CHARACTER_KEYS[game.players[i].character]
   return c and c ~= "UNDEFINED" and c:lower() or nil
@@ -263,7 +267,7 @@ end
 local function ask_duel_wager()
   local max = gpr.s2
   if max < 1 then return nil end
-  return {kind = "duel_wager", player = current_player(), min = 1, max = max, cpu = gpr.s3}
+  return {kind = "duel_wager", player = turn_player(), min = 1, max = max, cpu = gpr.s3}
 end
 
 -- Whether a held item can be used now (the CPU's own rules for the items whose use can be refused)
@@ -286,7 +290,7 @@ end
 
 local function ask_item_use()
   if mem.u16(USED_ITEM) & 1 ~= 0 then return nil end
-  local player = current_player()
+  local player = turn_player()
   local choices = {{value = -1}} -- (no item: roll)
   for k = 0, 2 do
     local item = game.players[player].items[k]
@@ -331,7 +335,7 @@ local SUSHI_COLORS = {[0] = "Green", "White", "Red", "Blue"}
 -- held: a person has no time limit at the buttons either. The choices: the buttons not yet pressed
 local function ask_sushi_button()
   if gpr.s0 & 0xFFFFFFFF ~= 0 then return nil end
-  local player = current_player()
+  local player = turn_player()
   local pressed = mem.u16(SUSHI_BUTTONS)
   local choices = {}
   for k = 0, 3 do
@@ -354,9 +358,9 @@ local CHILLY, BOARD, DBS = "chilly", "board", "dbs"
 -- Bowser's process after the wheel is drawn, before greeting the spinner.
 -- A Phone call can qualify two different players. Neither controls the wheel.
 local function prediction(caller)
-  local spinner = mem.s32(0x801094F4)
+  local spinner = game.data.bowserPlayer
   if spinner < 0 or spinner > 3 then return end
-  local player = caller and current_player() or spinner
+  local player = caller and turn_player() or spinner
   if caller and player == spinner then return end
   local human = game.players[player].flags & 1 == 0
   if human and (not caller or game.players[spinner].flags & 1 == 0 or not S.human_bowser) then return end
@@ -393,7 +397,7 @@ end
 local SUSHI_WANDER = 0x80118214
 function M.on_sushi_wander()
   if not in_place(DBS, SUSHI_WANDER) then return end
-  if not asks_for(current_player()) then return end
+  if not asks_for(turn_player()) then return end
   gpr.v0 = (gpr.s0 & 0xFFFFFFFF) + 1 -- (bne s0, v0: taken, back to the next frame without moving)
 end
 
@@ -806,7 +810,15 @@ function M.on_choice_window()
   if human and not in_place(BOARD) then return end
   local n = mem.s8(w + 0x30)
   if n <= 0 then return end
-  local player = current_player()
+  local mg = mem.s8(MINIGAME_INDEX) + MINIGAME_INDEX_BASE
+  local player = turn_player()
+  -- The minigame index can linger on the board. Only its own overlay
+  -- may override ownership of a menu, before we touch any queued input.
+  local gamble = mg >= 67 and mg <= 70 and game.scene() == game.SCENE[game.MINIGAME_KEYS[mg]]
+  if gamble then
+    player = game.game_guy_player()
+    if not player or game.players[player].flags & 1 == 0 then return end
+  end
   local text = S.text
   local question, entries = "", {}
   if text ~= nil then question, entries = parse_choices(with_inserts(text.text, w, win)) end
@@ -854,12 +866,10 @@ function M.on_choice_window()
   end
   if in_place(BOARD) then q.facts.steps_left = mem.s32(MB_WALK_NUM) end
   set_choices(q, choices)
-  -- (in Game Guy's games (minigames 67-70) his bet has already taken all the player's coins, so the coins they're
-  -- shown read 0: the question says what was bet. gameCoinsExtra: the bet, seen in the LKKXCF game's log: 68, then 0
-  -- coins, at the Magic Boxes P4 played)
-  local mg = mem.s8(MINIGAME_INDEX) + MINIGAME_INDEX_BASE
-  local me = game.players[player]
-  if mg >= 67 and mg <= 70 then q.facts.game_guy_game = game.MINIGAME_KEYS[mg] end
+  if gamble then
+    q.facts.game_guy_game = game.MINIGAME_KEYS[mg]
+    q.facts.game_guy_bet = game_guy_bet(player)
+  end
   -- (Lucky 7's "hit the Dice Block again?": where the player and Game Guy stand on the 7-step stair (0x8010D776, the
   -- player's step: seen at the prompt before beating him, step 3 below his 6, where stopping lost the bet))
   if mg == 68 and game.scene() == game.SCENE.GAME_GUYS_LUCKY_7 then
@@ -876,11 +886,8 @@ function M.on_choice_window()
     S.magic_wins = (S.magic_wins or 0) + 1
     q.facts.rounds_won = S.magic_wins
   end
-  if mg >= 67 and mg <= 70 and me.coins == 0 and (me.gameCoinsExtra or 0) > 0 then
-    q.facts.game_guy_bet = me.gameCoinsExtra
-  end
   local wait = presses[1] and presses[1].frames or 10
-  if rules_menu(mg, msg, question) then
+  if gamble and rules_menu(mg, msg, question) then
     q.id, q.auto = "rules", true
     -- Sweet Surprise has drawn and displayed both multipliers by this screen.
     -- Hold the local No until we have a Chomp pick, before the countdown starts.
@@ -889,7 +896,7 @@ function M.on_choice_window()
       if times == 4 or times == 8 or times == 16 or times == 32 or times == 64 then
         local no = q.values[decline_rules(q) + 1] or q.cpu
         q = {kind = "sweet_surprise", player = player, pc = CHOICE_GET, sent = emu.frame(),
-             tutorial_no = no, cpu = mem.u16(0x8010CF6A)}
+             tutorial_no = no, cpu = mem.u16(0x8010CF6A), facts = {game_guy_bet = game_guy_bet(player)}}
         set_choices(q, {{value = 0, times = 2}, {value = 1, times = times}})
       else
         log.warn("ai_decide: unknown Little Chomp payout, leaving the bet to the CPU")
@@ -905,7 +912,7 @@ function M.on_choice_window()
     local options = {{value=entry,label="Left"},{value=entry,label="Right"}}
     if not q.auto then options[3]={value=1,label="Stop"} end
     q = {kind="magic_box",player=player,pc=CHOICE_GET,sent=emu.frame(),cpu=q.cpu,
-         facts={box_round=round},game_text="Magic Boxes round "..round}
+         facts={box_round=round,game_guy_bet=game_guy_bet(player)},game_text="Magic Boxes round "..round}
     set_choices(q,options)
   end
   if not q.auto then
@@ -1325,7 +1332,7 @@ local actions = {
 function M.on_action(pc)
   local a = actions[pc]
   if game.scene() ~= a[1] or mem.u32(pc) ~= a[2] then return end
-  local i, kind = current_player(), a[3]
+  local i, kind = turn_player(), a[3]
   if i < 0 or i > 3 or game.players[i].flags & 1 == 0 or not asks_for(i) then return end
   if kind == "cactus" then
     if S.cactus ~= nil then
@@ -1407,9 +1414,9 @@ end
 local function players_in(n)
   local T, type = game.MINIGAME_TYPE, game.minigame_type(n)
   if type == T.GAMBLE or type == T.SPECIAL or type == nil then return {} end
-  if type == T.ITEM then return {[current_player()] = true} end
+  if type == T.ITEM then return {[turn_player()] = true} end
   if type == T.DUEL then
-    local playing = {[current_player()] = true}
+    local playing = {[turn_player()] = true}
     if S.duel_with then playing[S.duel_with] = true end
     return playing
   end
@@ -1421,7 +1428,7 @@ local DUEL_OPPONENT = 0x800FB0E0
 function M.on_duel_opponent()
   if game.is_board_scene(game.scene()) and gpr.s4 >= 0 and gpr.s4 <= 3 then
     S.duel_with = gpr.s4
-    S.duel_coins = {[current_player()] = game.players[current_player()].coins, [gpr.s4] = game.players[gpr.s4].coins}
+    S.duel_coins = {[turn_player()] = game.players[turn_player()].coins, [gpr.s4] = game.players[gpr.s4].coins}
   end
 end
 
@@ -1508,11 +1515,11 @@ local function minigame_facts(n)
     turn = turn - 1
     f.double = mods.double_coin_minigames == true and turn % 5 == 0
   elseif type == T.BATTLE then
-    f.initiator = current_player() + 1
+    f.initiator = turn_player() + 1
     f.pot = game.data.battleCoinTotal
     f.shares = battle_shares()
   elseif type == T.DUEL then
-    local cur, opp = current_player(), S.duel_with
+    local cur, opp = turn_player(), S.duel_with
     if opp ~= nil then
       f.duel = {cur + 1, opp + 1}
       local paid = S.duel_coins and S.duel_coins[cur] and S.duel_coins[cur] - game.players[cur].coins
@@ -1622,25 +1629,26 @@ function M.on_item_game_items()
   if game.scene() ~= game.SCENE.MINIGAME_RULES then return end
   S.magic_wins = 0
   local key = game.MINIGAME_KEYS[mem.s8(MINIGAME_INDEX) + MINIGAME_INDEX_BASE]
-  local player = current_player()
-  -- (a person picks for themselves; a CPU held as a person for its level question is still a CPU)
-  local flags = (S.held and S.held.player == player) and S.held.flags or game.players[player].flags
-  if flags & 1 == 0 then
-    if ITEM_GAMES[key] then
-      local choices={}
-      for k=0,4 do choices[k+1]={value=k,item=ITEM_NAMES[game.data.itemMinigameItems[k]]} end
-      observe(player,"item_game",choices,nil,key)
+  if key == "GAME_GUYS_ROULETTE" then
+    local player = game.game_guy_player()
+    if player and game.players[player].flags & 1 ~= 0 and asks_for(player) then
+      ask_ahead({kind = "roulette_bet", player = player, cpu = -1, choices = ROULETTE_BETS,
+                 facts = {game_guy_bet = game_guy_bet(player)}}, "roulette")
     end
     return
   end
-  if not asks_for(player) then return end
-  -- Roulette asks here. Sweet Surprise waits for the payout in on_choice_window.
-  if key == "GAME_GUYS_ROULETTE" then
-    ask_ahead({kind = "roulette_bet", player = player, cpu = -1, choices = ROULETTE_BETS}, "roulette")
-  end
-  -- Magic Boxes and Lucky 7 use their own dialogs inside the game.
-  local offer = not S.practice
   if not ITEM_GAMES[key] then return end
+  local player = turn_player()
+  -- (a person picks for themselves; a CPU held as a person for its level question is still a CPU)
+  local flags = (S.held and S.held.player == player) and S.held.flags or game.players[player].flags
+  if flags & 1 == 0 then
+    local choices={}
+    for k=0,4 do choices[k+1]={value=k,item=ITEM_NAMES[game.data.itemMinigameItems[k]]} end
+    observe(player,"item_game",choices,nil,key)
+    return
+  end
+  if not asks_for(player) then return end
+  local offer = not S.practice
   local choices = {}
   for k = 0, 4 do
     local item = game.data.itemMinigameItems[k]
@@ -1651,7 +1659,7 @@ function M.on_item_game_items()
       choices[#choices + 1] = {value=k, item=choices[k+1].item, practice=true}
     end
   end
-  local q = ask_ahead({kind = "item_game", player = current_player(), cpu = -1, choices = choices,
+  local q = ask_ahead({kind = "item_game", player = player, cpu = -1, choices = choices,
                        facts = {minigame = key}}, "item_game")
   hold_rules_screen(q)
 end

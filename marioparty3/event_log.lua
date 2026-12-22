@@ -7,14 +7,14 @@
 --   scene, turn, turns, cur (the player whose turn it is), used (the current player has used an item this turn),
 --   round_roulette (P4's end-of-round minigame list is on screen),
 --   mg (the minigame's number), pot (a battle's coins), ig (an item minigame's five items), chance (Chance Time:
---   "player1,player2,prize"), bowser (Bowser's event)
+--   "player1,player2,prize"), bowser (Bowser's event), spinner (1..4, 0 outside the visit)
 --   on a board: walk (steps left), rolls (dice blocks this turn), star (the Star's spawn index), bank (the Koopa Bank's coins, any board's)
 --   steps (beside c when walking): ordered {p,to,walk,counted} commits before this frame's final positions
 --   bd (GwSystem.boardData's 18 bytes, hex: each board's own state), board (the
 --   board: 0 Chilly Waters .. 5 Waluigi's Island; a custom map, the one it replaces), dice (the dice hit this turn, "a,b,c": each block's value as it's hit; once they're added up, the
 --   first is the total and the rest 0), dmode (the dice block made for it: 0 a normal block, 2 a Mushroom's two,
 --   3 a Poison Mushroom's 1-2-3 block, 4 a Golden Mushroom's three, 5 blank)
---   pN.char (the character: the game's messages name characters, e.g. a Warp Block's swap), pN.coins, pN.stars, pN.items ("a,b,c", -1 empty), pN.dir (direction flags), pN.mgc (minigame coins total),
+--   pN.char (the character), pN.coins, pN.stars, pN.items ("a,b,c", -1 empty), pN.dir (direction flags), pN.mgc (minigame coins total),
 --   pN.maxc (most coins held), pN.gc1/pN.gc2 (a minigame's coins / a battle's share and place), pN.color (the space's color they stopped on: 1 blue, 2 red, 4 green), pN.panel (their panel's: a green turned blue or red), and the space
 --   counters pN.blue, red, happening, chance, bowser, battle, item, bank, gameguy, lucky; on a board pN.space
 --
@@ -35,12 +35,12 @@
 -- "full" (Z), "p": whose turn it is (1..4: only they can open one)}
 --
 -- Game Guy's Magic Boxes, each round's pick (any board's: Game Guy's room): {"f", "boxes": "left" or "right"}, sent with
--- the first message after "All right, choose a chest." (11268). The player is whoever's turn it is.
+-- the first message after "All right, choose a chest." (11268). The player is the game's gambler.
 --
 -- Game Guy's Lucky 7 (any board's: Game Guy's room): where the player and Game Guy stand on its 7-step stair, as the
 -- game starts and at each change: {"f", "lucky7": {"you": the player's step, "gg": Game Guy's}} (0: not on it yet;
 -- the player's past 7: they went over).
--- The player is whoever's turn it is.
+-- The player is the game's gambler.
 --
 -- Chilly Waters' snowball, as it starts (paid for, or from a ? space): {"f", "snow": path, "spaces": "a,b,c,d"}, path 0
 -- (it rolls east, then south: spaces 17..30, then 31..38) or 2 (west, then south: 30..17, then 16..8), and each player's
@@ -225,6 +225,12 @@ local function fields()
   f.cur = d.currentPlayerIndex + 1
   f.used = mem.u16(USED_ITEM) & 1
   f.mg = mem.s8(MINIGAME_INDEX)
+  -- Keep the turn owner intact. A Lucky Charm can send someone else.
+  f.gambler = 0
+  if f.mg >= 67 and f.mg <= 70 and (scene == game.SCENE.MINIGAME_RULES or scene == f.mg - 1) then
+    local player = game.game_guy_player()
+    if player then f.gambler = player + 1 end
+  end
   f.pot = d.battleCoinTotal
   local ig = {}
   for k = 0, 4 do ig[#ig + 1] = d.itemMinigameItems[k] end
@@ -233,7 +239,14 @@ local function fields()
     f.chance_swap = config.chance_swap_instead_of_transfer == true
     f.chance = string.format("%d,%d,%d", d.chanceCharacter1, d.chanceCharacter2, d.chancePrize)
   end
-  if scene == game.SCENE.BOWSER_EVENT then f.bowser = d.bowserEventType end
+  -- The board sets the visitor before entering Bowser. The overlay copies
+  -- this field to 801094F4. Outside this scene it doubles as other data.
+  f.spinner = 0
+  if scene == game.SCENE.BOWSER_EVENT then
+    f.bowser = d.bowserEventType
+    local p = d.bowserPlayer
+    if p >= 0 and p < 4 then f.spinner = p + 1 end
+  end
   -- (the current player's dice record: each player rolls from their own)
   local dice, at = {}, DICE + DICE_SIZE * math.max(0, math.min(3, d.currentPlayerIndex))
   for k = 0, 2 do dice[#dice + 1] = mem.u8(at + k) end
@@ -370,8 +383,16 @@ function M.on_item_dispatch()
   if p < 0 or p > 3 or slot > 2 then return end
   local item = game.players[p].items[slot]
   if item >= 0 and item <= 18 then
+    if item == game.ITEM.LUCKY_CHARM or item == game.ITEM.POISON_MUSHROOM or item == game.ITEM.REVERSE_MUSHROOM
+        or item == game.ITEM.BARTER_BOX or item == game.ITEM.PLUNDER_CHEST then M.watch_targets() end
     S.use = {p = p + 1, slot = slot + 1, item = item}
   end
+end
+
+-- MBNextPlayerTurn returns after the last player wraps to P1. The raw
+-- current player can temporarily change during an item, without a turn.
+function M.on_turn_advanced()
+  if config.event_log then S.advance = game.data.currentPlayerIndex + 1 end
 end
 
 function M.frame()
@@ -399,7 +420,7 @@ function M.frame()
     S.lucky7 = ""
   end
   local sample = board_sample()
-  if sample and sample == S.sample and not S.full and not S.load and not S.use and #S.steps == 0 and #S.shown_now == 0 then
+  if sample and sample == S.sample and not S.full and not S.load and not S.use and not S.advance and #S.steps == 0 and #S.shown_now == 0 then
     send_spaces(f, true)
     return
   end
@@ -417,7 +438,8 @@ function M.frame()
   for _, k in ipairs(SCENE_KEYS) do
     if now[k] == nil then last[k] = nil end -- (off the board: the field comes back as a change)
   end
-  local m = (any or S.use or #S.steps > 0) and {f = f, c = json.object(changes)} or nil
+  local m = (any or S.use or S.advance or #S.steps > 0) and {f = f, c = json.object(changes)} or nil
+  if S.advance then m.advance, S.advance = S.advance, nil end
   if S.use then
     m.use = json.object(S.use)
     S.use = nil
@@ -429,7 +451,7 @@ function M.frame()
   end
   -- (a full line says what this version logs that older ones didn't: "map", the map views. A log without it may have
   -- had views it didn't see)
-  if m and full then m.full, m.logs = true, "map,junction,color,panel,bd,spaces,boxes,lucky7,use" end
+  if m and full then m.full, m.logs = true, "map,junction,color,panel,bd,spaces,boxes,lucky7,use,targets,advance" end
   if m and S.load then
     -- (after a load, its line comes first: the frame's messages are the new timeline's)
     m.load = json.object(S.load_n >= 0 and {n = S.load_n} or {})
@@ -491,7 +513,18 @@ function M.on_coin_call(how)
   local count = mem.u32(COIN_COUNTS + i * 4)
   if count >= 0x80000000 and count < 0x80800000 then left = math.floor(mem.f32(count + 0x18) + 0.5) end
   local to = math.max(0, math.min(999, game.players[i].coins + left + d))
-  send({f = emu.frame(), coin = json.object({p = i + 1, d = d, to = to, how = how, at = string.format("%08X", ra)})})
+  -- MBCoinTakeCreate saves its caller at sp+0x10 before calling the
+  -- sound variant. The Suit charges each victim then credits the wearer
+  -- once. Record the actual wearer (s6) on both sides of that transfer.
+  local suit
+  if ra == 0x800F5D54 then
+    local caller = mem.u32((gpr.sp & 0xFFFFFFFF) + 0x10)
+    if caller == 0x800E47E4 or caller == 0x800E4880 then
+      local wearer = gpr.s6 & 0xFFFFFFFF
+      if wearer < 4 then suit = wearer + 1 end
+    end
+  end
+  send({f = emu.frame(), coin = json.object({p = i + 1, d = d, to = to, how = how, suit = suit, at = string.format("%08X", ra)})})
 end
 
 -- US overlays share code addresses. Verify the elimination instruction at
@@ -626,6 +659,47 @@ function M.on_choice_get()
   S.off = table.concat(off, ",")
   on_exec_once(ra, M.on_choice_made)
 end
+-- Resolve a pick where the manual and Random paths rejoin. The item
+-- routines move between boards, but share these instructions in vanilla
+-- and PartyPlanner overlays. Locate them once per board on first use.
+local I = game.ITEM
+-- register holding the chosen seat, offset from the random-player call,
+-- instruction at that offset. Keyed by the branch/setup two words before it.
+local targets = {
+  [0x16820004] = {"s4", 0x0C, 0x0C03929F, I.BARTER_BOX},
+  [0x16220005] = {"s1", 0x10, 0x00511023, I.PLUNDER_CHEST},
+  [0x16420005] = {"s2", 0x34, 0xAFA20020, I.LUCKY_CHARM},
+}
+
+function M.watch_targets()
+  if S.targets_ready then return end
+  S.targets_ready = true
+  for _, pc in ipairs(mem.find(0x0C03BC36)) do -- jal func_800EF0D8
+    if pc >= 0x801059A0 and pc < 0x807FFFC0 and (mem.u32(pc+4) == 0x00002021 or mem.u32(pc+4) == 0x24040001) then
+      local site = targets[mem.u32(pc-8)]
+      if mem.u32(pc-8) == 0x06010004 then
+        local move = mem.u32(pc+8)
+        if move == 0x00408821 then site = {"s1", 0x0C, 0x3C05800D, I.POISON_MUSHROOM}
+        elseif move == 0x00409021 then site = {"s2", 0x0C, 0x00122400, I.REVERSE_MUSHROOM} end
+      end
+      if site and mem.u32(pc+site[2]) == site[3] then
+        local hooks = S.overlay_hooks
+        hooks[#hooks+1] = on_exec(pc+site[2], M.on_target, site[1], site[4])
+      end
+    end
+  end
+end
+
+-- For a target action, p used the item (detail), value is the resolved seat.
+-- This is visible even when there is no inventory, movement or balance change.
+function M.on_target(reg, item)
+  if not config.event_log or not game.is_board_scene() then return end
+  local p = item == I.WARP_BLOCK and (gpr.a0 & 0xFFFFFFFF) or game.data.currentPlayerIndex
+  local other = gpr[reg] & 0xFFFFFFFF
+  if p > 3 or other > 3 then return end
+  send({f=emu.frame(), action="target", p=p+1, value=other+1, detail=item})
+end
+
 function M.on_choice_made()
   local v = gpr.v0 & 0xFF
   if v >= 0x80 then v = v - 0x100 end
@@ -767,6 +841,7 @@ end
 function M.overlay_changed(scene)
   if S.overlay_scene == scene then return end
   S.overlay_scene = scene
+  S.targets_ready = false
   local hooks = S.overlay_hooks
   for i = #hooks, 1, -1 do
     remove_hook(hooks[i])
@@ -778,7 +853,9 @@ function M.overlay_changed(scene)
   board_menus(scene)
   -- The minigame engine also reuses the shared board area (Boulder Ball at 0x800D7518).
   if game.is_board_scene(scene) then
+    hook(0x800F9334, M.on_turn_advanced)
     hook(0x800E3CBC, M.on_item_dispatch)
+    hook(0x800E2570, M.on_target, "a1", I.WARP_BLOCK) -- MBPlayerMasuSwap(user, partner)
     hook(JUNCTION_OPEN, M.on_junction_open)
     hook(JUNCTION_PICK, M.on_junction_pick)
   end

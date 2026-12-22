@@ -39,10 +39,25 @@ local function scenario(name, s)
     local handedOff = false
     local hold, replied, callerDone
     local boxes, spins, menus, wheel = {}, {}, {}, {}
+    local targets, victims, visitor, advanced = {}, {}, nil, nil
     local function drain()
       for _,text in ipairs(test.sent("log")) do
         local line = json.decode(text)
         if line.f then t.note("LOG ", text) end
+        if line.advance then advanced=line.advance end
+        if s.target and line.action=="target" then
+          t.eq(line.p,p+1,"item user")
+          t.eq(line.detail,s.items[1],"item")
+          targets[#targets+1]=line.value
+        end
+        if line.c and (line.c.spinner or 0)>0 then
+          visitor=line.c.spinner
+          t.eq(visitor,mem.s16(0x800CD0B2)+1,"Bowser visitor")
+        end
+        if s.victims and line.coin and line.coin.suit then
+          t.eq(line.coin.suit,p+1,"suit wearer")
+          if line.coin.d<0 then victims[#victims+1]=line.coin.p end
+        end
         if s.boxes and line.boxes then boxes[#boxes+1]=line.boxes end
         if s.spins and line.m and line.m>=16896 and line.m<=16905 then wheel[#wheel+1]=line.m-16896 end
         -- Match the replay's turn boundary. An item can temporarily change
@@ -89,6 +104,8 @@ local function scenario(name, s)
             local ai = state_of("marioparty3.ai_decide")
             t.check(ai.open.facts.wheel ~= ai.wheel_options,"rollback needs a separate wheel for the pending question")
             t.eq(m.broke,s.coins==0,"gift vs spin")
+            t.eq(m.spinner,visitor,"prompt and logged visitor agree")
+            t.eq(m.spinner,mem.s32(0x801094F4)+1,"Bowser overlay player")
             spins[#spins+1]=m.player
             if s.caller and m.player==p+1 then
               t.check(m.human_caller and not m.ai,"human caller never asks a model")
@@ -161,6 +178,10 @@ local function scenario(name, s)
     end, "next player", 15500)
     if script then t.eq(#answers,0,"unused answers") end
     if not s.handoff then t.wait(5) end
+    if s.handoff then t.eq(advanced,s.handoff,"MBNextPlayerTurn committed before dice menu") end
+    if s.target then t.eq(table.concat(targets,","),tostring(s.target),"resolved target") end
+    if s.victims then t.eq(table.concat(victims,","),s.victims,"suit victims") end
+    if s.spinner or s.spins then t.eq(visitor,s.spinner or tonumber(s.spins:sub(1,1)),"logged spinner") end
     if s.boxes then t.eq(table.concat(boxes,","),s.boxes,"actual cursor choices") end
     if s.caller then t.check(callerDone,"human caller waited and continued") end
     if s.spins then t.eq(table.concat(spins,","),s.spins,"spinner then caller") end
@@ -432,7 +453,7 @@ live("melt",{dice={2},space=71,init=function()
   h.move_before(1,60)
   test.on_exec(0x801183A4,function() gpr.v0=0 end)
 end})
-live("gamble",{items={17},space=5,menu={0}})
+live("gamble",{target=1,items={17},space=5,menu={0}})
 -- Fix the game's random choice of eater, not the outcome. Let MP3 animate
 -- and count every bite, finish the race and settle the bet.
 local function cakeRace(littleBites)
@@ -721,7 +742,7 @@ end})
 live("nearlamp",{items={14},dice=1,menu={1},init=function() h.move_before(0,94) end})
 live("longduel",{items={8},coins=100,menu={0},done=rolled})
 live("prevduel",{items={8},coins=100,menu={2},done=rolled})
-live("longsuit",{items={13},dice=6,init=function()
+live("longsuit",{victims="2,3,4",items={13},dice=6,init=function()
   for i=1,3 do h.put(i,at(i*11)) end
 end})
 
@@ -938,7 +959,35 @@ end
 local function targetDraw(n)
   t.once(0x800EF160,function() gpr.v0=n end)
 end
-live("swapsecond",{items={5},done=rolled,init=function()
+-- Identical positions, inventories, or balances must not hide the recipient.
+live("target_warp",{items={5},target=4,done=rolled,init=function(me)
+  for i=1,3 do h.put(i,me.chain,me.chainIndex) end
+  test.on_exec(0x800ECD00,function()
+    t.eq(mem.s16(0x80102C52),3,"P4 selected in warp data")
+  end)
+end})
+live("target_suit",{items={13},dice=4,victims="2,3,4",done=function(me) return me.coins>=110 end,init=function()
+  for i=1,3 do h.put(i,at(11)) end
+end})
+live("target_broke",{items={17},menu={2},target=3,done=rolled,init=function()
+  for i=1,3 do game.players[i].coins=0 end
+end})
+live("target_charm",{items={17},menu={-1},target=2,done=rolled,init=function()
+  for i=0,3 do game.players[i].coins=0 end
+  targetDraw(45)
+end})
+live("target_gift",{items={7},menu={3},spinner=4,done=rolled,init=function() game.players[3].coins=0 end})
+live("target_self",{items={7},menu={0},spinner=1,done=rolled})
+live("target_phone",{items={7},menu={-1},spinner=4,done=rolled,init=function()
+  -- The built-in CPU can sample the picker before choosing Random.
+  for i=0,3 do game.players[i].coins=50-i end
+  test.on_exec(0x800EF160,function() gpr.v0=99 end)
+end})
+for _,board in ipairs({"chilly","dbs","spiny","woody","creepy","waluigi"}) do
+  live("target_box_"..board,{board=board,items={16,1},foes={1},menu={1},target=3,done=rolled})
+  live("target_chest_"..board,{board=board,items={6},menu={0},target=2,done=rolled})
+end
+live("swapsecond",{target=3,items={5},done=rolled,init=function()
   for i,coins in ipairs({20,40,30}) do
     game.players[i].coins=coins
     h.put(i,at(2))
@@ -947,7 +996,7 @@ live("swapsecond",{items={5},done=rolled,init=function()
 end})
 for _,item in ipairs({2,3}) do
   local draw=item==3 and 94 or 45
-  live("random"..item.."_"..draw,{items={item},menu={-1},done=rolled,init=function() targetDraw(draw) end})
+  live("random"..item.."_"..draw,{target=item==3 and 4 or 2,items={item},menu={-1},done=rolled,init=function() targetDraw(draw) end})
 end
 live("randomglove",{items={8},menu={-1},done=function()
   local scene=game.scene()
@@ -1477,6 +1526,8 @@ local function seasonal(name, season, s)
   end
   live((s.score and "season_" or "sw_")..name..season,s)
 end
+seasonal("targetbox",0,{items={16,1},foes={1},menu={1},target=3,done=rolled})
+seasonal("targetchest",0,{items={6},menu={0},target=2,done=rolled})
 for season=0,3 do
   seasonal("fork",season,{space=21,dice=2,done=function(me)
     local at=h.chain_space(me.chain,me.chainIndex)
