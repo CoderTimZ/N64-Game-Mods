@@ -45,7 +45,8 @@ return {
   api = 7,
   version = 5,
   games = {{name = "MarioParty3"}},
-  requires = {{"marioparty3", version = 3}},
+  -- Load Automatic Marking above AI Players on the Bingo tab. Both switches remain independent.
+  requires = {{"marioparty3", version = 3}, "event_log"},
   servers = {decide = "marioparty3/match_server/decide"},
   features = {
     {id = "ai_decide", name = "AI Players", on = false,
@@ -64,7 +65,7 @@ return {
     {id = "ai_defaults", name = "All CPUs", type = "group", settings = players},
   },
   sections = {
-    {name = "Bingo", last = true,
-     items = {"ai_decide", "ai_defaults", "ai_keys"}},
+    {name = "Bingo",
+     items = {"ai_decide", "ai_defaults", "ai_keys"}}, -- Keep API Keys last.
   },
 }
